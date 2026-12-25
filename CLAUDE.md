@@ -19,7 +19,7 @@ scrolling **sheet** per round) and the Design System (a scrolling document on th
 - **Docs are three files — there is no `docs/` folder:** `README.md` (people), this file (agents),
   `src/_lab/README.md` (the workbench map). Keep them true; don't create new doc files or a `docs/` folder. One more
   file is not a doc but a pointer: `EXPLORATIONS-PROMPT.md` — Explorations rounds are run by the `mood-board-creator`
-  skill (`~/dev/ai/SKILLS/mood-board-creator`); the file says how to start one here.
+  skill (`~/dev/ai/SKILLS/agent-skills/skills/mood-board-creator`); the file says how to start one here.
 
 ## Where the designs are
 
