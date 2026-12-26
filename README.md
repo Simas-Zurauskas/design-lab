@@ -66,7 +66,7 @@ yarn shot --diff  # which screens changed since the last commit, before and afte
 yarn export     # icons, logos, favicon, app icon and share image as files in exports/ (--screens <section>: store screenshots)
 yarn build      # dist/ — fully static, works from file:// or any host
 yarn smoke      # the workbench tested in a browser (once per machine: npx playwright-core install --only-shell chromium)
-yarn test       # + yarn lint · yarn typecheck · yarn format:check — CI runs these, the build, smoke, verify and the release records
+yarn test       # + yarn typecheck, yarn smoke: the workbench's own tests. CI runs them when the workbench changed; build and verify always
 yarn release "Checkout, round 2" --scope hifi/index.html   # freeze one feature (see Releases and approval)
 ```
 

@@ -1,0 +1,51 @@
+# The workbench's own tests, only when the workbench or a package it uses changed.
+name: workbench
+on:
+  push:
+    branches: [master]
+    paths: # the same list twice
+      - src/_lab/**
+      - src/review/**
+      - src/index.html
+      - scripts/**
+      - test/**
+      - package.json
+      - yarn.lock
+      - .nvmrc
+      - jsconfig*.json
+      - _headers
+      - .github/workflows/workbench.yml
+  pull_request:
+    paths:
+      - src/_lab/**
+      - src/review/**
+      - src/index.html
+      - scripts/**
+      - test/**
+      - package.json
+      - yarn.lock
+      - .nvmrc
+      - jsconfig*.json
+      - _headers
+      - .github/workflows/workbench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  workbench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn typecheck
+      - run: yarn test
+      - run: yarn build # smoke reads dist/
+      - run: npx playwright-core install --with-deps --only-shell chromium
+      - run: yarn smoke # the workbench driven in a browser

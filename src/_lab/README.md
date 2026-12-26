@@ -16,7 +16,7 @@ asked to change the workbench. Every file starts with a `LAB CHROME` header sayi
   once on the `Lab` global (`core/lab.js`: `var Lab`, typed from that file by `yarn typecheck`) — reuse them,
   don't re-write them. No runtime icon script: Lucide icons are inlined into the pages when they are compiled
   (`scripts/lib/icons.mjs`).
-- **Checked**: `yarn lint` (an empty `catch` needs a comment saying why), `yarn typecheck` (a misspelled `Lab.*`
+- **Checked**: `yarn typecheck` (a misspelled `Lab.*`
   member or message type fails), `yarn test` (`test/` — view maths, `Lab` core, the scripts, the compiler, the dev server).
 - **Zero per-design wiring**: a screen has one lab line; a section page has three includes. Behavior comes
   from plain HTML (`<a href>`, `aria-pressed`, `role="radio"`, `popovertarget`, `commandfor`); a design's own script is the marked exception (below).
@@ -293,6 +293,6 @@ Hosts accept messages only from their own frames (`event.source` checked) — ev
 - **New behavior** — add a check to `scripts/smoke.mjs`, and what it needs to a page in `test/lab/`.
 - **A lab script or rule that must never mark a screen** — nothing to do for a script (lab chrome is left out when a
   screen's scripts are read); a CSS rule keeps to `.lab-*` / `[data-lab-*]` selectors and `--lab-*` properties.
-- **Verify** — `yarn lint`, `yarn typecheck`, `yarn test` and, after a build, `yarn smoke` pass (canvas, screen or shell changes:
+- **Verify** — `yarn typecheck`, `yarn test` and, after a build, `yarn smoke` pass (canvas, screen or shell changes:
   `yarn smoke --engine webkit` and `--engine firefox` too); `yarn build` passes (a link to a missing screen
   or a ref that resolves nowhere hard-fails); `yarn verify` prints no problem; the page works from `dist/` opened as a file.

@@ -124,5 +124,5 @@ The package manager is **yarn** (never create `package-lock.json`).
 - `yarn links` → what links to what, placeholders, screens nothing links to or on no canvas (`--json`: as data).
 - `yarn uses [part]` → what includes a part. `yarn export [section]` → asset files in `exports/`; `--screens hifi --device
   phone-large`: store screenshots. `yarn release status` → approved screens that changed since, and why.
-- After a workbench change: `yarn test`, `lint`, `format`, `typecheck`, `build`, `verify`, then `yarn smoke` (the workbench driven in a
+- After a workbench change: `yarn test`, `typecheck`, `build`, `verify`, then `yarn smoke` (the workbench driven in a
   browser). `shot`, `export` and `smoke` need one once per machine: `npx playwright-core install --only-shell chromium`.

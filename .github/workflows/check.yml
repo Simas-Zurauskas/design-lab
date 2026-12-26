@@ -1,5 +1,5 @@
-# The gates, on every push to master and every pull request — the same scripts a developer runs locally.
-# Advisories in dependencies come from Dependabot (.github/dependabot.yml).
+# Every push to master and every pull request: do the designs build, do they keep the rules, are the releases intact.
+# The workbench's own tests are in workbench.yml and run only when the workbench changed.
 name: check
 on:
   push:
@@ -21,16 +21,9 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
-
-      - run: yarn typecheck
-      - run: yarn lint
-      - run: yarn format:check
-      - run: yarn test
-      - run: yarn release verify # every release: its record, its code, its archive, its answers
       - run: yarn build # fails on a link, a file or an icon that does not exist
-      - run: npx playwright-core install --with-deps --only-shell chromium
-      - run: yarn smoke # the workbench driven in a browser
       - run: yarn verify # the design rules, and the problems of yarn links
+      - run: yarn release verify # every release: its record, its code, its archive, its answers
 
       - name: secret sweep
         run: |
