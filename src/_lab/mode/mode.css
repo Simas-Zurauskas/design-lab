@@ -1,0 +1,11 @@
+/* ============================================================
+   LAB CHROME — mode: how a design names its theme modes
+   (mode/mode.js reads it): --theme-modes on :root in theme.css, or
+   on a variant's own class. Not inherited, so each reader sees
+   only what that element says itself.
+   ============================================================ */
+
+@property --theme-modes {
+  syntax: "*";
+  inherits: false;
+}

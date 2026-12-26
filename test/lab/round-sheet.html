@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture sheet</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- the sheet `yarn smoke` drives -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body">
+          <section class="lab-sheet-section" id="first">
+            <h2 class="lab-sheet-title">First</h2>
+            <div class="lab-sheet-fit"><div class="lab-row">
+            <figure class="lab-screen">
+              <figcaption><a href="screen-start.html">Start</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-start.html" title="Start" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen">
+              <figcaption><a href="screen-next.html">Next</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-next.html" title="Next" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div></div>
+          </section>
+          <section class="lab-sheet-section" id="second">
+            <h2 class="lab-sheet-title">Second</h2>
+            <div class="lab-sheet-fit"><div class="lab-row">
+            <figure class="lab-screen">
+              <figcaption><a href="screen-last.html">Last</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-last.html" title="Last" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div></div>
+          </section>
+          <section class="lab-sheet-section" id="third">
+            <h2 class="lab-sheet-title">Third</h2>
+            <div class="lab-sheet-fit"><div class="lab-row">
+            <figure class="lab-screen">
+              <figcaption><a href="screen-next.html">Next</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-next.html" title="Next" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div></div>
+          </section>
+          <section class="lab-sheet-section" id="wide">
+            <h2 class="lab-sheet-title">Wide</h2>
+            <div class="lab-sheet-fit"><div class="lab-row">
+            <figure class="lab-screen">
+              <figcaption><a href="screen-desktop.html">Desktop</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-desktop.html" title="Desktop" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen">
+              <figcaption><a href="screen-share.html">Share image</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-share.html" title="Share image" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div></div>
+          </section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

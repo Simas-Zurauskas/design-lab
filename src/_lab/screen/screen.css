@@ -50,10 +50,10 @@ html:has([data-lab-bar]) :is(input, textarea, [contenteditable]:not([contentedit
 html:has([data-lab-bar]) a[href="#"]:not([data-lab-bar] *) {
   cursor: default;
 }
-html:has([data-lab-bar]) :is([aria-pressed], [role="radio"]):not([data-lab-bar] *) {
+html:has([data-lab-bar]) :is([aria-pressed], [role="radio"], [popovertarget], [commandfor]):not([data-lab-bar] *) {
   cursor: pointer;
 }
-html:has([data-lab-bar]) :is([aria-pressed], [role="radio"]):is(:disabled, [aria-disabled="true"]) {
+html:has([data-lab-bar]) :is([aria-pressed], [role="radio"], [popovertarget], [commandfor]):is(:disabled, [aria-disabled="true"]) {
   cursor: default;
 }
 
@@ -65,12 +65,92 @@ html:has([data-lab-bar]) :is([aria-pressed], [role="radio"]):is(:disabled, [aria
   left: 16px;
   z-index: 50;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+@media (width < 700px) {
+  .lab-bar:not(.lab-bar--phone) .lab-seg-label {
+    display: none; /* one row, clear of the device; the switch keeps its name for a screen reader */
+  }
 }
 .lab-bar .lab-btn,
 .lab-bar .lab-seg {
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+/* previous / next, with the count between them */
+.lab-steps svg {
+  width: 16px;
+  height: 16px;
+}
+.lab-steps > button[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+.lab-steps-count {
+  min-width: 52px;
+  color: var(--lab-text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+/* ?present: only the screen */
+.lab-presenting :is(.lab-bar, .lab-viewer-title) {
+  visibility: hidden;
+}
+/* on a phone-sized window: one 44px button in the strip of the phone's status bar, the controls under it on a tap */
+.lab-bar--phone {
+  top: 1px;
+  right: 8px;
+  left: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 12px 14px;
+  border-radius: 16px;
+  background-color: var(--lab-surface);
+  box-shadow: 0 12px 32px -8px var(--lab-shadow);
+  font-family: var(--lab-font);
+}
+.lab-bar--phone :is(.lab-btn, .lab-seg > button) {
+  min-height: 44px;
+}
+.lab-bar--phone > a.lab-btn {
+  display: inline-flex;
+  align-items: center;
+}
+.lab-bar--folded > a.lab-btn {
+  display: none;
+}
+.lab-bar--folded {
+  right: auto;
+  left: 50%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  translate: -50% 0;
+}
+.lab-bar--folded > :not(.lab-bar-more) {
+  display: none;
+}
+.lab-bar-more {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  cursor: pointer;
+}
+.lab-bar--phone:not(.lab-bar--folded) > .lab-bar-more {
+  margin-inline: calc(50% - 22px); /* a row of its own */
+}
+.lab-bar-more > svg {
+  width: 44px;
+  height: 24px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
 }
 
 /* ---- full-screen device viewer (viewer.js): the screen in a bezel, centered, true size — scaled
@@ -88,7 +168,7 @@ html.lab-viewing body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 56px 32px 24px;
+  padding: 56px 32px calc(24px + var(--lab-viewer-foot, 0px)); /* the foot: the Motion transport's, in a narrow window */
   background-color: var(--lab-bg);
   /* the canvas's dots; centered on a pixel so they stay crisp on 1x screens */
   background-image: radial-gradient(circle at 12.5px 12.5px, var(--lab-dot) 1px, transparent 1.5px);
@@ -144,4 +224,32 @@ html.lab-viewing body {
   width: var(--lab-device-w);
   height: var(--lab-device-h);
   border: 0;
+}
+
+/* ---- Alt-click (cite.js): what was copied, said by the page around the screen, and an outline on what was clicked ---- */
+
+.lab-cited {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 80;
+  width: max-content;
+  max-width: min(640px, 100vw - 32px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--lab-strong);
+  box-shadow: 0 12px 32px -8px var(--lab-shadow);
+  color: var(--lab-on-strong);
+  font: 500 13px/18px var(--lab-font);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  translate: -50% 0;
+}
+.lab-cite-mark {
+  position: fixed;
+  z-index: 60;
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: 1px;
+  background-color: rgb(var(--lab-accent) / 0.15);
+  pointer-events: none;
 }

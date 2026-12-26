@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kit</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="kit" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- a screen made of the wireframe kit, with controls at its very top -->
+  <div class="wf-frame wf-frame--pinned">
+    <main class="wf-main">
+      <div class="wf-top">
+        <include src="components/wf/status.html"></include>
+        <include src="components/wf/nav-bar.html">{"back": "screen-start.html", "title": "Kit", "actions": [{"icon": "trash-2", "label": "Remove", "href": "screen-next.html"}]}</include>
+      </div>
+      <div class="px-4">
+        <include src="components/wf/segmented.html">{"label": "Size", "options": ["Small", "Medium", "Large"], "current": "Medium"}</include>
+      </div>
+    </main>
+    <include src="components/wf/pinbar.html">{"label": "Continue", "href": "screen-last.html"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

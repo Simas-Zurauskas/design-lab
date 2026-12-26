@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moving</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    @keyframes enter { from { translate: 200px 0; } }
+    @keyframes follow { to { translate: 100px 0; } }
+    [data-enter] { animation: enter 400ms linear; }
+    [data-late] { animation: enter 200ms 200ms linear both; }
+    [data-held] { animation: enter 400ms linear paused; }
+    [data-follow] { animation-name: follow; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(); }
+    [data-chip] { transition: translate 400ms linear; }
+    [data-chip][aria-pressed="true"] { translate: 100px 0; }
+    [data-hover]:hover { translate: 0 4px; transition: translate 100ms; }
+    [data-hero] { view-transition-name: hero; }
+    @media (prefers-reduced-motion: reduce) {
+      [data-enter] { animation: none; }
+    }
+  </style>
+</head>
+<body data-page="moving">
+  <h1>Moving</h1>
+  <div data-enter class="h-11 w-[100px] bg-gray-300">Enters</div>
+  <div data-late class="h-11 w-[100px] bg-gray-300 motion-reduce:hidden">Later</div>
+  <div data-held class="h-11 w-[100px] bg-gray-300">Held</div>
+  <div data-follow class="h-11 w-[100px] bg-gray-300">Follows</div>
+  <button data-chip aria-pressed="false" class="block h-11">Toggle</button>
+  <button data-hover class="block h-11">Point at me</button>
+  <a href="screen-looping.html" class="block h-11"><span data-hero class="block h-11 w-11 bg-gray-400"></span></a>
+  <div class="h-[1200px]"></div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Who has to approve a change before it is merged. An answer to a release (`yarn release approve`, `refuse`) is a
+# change to releases/: the tool only writes the record, and a person named here merges it.
+#
+# REPLACE @REPLACE-WITH-OWNER with this project's people or team (@name, or @org/team), then switch on "Require review
+# from Code Owners" for the main branch. Until both are done this file protects nothing.
+/releases/ @REPLACE-WITH-OWNER
+/.github/CODEOWNERS @REPLACE-WITH-OWNER

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" style="--theme-modes: light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture devices</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- screens drawn for other devices, and one shown in two. <html> names one theme mode, as a project without a second does -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture devices">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+        <section class="lab-group" id="group-devices">
+          <h2 class="lab-group-title">Devices</h2>
+          <div class="lab-row">
+            <figure class="lab-screen" id="frame-start">
+              <figcaption><a href="screen-start.html">Start</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-start.html" title="Start" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-desktop">
+              <figcaption><a href="screen-desktop.html">Desktop</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-desktop.html" title="Desktop" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-narrow" data-lab-device="phone">
+              <figcaption><a href="screen-desktop.html">Desktop</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-desktop.html" title="Desktop" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-share">
+              <figcaption><a href="screen-share.html">Share image</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-share.html" title="Share image" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+          </div>
+        </section>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

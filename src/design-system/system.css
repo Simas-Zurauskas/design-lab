@@ -8,8 +8,9 @@
    Shared document classes (every part may use them):
    .ds-section > .ds-head (.ds-head-n, .ds-kicker, h3, .ds-lede) · .ds-sub (a subsection title + line) · .ds-grid
    (--2 / --3 / --4) · .ds-card · .ds-note · .ds-todo (a slot still to fill: dashed, says what goes there) ·
-   .ds-table-wrap > table.ds-table · .ds-list · .ds-stage (a flat specimen area) · .ds-cap (a caption) · .ds-label
-   (caps kicker) · .ds-do / .ds-dont (verdicts) · .ds-swatches > .ds-swatch · .ds-rules > .ds-rule (principles)
+   .ds-table-wrap > table.ds-table (the wrap scrolls sideways, so the keyboard needs to reach it: tabindex="0" role="region"
+   aria-label="what the table lists") · .ds-list · .ds-stage (a flat specimen area) · .ds-cap (a caption) · .ds-label
+   (caps kicker) · .ds-do / .ds-dont (verdicts) · .ds-swatches > .ds-swatch · .ds-mode (one theme mode's block) · .ds-rules > .ds-rule (principles)
    ============================================================ */
 
 /* ---------- the document ---------- */
@@ -76,7 +77,6 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.8;
 }
 .ds-cover dd {
   font-weight: 600;
@@ -264,6 +264,10 @@
   border-radius: var(--radius-card);
   background-color: var(--color-surface-raised);
 }
+.ds-table-wrap:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 .ds-table {
   width: 100%;
   border-collapse: collapse;
@@ -310,6 +314,21 @@
 .ds-swatch p {
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+}
+
+/* ---------- one block per theme mode (data-lab-each-mode, put together by the lab) ---------- */
+.ds-mode {
+  padding: calc(var(--spacing) * 6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+.ds-mode + .ds-mode {
+  margin-top: calc(var(--spacing) * 5);
+}
+.ds-mode > .ds-label {
+  margin-bottom: calc(var(--spacing) * 4);
 }
 
 /* ---------- principles ---------- */

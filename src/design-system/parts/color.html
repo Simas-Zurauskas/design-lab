@@ -1,5 +1,6 @@
 <!-- Design System · colour: every colour token in theme.css as a role with a job. The swatches are utilities (bg-primary …),
-     so they always show the live value; which roles are listed is hand-kept — add a tile when theme.css gains a role. -->
+     so they always show the live value; which roles are listed is hand-kept — add a tile when theme.css gains a role.
+     data-lab-each-mode: shown once per theme mode, when theme.css has more than one. -->
 <section class="ds-section" id="color" aria-labelledby="ds-color-title">
   <div class="ds-head">
     <div>
@@ -10,7 +11,7 @@
   </div>
 
   <div class="ds-sub"><h4>Roles</h4><p>The value is theme.css's; the job is written here.</p></div>
-  <ul class="ds-swatches">
+  <ul class="ds-swatches" data-lab-each-mode>
     <li class="ds-swatch"><span class="ds-swatch-fill bg-primary text-on-primary">Aa</span><code>primary</code><p>The main action, what's selected, the brand moment.</p></li>
     <li class="ds-swatch"><span class="ds-swatch-fill bg-primary-strong text-on-primary">Aa</span><code>primary-strong</code><p>Primary pressed, or on a primary-tinted ground.</p></li>
     <li class="ds-swatch"><span class="ds-swatch-fill bg-accent text-on-accent">Aa</span><code>accent</code><p>A second voice, used sparingly.</p></li>
@@ -24,7 +25,7 @@
   </ul>
 
   <div class="ds-sub"><h4>Pairs that carry text</h4><p>Every pair text sits on must pass: 4.5 : 1 for body text, 3 : 1 for large text and UI edges. Measure after every change to theme.css.</p></div>
-  <div class="ds-table-wrap">
+  <div class="ds-table-wrap" tabindex="0" role="region" aria-label="Contrast pairs" data-lab-each-mode>
     <table class="ds-table">
       <thead><tr><th scope="col">Specimen</th><th scope="col">Text</th><th scope="col">On</th><th scope="col">Needs</th></tr></thead>
       <tbody>

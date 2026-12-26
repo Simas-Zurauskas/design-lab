@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow, second</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="flow-2">
+  <h1>Flow, second</h1>
+  <p data-hello></p>
+  <a href="screen-flow-1.html" class="block h-11">Back</a>
+  <script data-lab-script>
+    document.querySelector('[data-hello]').textContent = `Hello ${Lab.state.get('name') ?? 'nobody'}`;
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

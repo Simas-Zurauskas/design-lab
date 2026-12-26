@@ -6,12 +6,15 @@ import { runScript } from './support/run-script.mjs';
 
 /**
  * a page's globals — `frame`: what window.frameElement returns (undefined = not framed at all)
- * @param {{ frame?: { closest(selector: string): object | null } | null, protocol?: string }} [page]
+ * `name`: window.name, `theme`: the page's own <html data-theme>
+ * @param {{ frame?: { closest(selector: string): object | null } | null, protocol?: string, name?: string, theme?: string }} [page]
  */
-const load = ({ frame, protocol = 'http:' } = {}) => {
+const load = ({ frame, protocol = 'http:', name = '', theme } = {}) => {
   const listeners = [];
   const g = {
     location: { protocol, href: `${protocol}//lab.test/wireframes/screen-01.html` },
+    document: { documentElement: { dataset: theme ? { theme } : {} } },
+    name,
     Element: class {},
     performance: {},
     addEventListener: (type, fn) => listeners.push({ type, fn }),
@@ -22,7 +25,7 @@ const load = ({ frame, protocol = 'http:' } = {}) => {
   // lab.js only compares self with top: framed = top is some other window
   const self = {};
   const sandbox = runScript('src/_lab/core/lab.js', { ...g, self, top: frame === undefined ? self : {}, frameElement: frame ?? null });
-  return { Lab: sandbox.Lab, listeners };
+  return { Lab: sandbox.Lab, listeners, sandbox };
 };
 const frameIn = (selectorsItMatches) => ({ closest: (sel) => (selectorsItMatches.some((s) => sel.includes(s)) ? {} : null) });
 
@@ -42,6 +45,23 @@ test('a lab page embedded by someone else (a Notion embed) is framed but not hos
 
 test('on file:// a cross-origin parent can only be the lab', () => {
   assert.equal(load({ frame: null, protocol: 'file:' }).Lab.hosted, true);
+});
+
+test('a screen in a frame wears the theme mode its host asks for, and the next screen in the frame starts in it', () => {
+  const frame = frameIn(['[data-canvas]']);
+  const { listeners, sandbox } = load({ frame, theme: 'dusk' });
+  const html = sandbox.document.documentElement.dataset;
+  const ask = (/** @type {string} */ mode, source = sandbox.parent) =>
+    listeners.filter((l) => l.type === 'message').forEach((l) => l.fn({ data: { lab: 'mode:set', mode }, source }));
+  sandbox.parent = {};
+  ask('dark', {}); // not from the host
+  assert.equal(html.theme, 'dusk');
+  ask('dark');
+  assert.equal(html.theme, 'dark');
+  assert.equal(load({ frame, name: sandbox.name }).sandbox.document.documentElement.dataset.theme, 'dark');
+  ask(''); // back to the page as written
+  assert.equal(html.theme, 'dusk');
+  assert.equal(load({ frame, name: 'somebody-elses' }).sandbox.document.documentElement.dataset.theme, undefined);
 });
 
 test('a page is the same page however the host spells it (Cloudflare drops .html and index.html)', () => {
@@ -71,6 +91,11 @@ test('canvas shortcuts: one list for the canvas and for screens that pass keys u
   assert.equal(key('?', { ctrlKey: true }), null); // browser / OS shortcuts stay theirs
   assert.equal(key('!', { metaKey: true, shiftKey: true, code: 'Digit1' }), null);
   assert.equal(key('+', { altKey: true }), null);
+  assert.equal(key('/', { shiftKey: true }), 'find'); // shift: a / that sits over a 7
+  assert.equal(key('/', { metaKey: true }), null);
+  assert.equal(key('k', { metaKey: true }), 'find');
+  assert.equal(key('k', { ctrlKey: true }), 'find');
+  assert.equal(key('k'), null);
   assert.equal(key('a'), null);
 });
 
@@ -78,20 +103,20 @@ test('messages: a known type is posted in the lab envelope; an unknown one throw
   const { Lab } = load();
   const sent = [];
   const target = { postMessage: (data, origin) => sent.push({ data: { ...data }, origin }) };
-  Lab.post(target, 'canvas:links', { page: 'p', lab: 'forged' });
-  assert.deepEqual(sent, [{ data: { page: 'p', lab: 'canvas:links' }, origin: '*' }]);
-  assert.throws(() => Lab.post(target, 'canvas:link'), /unknown message type "canvas:link"/);
+  Lab.post(target, 'canvas:hover', { page: 'p', lab: 'forged' });
+  assert.deepEqual(sent, [{ data: { page: 'p', lab: 'canvas:hover' }, origin: '*' }]);
+  assert.throws(() => Lab.post(target, 'canvas:hove'), /unknown message type "canvas:hove"/);
   assert.throws(() => Lab.on('hotspot:mode', () => {}), /unknown message type/);
 });
 
 test('messages: a handler hears only its own type', () => {
   const { Lab, listeners } = load();
   const heard = [];
-  Lab.on('canvas:hover', (d) => heard.push(d.index));
+  Lab.on('canvas:hover', (d) => heard.push(d.href));
   const deliver = (data) => listeners.filter((l) => l.type === 'message').forEach((l) => l.fn({ data }));
-  deliver({ lab: 'canvas:hover', index: 3 });
-  deliver({ lab: 'canvas:links', index: 4 });
+  deliver({ lab: 'canvas:hover', href: 'a' });
+  deliver({ lab: 'canvas:pan', href: 'b' });
   deliver('not a lab message');
   deliver(null);
-  assert.deepEqual(heard, [3]);
+  assert.deepEqual(heard, ['a']);
 });

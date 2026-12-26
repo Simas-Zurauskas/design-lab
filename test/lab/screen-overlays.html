@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overlays</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="overlays" class="bg-white font-sans text-gray-900">
+  <!-- a menu and a dialog the browser opens by itself, the dialog from the wireframe kit -->
+  <div class="wf-frame">
+    <main class="wf-main p-4">
+      <h1>Overlays</h1>
+      <button type="button" popovertarget="menu" class="wf-btn">Menu</button>
+      <include src="components/wf/button.html">{"label": "Remove", "opens": "remove"}</include>
+    </main>
+    <div id="menu" popover class="m-auto border p-6"><button aria-pressed="false" class="h-11">Pin it</button></div>
+    <include src="components/wf/dialog.html">{"id": "remove", "title": "Remove this item?", "body": "You cannot undo this.", "label": "Remove it", "href": "screen-start.html", "danger": true}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

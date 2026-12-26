@@ -1,21 +1,30 @@
 /* ============================================================
-   LAB CHROME — toc: the canvas's groups, listed in its top-left
-   corner — a table of contents built from the group titles on the
-   page, in their order, with how many screens (or boards) each
-   holds. Clicking a name zooms to that group exactly as clicking
-   its title on the canvas does (canvas/canvas.js). Header switch
-   (toc/toggle.html): Off / On — starts On; remembered per page for
-   the tab. While it's shown, fitting keeps clear of it (canvas.js).
-   Loaded by canvas/canvas.html.
+   LAB CHROME — toc: the page's groups in a list — a table of
+   contents with how many screens (or boards) each holds.
+   On a canvas: the group titles, in its top-left corner. A name
+   zooms to its group exactly as clicking the title does
+   (canvas/canvas.js), and fitting keeps clear of the list.
+   On a sheet: its sections that have an id, in a column of their
+   own beside it, once there are two. A name scrolls to its section;
+   the one in view is marked and its id is in the address, so what
+   is copied from there opens the page at it.
+   Header switch (toc/toggle.html): Off / On — starts On, or Off
+   where the page is too narrow for it; remembered per page for the
+   tab. Loaded by canvas/canvas.html and sheet/sheet.html.
    Classic script (not a module) so it also runs from file://.
    ============================================================ */
 
 (() => {
-  const canvas = document.querySelector('[data-canvas]');
-  const world = canvas?.querySelector('[data-canvas-world]');
-  if (!(canvas instanceof HTMLElement) || !(world instanceof HTMLElement)) return;
-  const titles = [...world.querySelectorAll('.lab-group-title')].filter((t) => t instanceof HTMLElement);
-  if (!titles.length) return; // nothing to list — the header switch hides itself too (toc.css)
+  const page = document.querySelector('[data-canvas], [data-lab-sheet]');
+  if (!(page instanceof HTMLElement)) return;
+  const sheet = page.matches('[data-lab-sheet]') ? page : null;
+  // what each row stands for
+  const places = /** @type {HTMLElement[]} */ (
+    [...page.querySelectorAll(sheet ? '.lab-sheet-section[id]' : '.lab-group')].filter(
+      (p) => p instanceof HTMLElement && !!Lab.titleOf(p) && (!!sheet || !!p.querySelector('.lab-group-title')),
+    )
+  );
+  if (places.length < (sheet ? 2 : 1)) return; // nothing to list — the header switch hides itself too (toc.css)
 
   const el = (tag, className, text) => {
     const e = document.createElement(tag);
@@ -23,34 +32,81 @@
     if (text) e.textContent = text;
     return e;
   };
-  const nav = el('nav', 'lab-canvas-toc');
+  const nav = el('nav', sheet ? 'lab-toc lab-toc--sheet' : 'lab-toc');
   nav.dataset.canvasToc = '';
   nav.setAttribute('aria-label', 'Groups');
   const list = el('ol');
-  for (const title of titles) {
-    const group = title.closest('.lab-group');
-    const name = title.textContent.trim();
-    const count = group ? group.querySelectorAll('.lab-screen').length || group.querySelectorAll('.lab-board').length : 0;
+  const rows = places.map((place) => {
+    const name = Lab.titleOf(place);
+    const count = place.querySelectorAll('.lab-screen').length || place.querySelectorAll('.lab-board').length;
     const button = el('button');
     button.type = 'button';
-    button.title = `Zoom to ${name}`;
+    button.title = sheet ? name : `Zoom to ${name}`;
     button.append(el('span', '', name));
-    if (count) button.append(el('span', 'lab-canvas-toc-count', String(count)));
-    button.addEventListener('click', () => title.click()); // the canvas's own zoom to the group (canvas.js)
+    if (count) button.append(el('span', 'lab-toc-count', String(count)));
+    button.addEventListener('click', () => {
+      if (sheet) Lab.goTo(place.id);
+      else /** @type {HTMLElement} */ (place.querySelector('.lab-group-title')).click(); // the canvas's own zoom to the group (canvas.js)
+    });
     const item = el('li');
     item.append(button);
     list.append(item);
-  }
-  nav.append(el('p', 'lab-canvas-toc-head', 'Groups'), list);
-  world.before(nav);
+    return button;
+  });
+  nav.append(el('p', 'lab-toc-head', 'Groups'), list);
+  // on a narrow canvas the list would cover most of it; beside a narrow sheet it would leave the designs too little room
+  const room = page.offsetWidth >= (sheet ? 1200 : 600);
+  (sheet ?? page.querySelector('[data-canvas-world]')).before(nav);
   // mouse clicks don't park focus on the list, so Space stays the hand tool
   nav.addEventListener('pointerdown', (e) => e.target instanceof Element && e.target.closest('button') && e.preventDefault());
 
   Lab.toggle('toc', {
     modes: ['off', 'on'],
-    fallback: 'on',
+    fallback: room ? 'on' : 'off',
     onChange: (m) => {
       nav.hidden = m !== 'on';
     },
   });
+  if (!sheet) return;
+
+  /* ---- a sheet: the section in view ---- */
+
+  let current = -1;
+  const mark = () => {
+    const { top, height } = sheet.getBoundingClientRect();
+    const atEnd = sheet.scrollTop > 0 && sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2;
+    // the last one that has reached the upper third; at the end the last one, which may be too short to get there
+    const now = atEnd
+      ? places.length - 1
+      : Math.max(
+          0,
+          places.findLastIndex((p) => p.getBoundingClientRect().top <= top + height / 3),
+        );
+    if (now === current) return;
+    rows[current]?.removeAttribute('aria-current');
+    rows[now].setAttribute('aria-current', 'true');
+    if (!nav.hidden) rows[now].scrollIntoView({ block: 'nearest' }); // a list longer than the window
+    current = now;
+  };
+  let queued = false;
+  let timer = 0;
+  sheet.addEventListener(
+    'scroll',
+    () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        // a #link to something in this section says more than its id
+        const named = Lab.linked(sheet);
+        if (!named || !places[current].contains(named)) history.replaceState(history.state, '', `#${encodeURIComponent(places[current].id)}`);
+      }, 200);
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        mark();
+      });
+    },
+    { passive: true },
+  );
+  mark();
 })();

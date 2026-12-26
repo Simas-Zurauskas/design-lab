@@ -15,7 +15,7 @@
   background-image:
     linear-gradient(to top right, transparent calc(50% - 0.5px), var(--color-gray-300) 50%, transparent calc(50% + 0.5px)),
     linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--color-gray-300) 50%, transparent calc(50% + 0.5px));
-  color: var(--color-gray-400);
+  color: var(--color-gray-500);
   font-size: 0.6875rem;
   letter-spacing: 0.05em;
 }

@@ -4,7 +4,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', '.parcel-cache/', 'node_modules/', '.wrangler/'] },
+  { ignores: ['dist/', '.dev/', 'process/', 'node_modules/', 'releases/'] },
   js.configs.recommended,
   {
     // the lab: classic browser scripts sharing window.Lab (core/lab.js defines it; theme.js / view-math.js add to it)
@@ -18,9 +18,5 @@ export default [
   {
     files: ['**/*.mjs'],
     languageOptions: { globals: globals.node },
-  },
-  {
-    files: ['**/*.cjs'], // the posthtml plugin: Parcel loads plugins as CommonJS
-    languageOptions: { sourceType: 'commonjs', globals: globals.node },
   },
 ];

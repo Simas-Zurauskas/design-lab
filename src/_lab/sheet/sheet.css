@@ -9,7 +9,7 @@
    ============================================================ */
 
 .lab-sheet {
-  --k: 1; /* the canvas's zoom variables, fixed: screen names (canvas.css) read them */
+  --k: 1; /* the canvas's zoom variables: screen names (canvas.css) read them to stay one size — every zoom below repeats itself in --k */
   --k-rest: 1;
   flex: 1 1 0; /* fills .lab-main under the header */
   min-height: 0;
@@ -21,7 +21,7 @@
 .lab-sheet-body {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: safe center; /* safe: a section wider than the window starts at its left edge, so it can be scrolled to */
   gap: 120px;
   padding: 48px 40px 160px;
 }
@@ -29,30 +29,65 @@
 .lab-sheet-section {
   scroll-margin-top: 32px; /* an in-page link (#v01) lands with a little air above */
 }
+.lab-sheet .lab-screen {
+  scroll-margin-top: 56px; /* a link to a screen: its name sits above it */
+}
 .lab-sheet-fit {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 72px; /* board → screens: room for the screen names above the frames */
 }
-/* 3 devices (402 px each with the bezel) + 2 gaps of 40 = 1286: step down so a row of three still fits */
-@container lab-sheet (width < 1370px) {
+/* 3 phones (402 px each with the bezel) + 2 gaps of 40 = 1286: step down so a row of three still fits. Only these zooms
+   (0.8, 0.625, 0.5, 0.4): browsers round a zoomed frame to whole px, and at most others (0.86, 0.9, 0.6) a 390 px phone is
+   told it is 389 or 392 wide in one of them */
+@container lab-sheet (width < 1366px) {
   .lab-sheet-fit {
-    zoom: 0.86;
+    --k: 0.8;
+    zoom: 0.8;
   }
 }
-@container lab-sheet (width < 1190px) {
+@container lab-sheet (width < 1110px) {
   .lab-sheet-fit {
-    zoom: 0.72;
+    --k: 0.625;
+    zoom: 0.625;
   }
 }
-@container lab-sheet (width < 1000px) {
+@container lab-sheet (width < 884px) {
   .lab-sheet-fit {
-    zoom: 0.6;
+    --k: 0.5;
+    zoom: 0.5;
   }
 }
 .lab-sheet .lab-row {
   gap: 40px;
+}
+/* a block with a device wider than a phone is as wide as one desktop (1440 + the bezel), and its rows wrap: a desktop has
+   a row to itself, phones and a tablet share one */
+.lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
+  width: 1444px;
+}
+.lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) .lab-row {
+  flex-wrap: wrap;
+  row-gap: 72px; /* room for the names */
+}
+@container lab-sheet (width < 1524px) {
+  .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
+    --k: 0.8;
+    zoom: 0.8;
+  }
+}
+@container lab-sheet (width < 1236px) {
+  .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
+    --k: 0.625;
+    zoom: 0.625;
+  }
+}
+@container lab-sheet (width < 984px) {
+  .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
+    --k: 0.5;
+    zoom: 0.5;
+  }
 }
 
 /* a section's title on the sheet (e.g. "Compare · Home") — lab chrome, so it follows the lab's light / dark */
@@ -72,31 +107,25 @@
 }
 
 /* a compact grid of screens — one screen compared across a round's variants: five to a row, scaled down as one
-   block (the names scale back up so they stay readable) */
+   block */
 .lab-sheet-grid {
+  --k: 0.5;
   display: flex;
   flex-wrap: wrap;
   gap: 96px 24px; /* row gap: room for the names above the frames */
   width: calc(5 * 402px + 4 * 24px);
   padding-top: 40px;
-  zoom: 0.55;
+  zoom: 0.5;
 }
-.lab-sheet-grid .lab-screen > figcaption {
-  font-size: 22px;
-  line-height: 32px;
-}
-@container lab-sheet (width >= 1370px) {
+@container lab-sheet (width >= 1396px) {
   .lab-sheet-grid {
-    zoom: 0.6;
+    --k: 0.625;
+    zoom: 0.625;
   }
 }
-@container lab-sheet (width < 1190px) {
+@container lab-sheet (width < 1134px) {
   .lab-sheet-grid {
-    zoom: 0.5;
-  }
-}
-@container lab-sheet (width < 1000px) {
-  .lab-sheet-grid {
-    zoom: 0.42;
+    --k: 0.4;
+    zoom: 0.4;
   }
 }

@@ -11,15 +11,16 @@
    ============================================================ */
 
 (() => {
-  if (Lab.hosted) return; // inside a canvas frame the gallery is the host
+  if (Lab.hosted || Lab.bare) return; // inside a canvas frame the gallery is the host; a raw page has no switch
   const fullScreen = !!document.querySelector('[data-lab-bar]'); // a screen opened on its own
   const key = fullScreen ? `lab:hotspots:${Lab.dir(location.href)}(full screen)` : `lab:hotspots:${Lab.path(location.href)}`;
   const frames = () => [...document.querySelectorAll('iframe')];
 
   let mode = 'hover';
+  const shown = () => (document.documentElement.classList.contains('lab-presenting') ? 'off' : mode); // ?present shows none
   const push = () => {
-    for (const f of frames()) Lab.post(f.contentWindow, 'hotspots:mode', { mode });
-    if (fullScreen) document.documentElement.dataset.labHotspots = mode; // the raw page (?bare, phones) is the screen
+    for (const f of frames()) Lab.post(f.contentWindow, 'hotspots:mode', { mode: shown() });
+    if (fullScreen) document.documentElement.dataset.labHotspots = shown(); // on a phone-sized window this page is the screen
   };
   Lab.hotspots = { get: () => mode };
   Lab.toggle('hotspots', {
@@ -34,6 +35,7 @@
   // only our own screens are answered
   Lab.on('hotspots:ask', (d, e) => {
     const frame = frames().find((f) => f.contentWindow === e.source);
-    if (frame) Lab.post(frame.contentWindow, 'hotspots:mode', { mode });
+    if (frame) Lab.post(frame.contentWindow, 'hotspots:mode', { mode: shown() });
   });
+  document.addEventListener('lab:presenting', push);
 })();

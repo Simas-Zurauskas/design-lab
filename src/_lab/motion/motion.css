@@ -1,0 +1,163 @@
+/* ============================================================
+   LAB CHROME — motion: the Motion button with its menu, and the
+   full-screen transport (motion/host.js builds both). Colors:
+   core/tokens.css only. Also what "Reduced" means to Tailwind's
+   motion-reduce: / motion-safe: classes in a screen.
+   ============================================================ */
+
+@custom-variant motion-reduce {
+  @media (prefers-reduced-motion: reduce) {
+    @slot;
+  }
+  &:where([data-lab-motion="reduce"], [data-lab-motion="reduce"] *) {
+    @slot;
+  }
+}
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:not([data-lab-motion="reduce"], [data-lab-motion="reduce"] *)) {
+      @slot;
+    }
+  }
+}
+
+.lab-motion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-lab-theme="dark"] .lab-motion {
+  color-scheme: dark; /* the scrubber's track */
+}
+.lab-motion svg {
+  width: 14px;
+  height: 14px;
+}
+.lab-motion .lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.lab-motion .lab-btn:hover,
+.lab-motion-icon:hover {
+  color: var(--lab-text);
+}
+.lab-motion :is(button, input):focus-visible {
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: 1px;
+}
+.lab-motion-button {
+  padding-right: 12px;
+  font-variant-numeric: tabular-nums;
+  anchor-name: --lab-motion;
+}
+
+/* ---- the menu: in the top layer, so a header that scrolls sideways doesn't cut it ---- */
+
+.lab-motion-menu {
+  position-anchor: --lab-motion;
+  position-try-fallbacks: flip-block;
+  inset: anchor(bottom) max(8px, anchor(right)) auto auto; /* never past the window's edge, where the button may be */
+  width: 296px;
+  max-width: calc(100vw - 16px);
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background-color: var(--lab-surface);
+  box-shadow: 0 6px 20px -6px var(--lab-shadow);
+  color: var(--lab-muted);
+  font-family: var(--lab-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.lab-motion-menu:popover-open {
+  display: grid;
+  gap: 8px;
+}
+.lab-motion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lab-bar .lab-motion-menu :is(.lab-btn, .lab-seg) {
+  box-shadow: none;
+}
+.lab-motion-notes {
+  display: grid;
+  gap: 6px;
+  font-weight: 400;
+}
+.lab-motion-notes:empty {
+  display: none;
+}
+
+/* ---- full screen: the transport, across from the lab bar's buttons in the strip above the device ---- */
+
+.lab-bar .lab-motion {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+.lab-motion-transport {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 12px 0 3px;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: 999px;
+  background-color: var(--lab-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  color: var(--lab-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.lab-motion-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lab-motion[data-playing] [data-play],
+.lab-motion:not([data-playing]) [data-pause] {
+  display: none;
+}
+.lab-motion-transport input {
+  width: 160px;
+  margin: 0 8px 0 6px;
+  accent-color: var(--lab-strong);
+  cursor: pointer;
+}
+.lab-motion-transport output {
+  min-width: 84px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+/* only scroll or a script moves this screen: words in place of a timeline */
+.lab-motion:not([data-nothing-timed]) [data-untimed],
+.lab-motion[data-nothing-timed] :is(.lab-motion-icon, .lab-motion-transport input, .lab-motion-transport output) {
+  display: none;
+}
+.lab-motion[data-nothing-timed] .lab-motion-transport {
+  padding-left: 12px;
+}
+/* no room beside the buttons: under the device, which moves up for it (screen/screen.css, viewer.js) */
+@media (width < 1400px) {
+  html.lab-viewing:has(.lab-bar .lab-motion:not([hidden])) {
+    --lab-viewer-foot: 40px;
+  }
+  .lab-bar .lab-motion {
+    top: auto;
+    right: 50%;
+    bottom: 16px;
+    translate: 50% 0;
+  }
+}

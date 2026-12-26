@@ -8,14 +8,20 @@
    ============================================================ */
 
 (() => {
+  Lab.memory.clear(); // a screen opened from here in this tab starts anew
+  /** @param {Element} link */
+  const mark = (link) => {
+    link.setAttribute('aria-current', 'page');
+    link.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); // the row it sits in may be longer than the window (shell.css)
+  };
   const section = document.body.dataset.section;
   for (const a of document.querySelectorAll('.lab-nav [data-side]')) {
-    if (a.getAttribute('data-side') === section) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('data-side') === section) mark(a);
   }
   // page tabs sit in the header, after this script: mark them once the page is parsed
   document.addEventListener('DOMContentLoaded', () => {
     for (const a of document.querySelectorAll('[data-lab-pages] a[href]')) {
-      if (Lab.path(a.getAttribute('href')) === Lab.path(location.href)) a.setAttribute('aria-current', 'page');
+      if (Lab.path(a.getAttribute('href')) === Lab.path(location.href)) mark(a);
     }
   });
 

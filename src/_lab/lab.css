@@ -9,8 +9,12 @@
 @import "./canvas/canvas.css"; /* the pan / zoom field: groups, screens, boards, toolbar */
 @import "./sheet/sheet.css"; /* the scrolling page (Explorations' rounds): after canvas.css, whose pieces it reuses */
 @import "./toc/toc.css"; /* the groups list over the canvas + its header switch */
+@import "./find/find.css"; /* the find box and its header button */
 @import "./flows/flows.css"; /* flow lines between screens */
 @import "./hotspots/hotspots.css"; /* clickable outlines inside screens */
+@import "./mode/mode.css"; /* the property a design names its theme modes with */
 @import "./screen/screen.css"; /* what every screen gets: scrolling, interactions, the full-screen viewer */
+@import "./motion/motion.css"; /* the Motion button, its menu and the full-screen transport */
+@import "./assets/assets.css"; /* asset boards: grounds, artboards, guides */
 @import "./wireframe/wireframe.css"; /* wf-img / wf-line — the wireframe medium */
-@import "./gate/gate.css"; /* the password screen of the hosted lab opened in its own tab */
+@import "./review/review.css"; /* releases: the status above a screen name, the Review page */

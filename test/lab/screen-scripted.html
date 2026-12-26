@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scripted</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="scripted">
+  <!-- a design with behavior of its own: the lab's scripts must yield to it (scripts/smoke.mjs) -->
+  <h1>Scripted</h1>
+  <button aria-pressed="false" class="block h-11" data-self>Self-driven</button>
+  <label class="block h-11"><input type="checkbox"> Remember</label>
+  <x-field class="block h-11"></x-field>
+  <div contenteditable="plaintext-only" aria-label="Note" role="textbox" class="h-11 w-[300px] border"></div>
+  <div data-snap="class" class="flex w-[300px] snap-x snap-mandatory overflow-x-auto scroll-smooth">
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-100"></div>
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-200"></div>
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-300"></div>
+  </div>
+  <div data-snap="inline" class="flex w-[300px] overflow-x-auto" style="scroll-snap-type: x mandatory; scroll-behavior: smooth">
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-100"></div>
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-200"></div>
+    <div class="h-20 w-[300px] shrink-0 snap-start bg-gray-300"></div>
+  </div>
+  <div data-card class="h-20 w-[300px] bg-gray-200">Drags itself</div>
+  <div data-native draggable="true" class="h-20 w-[300px] bg-gray-300">Dragged by the browser</div>
+  <a href="screen-next.html" class="block h-11">Next</a>
+  <div class="h-[1200px]"></div>
+  <script data-lab-script>
+    document.querySelector('[data-self]').addEventListener('click', (e) => {
+      e.currentTarget.setAttribute('aria-pressed', String(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
+    });
+    document.querySelector('[data-card]').addEventListener('pointerdown', (e) => e.preventDefault());
+    document.querySelector('[data-native]').addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', 'card');
+      document.body.dataset.dragged = 'yes';
+    });
+    customElements.define(
+      'x-field',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.attachShadow({ mode: 'open' }).innerHTML = '<input aria-label="Inside a web component">';
+        }
+      },
+    );
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

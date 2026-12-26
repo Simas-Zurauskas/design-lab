@@ -4,138 +4,110 @@
    scroll and pinch over a screen move the canvas (no scroll traps),
    a middle-drag that starts on a screen pans it, canvas shortcuts
    pressed while focus is inside are passed up, and the screen
-   reports where its links sit and which one is hovered (flow
-   lines). Dragging still scrolls screen content (drag-scroll.js);
-   ⌥/Alt + scroll scrolls it natively. Outside a canvas (the
-   full-screen view) this does nothing.
+   reports the link being pointed at (the flow line). On a sheet
+   only scroll, middle-drag and find's keys are passed up: it
+   doesn't zoom, so other keys and pinch stay the browser's. Dragging still scrolls screen
+   content (drag-scroll.js); ⌥/Alt + scroll scrolls it natively.
+   In the full-screen view it says hello, and its only keys are ← → and Escape (steps.js).
    Messages (core/lab.js) → parent: canvas:hello | canvas:wheel |
-   canvas:gesture | canvas:pan | canvas:key | canvas:links |
-   canvas:hover; ← parent: canvas:host.
+   canvas:gesture | canvas:pan | canvas:key | canvas:hover; ← parent: canvas:host.
    ============================================================ */
 
 (() => {
   if (!Lab.hosted) return;
 
-  let host = false;
+  let host = ''; // 'canvas' | 'sheet' | 'viewer' — what the screen sits on
   try {
-    host = !!window.frameElement?.closest('[data-canvas]');
+    const on = window.frameElement?.closest('[data-canvas], [data-lab-sheet], .lab-viewer');
+    if (on) host = on.matches('[data-canvas]') ? 'canvas' : on.matches('.lab-viewer') ? 'viewer' : 'sheet';
   } catch {
-    // cross-origin (file://) — the canvas announces itself instead (canvas:host)
+    // cross-origin (file://) — the page announces itself instead (canvas:host)
   }
   Lab.on('canvas:host', (d, e) => {
     if (e.source !== window.parent) return;
-    host = true;
-    reportLinks();
+    host = d.host;
+    if (link) reportLink();
   });
 
+  const moves = () => host === 'canvas' || host === 'sheet'; // the page around it scrolls or pans
   const send = (type, fields) => Lab.post(window.parent, type, fields);
-  send('canvas:hello');
+  // with the device it is drawn for: the full-screen viewer takes that size (a canvas or a sheet has it from the build)
+  const { dataset, style } = document.documentElement;
+  send('canvas:hello', {
+    page: location.href,
+    title: document.title,
+    device: dataset.labDevice,
+    w: style.getPropertyValue('--lab-device-w'),
+    h: style.getPropertyValue('--lab-device-h'),
+  });
 
-  // Links for the flow line (flows.js): the links you can point at — each one's VISIBLE box in this
-  // screen's own px and where it goes. A link scrolled away, cut off by an overflow area or covered
-  // can't be pointed at, so it isn't reported. Re-sent (once per frame at most) on load, scroll,
-  // resize and DOM change.
+  // The link under the pointer, for the flow line (flows.js): where it goes and its VISIBLE box in this screen's own px.
+  // Measured when the pointer enters it, so it's where the link is now however it got there (an opened <details>, a
+  // sheet that slid in) and nothing has to watch the screen; again while it's pointed at, when it may have moved.
+  let link = null;
   let queued = false;
-  let reported = []; // the <a> behind each entry of the last report, in order
-  let hoveredEl = null; // the link under the pointer — its line is the one to show
-  let hovered = -1;
-  const sendHover = () => {
-    const i = hoveredEl ? reported.indexOf(hoveredEl) : -1;
-    if (i === hovered) return;
-    hovered = i;
-    if (host) send('canvas:hover', { index: i });
+  // what the pointer would actually land on at (x, y)
+  const hits = (a, x, y) => {
+    const el = document.elementFromPoint(x, y);
+    return !!el && (el === a || a.contains(el));
   };
-  const reportLinks = () => {
-    if (!host || queued) return;
+  const visibleBox = (a) => {
+    let { left: l, top: t, right: r, bottom: b } = a.getBoundingClientRect();
+    const cutTo = (c) => {
+      l = Math.max(l, c.left);
+      t = Math.max(t, c.top);
+      r = Math.min(r, c.right);
+      b = Math.min(b, c.bottom);
+    };
+    cutTo({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+    for (let el = a.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') cutTo(el.getBoundingClientRect());
+    }
+    if (r <= l || b <= t) return null; // scrolled away or cut off
+    if (hits(a, (l + r) / 2, (t + b) / 2)) return { x: l, y: t, w: r - l, h: b - t };
+    // Covered at its middle (a full-screen backdrop under a sheet): only the part that can be clicked, found by
+    // sampling a grid
+    const N = 6;
+    const cw = (r - l) / N;
+    const ch = (b - t) / N;
+    const free = [];
+    for (let i = 0; i < N * N; i++) {
+      const x = l + (i % N) * cw;
+      const y = t + Math.floor(i / N) * ch;
+      if (hits(a, x + cw / 2, y + ch / 2)) free.push({ x, y });
+    }
+    if (!free.length) return null;
+    const x = Math.min(...free.map((c) => c.x));
+    const y = Math.min(...free.map((c) => c.y));
+    return { x, y, w: Math.max(...free.map((c) => c.x)) + cw - x, h: Math.max(...free.map((c) => c.y)) + ch - y };
+  };
+  const reportLink = () => {
+    if (host !== 'canvas' || queued) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      const clips = new Map(); // element → its visible box: the viewport cut down by clipping ancestors
-      const clipOf = (el) => {
-        if (!el || el === document.body || el === document.documentElement) return { l: 0, t: 0, r: innerWidth, b: innerHeight };
-        if (clips.has(el)) return clips.get(el);
-        let c = clipOf(el.parentElement);
-        const cs = getComputedStyle(el);
-        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
-          const r = el.getBoundingClientRect();
-          c = { l: Math.max(c.l, r.left), t: Math.max(c.t, r.top), r: Math.min(c.r, r.right), b: Math.min(c.b, r.bottom) };
-        }
-        clips.set(el, c);
-        return c;
-      };
-      // what the pointer would actually land on at (x, y) — the lab's own layers don't count
-      const hits = (a, x, y) => {
-        const el = document.elementFromPoint(x, y);
-        return !!el && (el === a || a.contains(el));
-      };
-      const links = [];
-      reported = [];
-      for (const a of document.querySelectorAll('a[href]')) {
-        if (!(a instanceof HTMLAnchorElement)) continue; // an SVG <a> has no string href — not a screen link
-        if (links.length >= Lab.MAX_LINKS || a.closest('[data-lab-bar]')) continue;
-        const r = a.getBoundingClientRect();
-        if (!r.width || !r.height) continue; // not rendered
-        const c = clipOf(a.parentElement);
-        let l = Math.max(c.l, r.left);
-        let t = Math.max(c.t, r.top);
-        let rr = Math.min(c.r, r.right);
-        let b = Math.min(c.b, r.bottom);
-        if (rr <= l || b <= t) continue; // scrolled away or cut off
-        // Covered at its middle (a full-screen backdrop under a sheet): keep only the part you can
-        // actually click, found by sampling a grid. Covered everywhere: it can't be clicked — no line.
-        if (!hits(a, (l + rr) / 2, (t + b) / 2)) {
-          const N = 6;
-          const cw = (rr - l) / N;
-          const ch = (b - t) / N;
-          let box = null;
-          for (let i = 0; i < N; i++) {
-            for (let j = 0; j < N; j++) {
-              const x = l + (i + 0.5) * cw;
-              const y = t + (j + 0.5) * ch;
-              if (!hits(a, x, y)) continue;
-              box = box
-                ? { l: Math.min(box.l, x - cw / 2), t: Math.min(box.t, y - ch / 2), r: Math.max(box.r, x + cw / 2), b: Math.max(box.b, y + ch / 2) }
-                : { l: x - cw / 2, t: y - ch / 2, r: x + cw / 2, b: y + ch / 2 };
-            }
-          }
-          if (!box) continue;
-          [l, t, rr, b] = [box.l, box.t, box.r, box.b];
-        }
-        reported.push(a);
-        links.push({ href: a.href, x: l, y: t, w: rr - l, h: b - t });
-      }
-      send('canvas:links', { page: location.href, links });
-      hovered = -2; // positions renumbered: re-announce the hovered link
-      sendHover();
+      const box = link?.isConnected ? visibleBox(link) : null;
+      send('canvas:hover', box ? { page: location.href, href: link.href, ...box } : {});
     });
   };
+  const point = (a) => {
+    if (a === link) return;
+    link = a;
+    reportLink();
+  };
   addEventListener('pointerover', (e) => {
-    hoveredEl = (e.target instanceof Element && e.target.closest('a[href]')) || null;
-    sendHover();
+    const a = e.target instanceof Element && e.target.closest('a[href]');
+    point(a instanceof HTMLAnchorElement ? a : null); // an SVG <a> has no string href — not a screen link
   });
-  document.documentElement.addEventListener('pointerleave', () => {
-    hoveredEl = null;
-    sendHover();
-  });
-  addEventListener('load', reportLinks);
-  addEventListener('scroll', reportLinks, { capture: true, passive: true });
-  addEventListener('resize', reportLinks);
-  // the lab's own layers (scroll thumbs, the bar) change constantly and never move a link. aria-pressed /
-  // aria-checked: a toggle (interact.js) can show or hide content through Tailwind aria-* variants and move links
-  new MutationObserver(
-    (records) => records.some((r) => !(r.target instanceof Element && r.target.closest('.lab-scroll-layer, [data-lab-bar]'))) && reportLinks(),
-  ).observe(document.documentElement, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ['class', 'style', 'href', 'hidden', 'aria-pressed', 'aria-checked'],
-  });
-  reportLinks();
+  document.documentElement.addEventListener('pointerleave', () => point(null));
+  for (const type of ['scroll', 'resize', 'transitionend', 'animationend'])
+    addEventListener(type, () => link && reportLink(), { capture: true, passive: true });
 
   addEventListener(
     'wheel',
     (e) => {
-      if (!host || e.altKey) return;
+      if (!moves() || e.altKey || (host === 'sheet' && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       send('canvas:wheel', {
         x: e.clientX,
@@ -169,7 +141,7 @@
   addEventListener(
     'pointerdown',
     (e) => {
-      if (!host || e.button !== 1) return;
+      if (!moves() || e.button !== 1) return;
       e.preventDefault(); // no autoscroll
       mid = { x: e.screenX, y: e.screenY, moved: false };
       document.head.append(grabbing);
@@ -177,7 +149,7 @@
     },
     true,
   );
-  addEventListener('mousedown', (e) => host && e.button === 1 && e.preventDefault(), true);
+  addEventListener('mousedown', (e) => moves() && e.button === 1 && e.preventDefault(), true);
   addEventListener(
     'pointermove',
     (e) => {
@@ -194,18 +166,23 @@
   // Safari pinch — GestureEvent is Safari-only, so it isn't in the DOM typings
   /** @param {Event & { scale: number, clientX: number, clientY: number }} e */
   const onGesture = (e) => {
-    if (!host) return;
+    if (host !== 'canvas') return;
     e.preventDefault();
     send('canvas:gesture', { phase: e.type.slice(7), scale: e.scale, x: e.clientX, y: e.clientY });
   };
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) addEventListener(type, onGesture, { passive: false });
 
-  const isCanvasKey = (e) => Lab.isSpace(e) || !!Lab.canvasKey(e); // the canvas's shortcuts: one list, core/lab.js
+  // the host's shortcuts: one list, core/lab.js
+  const isHostKey = (e) => {
+    if (host === 'canvas') return Lab.isSpace(e) || !!Lab.canvasKey(e);
+    if (host === 'sheet') return Lab.canvasKey(e) === 'find';
+    return host === 'viewer' && e.type === 'keydown' && Lab.isViewerKey(e);
+  };
   let spaceUp = false; // a Space we took on keydown — its keyup is ours too
   /** @param {KeyboardEvent} e */
   const onKey = (e) => {
     const { type } = e;
-    if (!host || Lab.editable(e.target) || !isCanvasKey(e)) return;
+    if (Lab.editable(e) || !isHostKey(e)) return;
     if (Lab.isSpace(e)) {
       // a control reached with the keyboard keeps Space for itself
       if (type === 'keydown' && !spaceUp && Lab.keyboardFocused()) return;

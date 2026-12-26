@@ -7,9 +7,9 @@ import { runScript } from './support/run-script.mjs';
 const { viewMath: m } = runScript('src/_lab/canvas/view-math.js', { Lab: {} }).Lab;
 const plain = (v) => ({ ...v }); // views come from another realm: compare as plain objects
 
-test('zoom is clamped to 5%–400%', () => {
+test('zoom is clamped to 2%–400%', () => {
   assert.equal(m.clampK(10), 4);
-  assert.equal(m.clampK(0.001), 0.05);
+  assert.equal(m.clampK(0.001), 0.02);
   assert.equal(m.clampK(1), 1);
 });
 
@@ -36,6 +36,11 @@ test('fitting keeps clear of a panel covering the left edge of the canvas', () =
   assert.deepEqual(plain(m.fitRect({ x: 0, y: 0, w: 460, h: 320 }, vp, 40, 200)), { k: 1, x: 370, y: 240 });
 });
 
+test('a rect too big to fit is shown from its top left, with the same room around it as a fitted one', () => {
+  // x = 200 (panel) + 40 - 100 * 0.25, y = 40 + 40 (title room) - 400 * 0.25
+  assert.deepEqual(plain(m.cornerAt({ x: 100, y: 400, w: 9000, h: 9000 }, 0.25, 200)), { k: 0.25, x: 215, y: -20 });
+});
+
 test('the view can never be panned so far that less than 96 px of content stays on screen', () => {
   const vp = { w: 1000, h: 800 };
   const content = { w: 2000, h: 1000 };
@@ -49,7 +54,7 @@ test('zoom steps go to the next stop, and stop at the limits', () => {
   assert.equal(m.step(0.9, 1), 1);
   assert.equal(m.step(1.0005, 1), 1.25); // a hair off a stop counts as on it
   assert.equal(m.step(4, 1), 4);
-  assert.equal(m.step(0.05, -1), 0.05);
+  assert.equal(m.step(0.02, -1), 0.02);
 });
 
 test('the view rect is the world the canvas shows, grown by a margin in canvas px', () => {

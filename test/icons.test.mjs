@@ -1,10 +1,15 @@
-// scripts/posthtml-lab-icons — Lucide icons inlined at build time, the same <svg> lucide's createIcons() makes.
+// scripts/lib/icons.mjs — Lucide icons inlined at build time, the same <svg> lucide's createIcons() makes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parser } from 'posthtml-parser';
-import labIcons from '../scripts/posthtml-lab-icons/index.cjs';
+import { inlineIcons } from '../scripts/lib/icons.mjs';
 
-const run = (html) => labIcons()(parser(html));
+/** @returns {any[]} */
+const run = (html) => {
+  const page = parser(html);
+  inlineIcons(page);
+  return page;
+};
 const tags = (nodes) => nodes.filter((n) => typeof n === 'object').map((n) => n.tag);
 
 test('an icon element becomes lucide’s svg: its defaults, its own attributes kept, classes merged', () => {

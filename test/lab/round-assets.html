@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture assets</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div><h1>Fixture</h1></div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- boards with things to export (scripts/export.mjs): each stands on something the file must not show -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture assets canvas">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+          <div class="lab-board w-[400px]" id="board-icon">
+            <div class="lab-specimen" data-lab-ground="checker">
+              <!-- colours from classes, one of them see-through, and a gradient -->
+              <svg data-export="heart" data-export-as="svg png@1,2,3" class="text-primary" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <defs><linearGradient id="fade"><stop stop-color="#f00"/><stop offset="1" class="[stop-color:var(--color-ink)]"/></linearGradient></defs>
+                <rect x="1" y="1" width="8" height="8" stroke="none" class="fill-ink/50"/>
+                <path fill="url(#fade)" d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="lab-board w-[620px]" id="board-mark">
+            <div class="lab-specimen" data-lab-ground="dark">
+              <div class="lab-artboard grid place-items-center bg-primary" style="--w: 512px; --h: 512px" data-lab-overlay="grid ios" data-export="app" data-export-as="favicon app-icon">
+                <span class="h-64 w-64 rounded-full bg-white"></span>
+              </div>
+            </div>
+          </div>
+          <div class="lab-board w-[1310px]" id="board-share">
+            <div class="lab-specimen">
+              <div class="lab-artboard bg-white p-20" style="--w: 1200px; --h: 630px" data-lab-overlay="safe" data-export="share" data-export-as="og">
+                <p class="text-7xl font-bold text-ink">A page to share</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

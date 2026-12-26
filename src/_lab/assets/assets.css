@@ -1,0 +1,93 @@
+/* ============================================================
+   LAB CHROME — assets: what a board needs to show a mark, an icon
+   or an image as a deliverable. On any canvas or sheet, inside a
+   .lab-board:
+     .lab-specimen                       a padded, centered stage
+       data-lab-ground="light | dark | checker"   what it stands on (checker = transparent)
+     .lab-artboard style="--w: 512px; --h: 512px"  a box of an exact size, to export
+       data-lab-overlay="grid ios android maskable safe"   guides drawn over it (any mix)
+         grid      eighths + center lines
+         ios       the iOS icon mask (what falls outside is dimmed)
+         android   the adaptive icon's safe circle, 66 of 108
+         maskable  a web maskable icon's safe circle, 80 %
+         safe      a 5 % margin (share images, store art)
+   The guides are pseudo-elements; `yarn export` switches them off,
+   so they are never in a file. What is written out is named in the
+   markup, data-export (scripts/export.mjs).
+   ============================================================ */
+
+.lab-specimen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  padding: 54px;
+  background-color: var(--lab-ground-light);
+}
+.lab-specimen[data-lab-ground="dark"] {
+  background-color: var(--lab-ground-dark);
+}
+.lab-specimen[data-lab-ground="checker"] {
+  background-color: var(--lab-ground-light);
+  background-image: conic-gradient(var(--lab-ground-check) 25%, transparent 0 50%, var(--lab-ground-check) 0 75%, transparent 0);
+  background-size: 24px 24px;
+}
+
+.lab-artboard {
+  position: relative;
+  flex: none;
+  width: var(--w, 512px);
+  height: var(--h, 512px);
+  overflow: hidden;
+  outline: 1px solid var(--lab-group-line);
+}
+.lab-artboard[data-lab-overlay]::before,
+.lab-artboard[data-lab-overlay]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* ::after — straight guides: the grid and the title-safe margin */
+.lab-artboard[data-lab-overlay~="grid"]::after {
+  background-image:
+    linear-gradient(to right, rgb(var(--lab-guide) / 0.9) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--lab-guide) / 0.9) 1px, transparent 1px),
+    linear-gradient(to right, rgb(var(--lab-guide) / 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--lab-guide) / 0.3) 1px, transparent 1px);
+  background-position:
+    calc(50% + 0.5px) 0,
+    0 calc(50% + 0.5px),
+    0 0,
+    0 0;
+  background-size:
+    100% 100%,
+    100% 100%,
+    12.5% 12.5%,
+    12.5% 12.5%;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+.lab-artboard[data-lab-overlay~="safe"]::after {
+  inset: 5%;
+  border: 1px dashed rgb(var(--lab-guide) / 0.9);
+}
+/* ::before — the platform's mask or safe circle; what falls outside a mask is dimmed */
+.lab-artboard[data-lab-overlay~="ios"]::before {
+  border-radius: 22.37%;
+  box-shadow:
+    0 0 0 1px rgb(var(--lab-guide) / 0.9),
+    0 0 0 999px rgb(0 0 0 / 0.45);
+}
+.lab-artboard[data-lab-overlay~="android"]::before {
+  inset: 19.45%; /* 66 of 108 dp stays visible under every launcher mask */
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(var(--lab-guide) / 0.9),
+    0 0 0 999px rgb(0 0 0 / 0.3);
+}
+.lab-artboard[data-lab-overlay~="maskable"]::before {
+  inset: 10%; /* the safe zone is a circle of 40 % radius */
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(var(--lab-guide) / 0.9),
+    0 0 0 999px rgb(0 0 0 / 0.3);
+}

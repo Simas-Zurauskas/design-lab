@@ -5,10 +5,12 @@
        [data-canvas-world]    laid out by plain CSS (canvas.css),
                               moved and scaled as one piece
    Screens sit at native device size (core/tokens.css) and the zoom
-   does all scaling, so 100% is real device size. Opening a section always fits
-   everything; coming back to it (from one of its screens, Back,
-   or a dev reload) lands exactly where you were — the view is
-   kept per tab in sessionStorage. Screens pass their
+   does all scaling, so 100% is real device size. Opening a section fits
+   everything — its first group when all of it would be too small to
+   read — or the screen or group its #link names; coming back
+   to it (from one of its screens, Back, or a dev reload) lands
+   on the screen you were at, wherever an edit has moved it — the
+   view is kept per tab in sessionStorage. Screens pass their
    scroll / pinch / shortcuts up here via screen/bridge.js.
    Background dots take their color from --lab-dot (core/tokens.css)
    and redraw when the lab theme switches. The view maths (clamp,
@@ -18,6 +20,7 @@
 
 (() => {
   const FAR_K = 0.12; // below this, screen names are too small to read and hide
+  const READ_K = 0.25; // where a canvas opens when even its first group doesn't fit above that
   const DOT_STEP = 24; // world units between background dots at the finest level
   const DOT_MIN = 14; // px — dots never sit closer than this on screen
   const DOT_R = 1; // px
@@ -41,14 +44,16 @@
     const grid = document.createElement('canvas');
     grid.className = 'lab-canvas-grid';
     grid.setAttribute('aria-hidden', 'true');
-    canvas.prepend(grid);
+    // the zoom toolbar before the world, for the keyboard: after it, it would be the last of hundreds of Tab stops (the
+    // groups list is there already: toc/toc.js)
+    canvas.prepend(...[grid, tools, help].filter(Boolean));
     const ctx = grid.getContext('2d');
 
     let view = { x: 0, y: 0, k: 1 }; // world → canvas: p = world * k + (x, y)
     let vp = { w: 0, h: 0 }; // canvas size
     let content = { w: 0, h: 0 }; // world size, untransformed
     let started = false;
-    let restored = false; // view came from storage — never auto re-fit over it
+    let restored = null; // the stored view this one came from — never auto re-fit over it
     let touched = false; // the user moved the view — never auto re-fit over it
 
     /* ---- geometry ------------------------------------------------------- */
@@ -101,10 +106,11 @@
     // screens: most of a pan's or a zoom's work was re-compositing every screen, seen or not. Screens only move
     // when the layout does, so each one's world box is measured once per layout (measure() starts over).
     let placed = null; // [{ frame, box, culled }]
+    const place = () =>
+      (placed ||= [...world.querySelectorAll('iframe')].map((frame) => ({ frame, box: worldRect(frame), culled: frame.hasAttribute('data-lab-culled') })));
     const cull = () => {
-      placed ||= [...world.querySelectorAll('iframe')].map((frame) => ({ frame, box: worldRect(frame), culled: frame.hasAttribute('data-lab-culled') }));
       const shown = math.viewRect(view, vp, CULL_MARGIN);
-      for (const p of placed) {
+      for (const p of place()) {
         const culled = !math.overlaps(p.box, shown);
         if (culled !== p.culled) p.frame.toggleAttribute('data-lab-culled', (p.culled = culled));
       }
@@ -212,19 +218,61 @@
       render();
     };
 
-    // stored as the world point at the center + zoom, so a different window size still lands right
-    const save = () => {
-      if (started) Lab.session.set(STORE, JSON.stringify({ cx: (vp.w / 2 - view.x) / view.k, cy: (vp.h / 2 - view.y) / view.k, k: view.k }));
+    // Stored as the world point at the center + zoom, so a different window size still lands right, and as what is
+    // nearest to that point — a screen by its file, else a group by its title, else anything by its id — with the way
+    // from there: an edit that moves the screen (a group added above it) moves the view along.
+    const near = (kind, places, nameOf, { x, y }) => {
+      const off = ({ box: b }) => Math.hypot(Math.max(b.x - x, 0, x - b.x - b.w), Math.max(b.y - y, 0, y - b.y - b.h));
+      let best = null;
+      for (const p of places) if (nameOf(p.el) && (!best || off(p) < off(best))) best = p;
+      if (!best) return null;
+      const name = nameOf(best.el);
+      const alike = places.filter((p) => nameOf(p.el) === name);
+      return { kind, name, n: alike.indexOf(best), dx: x - best.box.x, dy: y - best.box.y };
     };
-    const restore = () => {
+    const NAMES = {
+      screen: ['iframe', (el) => Lab.path(el.getAttribute('src'))],
+      group: ['.lab-group', (el) => Lab.titleOf(el)],
+      id: ['[id]', (el) => el.id],
+    };
+    const save = () => {
+      if (!started) return;
+      const c = { x: (vp.w / 2 - view.x) / view.k, y: (vp.h / 2 - view.y) / view.k };
+      let at = near(
+        'screen',
+        place().map((p) => ({ el: p.frame, box: p.box })),
+        NAMES.screen[1],
+        c,
+      );
+      for (const kind of ['group', 'id']) {
+        const [match, nameOf] = NAMES[kind];
+        at ||= near(
+          kind,
+          [...world.querySelectorAll(match)].map((el) => ({ el, box: worldRect(el) })),
+          nameOf,
+          c,
+        );
+      }
+      Lab.session.set(STORE, JSON.stringify({ cx: c.x, cy: c.y, k: view.k, at }));
+    };
+    const stored = () => {
       try {
         const s = JSON.parse(Lab.session.get(STORE));
-        if (!s || ![s.cx, s.cy, s.k].every(Number.isFinite) || s.k <= 0) return null;
-        const k = clampK(s.k);
-        return { k, x: vp.w / 2 - s.cx * k, y: vp.h / 2 - s.cy * k };
+        return s && [s.cx, s.cy, s.k].every(Number.isFinite) && s.k > 0 ? s : null;
       } catch {
         return null; // nothing stored, or garbage
       }
+    };
+    const viewOf = (s) => {
+      let { cx, cy } = s;
+      const k = clampK(s.k);
+      if (s.at) {
+        const [match, nameOf] = NAMES[s.at.kind];
+        const el = [...world.querySelectorAll(match)].filter((x) => nameOf(x) === s.at.name)[s.at.n];
+        const box = el && worldRect(el);
+        if (box) [cx, cy] = [box.x + s.at.dx, box.y + s.at.dy];
+      }
+      return { k, x: vp.w / 2 - cx * k, y: vp.h / 2 - cy * k };
     };
     addEventListener('pagehide', save);
 
@@ -506,6 +554,7 @@
       else if (action === 'actual') go(zoomAround(base(), 1, center()));
       else if (action === 'fit') go(fitAll());
       else if (action === 'help') toggleHelp();
+      else if (action === 'find') Lab.find?.open();
     };
     // true = the key is the canvas's (caller prevents its default)
     const onKey = (e, fromScreen) => {
@@ -529,7 +578,7 @@
       return false;
     };
     addEventListener('keydown', (e) => {
-      if (!started || e.defaultPrevented || Lab.editable(e.target)) return;
+      if (!started || e.defaultPrevented || Lab.editable(e)) return;
       if (onKey(e, false)) e.preventDefault();
     });
     addEventListener('keyup', (e) => {
@@ -561,8 +610,11 @@
       const s = frame.offsetWidth ? r.width / frame.offsetWidth : 1;
       return local(r.left + x * s, r.top + y * s);
     };
-    const greet = (f) => Lab.post(f.contentWindow, 'canvas:host');
+    const greet = (f) => Lab.post(f.contentWindow, 'canvas:host', { host: 'canvas' });
     for (const f of frames()) {
+      // Tab goes past a screen's own controls — hundreds of them, and an off-view one can't be shown (the canvas
+      // doesn't scroll). With the keyboard they are reached in full screen (viewer.js)
+      f.tabIndex = -1;
       greet(f);
       f.addEventListener('load', () => greet(f));
     }
@@ -624,9 +676,12 @@
       if (started && action) act(action);
     });
 
+    // a title is a heading with a button in it: a heading that is itself a button is no heading to a screen reader
     for (const t of world.querySelectorAll('.lab-group-title')) {
-      t.setAttribute('role', 'button');
-      t.tabIndex = 0;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(...t.childNodes);
+      t.append(button);
       if (!t.title) t.title = 'Zoom to this group';
     }
     const zoomToGroup = (title) => {
@@ -637,16 +692,8 @@
       const t = e.target.closest('.lab-group-title');
       if (t && started) zoomToGroup(t);
     });
-    world.addEventListener('keydown', (e) => {
-      const t = e.target.closest?.('.lab-group-title');
-      if (t && started && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        zoomToGroup(t);
-      }
-    });
 
-    // Tab onto something off-screen: bring it into view. The browser may also scroll the
-    // (overflow: hidden) canvas itself to reveal it — that scroll is turned into a pan.
+    // Tab onto a name or a title off-screen: bring it into view (the browser can't: the canvas doesn't scroll)
     world.addEventListener('focusin', (e) => {
       const t = e.target;
       if (!started || !(t instanceof Element) || t.tagName === 'IFRAME' || !t.matches(':focus-visible')) return;
@@ -656,35 +703,33 @@
       const b = base();
       go({ k: b.k, x: b.x + c.left + c.width / 2 - (r.left + r.width / 2), y: b.y + c.top + c.height / 2 - (r.top + r.height / 2) });
     });
-    canvas.addEventListener('scroll', () => {
-      const dx = canvas.scrollLeft;
-      const dy = canvas.scrollTop;
-      if (!started || (!dx && !dy)) return;
-      canvas.scrollLeft = 0;
-      canvas.scrollTop = 0;
-      touched = true;
-      set({ k: view.k, x: view.x - dx, y: view.y - dy });
-    });
 
     /* ---- sizing + start ------------------------------------------------- */
 
-    // Coming back rather than opening: a reload (incl. the dev server's after an edit), Back /
-    // Forward, or arriving from another page in this section (a screen's "‹ Gallery").
-    const returning = () => {
-      const nav = Lab.navType();
-      if (nav === 'reload' || nav === 'back_forward') return true;
-      if (!document.referrer) return false; // typed URL, file://: an opening
-      const from = new URL(document.referrer);
-      return from.origin === location.origin && Lab.path(from.href) !== Lab.path(location.href) && Lab.dir(from.href) === Lab.dir(location.href);
+    // What the page shows when it's opened: the screen or group its #link names, or everything — or, when that would be
+    // too small to read a name, the first group, or as much of it as can be read. A reload or Back lands
+    // where the user was, whatever the #link says — they may have moved on from it.
+    const opening = () => {
+      const target = Lab.linked(world);
+      if (target) return fitRect(worldRect(target));
+      const all = fitAll();
+      if (all.k >= FAR_K) return all;
+      const group = world.querySelector('.lab-group');
+      const box = group ? worldRect(group) : contentBox();
+      const first = fitRect(box);
+      if (first.k >= FAR_K) return first;
+      return math.cornerAt(box, READ_K, tocRoom());
     };
+    addEventListener('hashchange', () => {
+      if (started && Lab.linked(world)) go(opening());
+    });
 
     const start = () => {
       measure();
       canvas.scrollLeft = 0; // the no-JS fallback may have been scrolled
       canvas.scrollTop = 0;
-      const saved = returning() ? restore() : null; // opening a section always fits
-      restored = !!saved;
-      view = clampView(saved || fitAll());
+      restored = Lab.cameBack() || (Lab.returning() && !Lab.linked(world)) ? stored() : null;
+      view = clampView(restored ? viewOf(restored) : opening());
       started = true;
       render();
       canvas.dataset.ready = '';
@@ -703,10 +748,10 @@
       vp = { w, h };
       set({ k: view.k, x: w / 2 - c.x * view.k, y: h / 2 - c.y * view.k });
     }).observe(canvas, { box: 'border-box' });
-    // content resize (web fonts, an edit): re-fit only if nobody has chosen a view yet
+    // content resize (web fonts, a stylesheet that arrives late): placed again until somebody moves the view
     new ResizeObserver(() => {
       measure();
-      if (started) set(touched || restored ? view : fitAll());
+      if (started) set(touched ? view : restored ? viewOf(restored) : opening());
     }).observe(world);
     addEventListener('resize', () => {
       rect = null;

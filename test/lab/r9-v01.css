@@ -1,0 +1,7 @@
+.r9-v01 {
+  --theme-modes: day night;
+  background-color: rgb(255, 240, 200);
+}
+[data-theme="night"] .r9-v01 {
+  background-color: rgb(20, 10, 60);
+}

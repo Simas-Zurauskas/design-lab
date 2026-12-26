@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broken</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="broken">
+  <!-- broken — every mistake `yarn shot` reports, beside things that look like one and are fine (class "fine"). -->
+  <div class="wf-frame">
+    <main class="wf-main">
+      <h1>Broken</h1>
+      <div class="w-[600px] bg-gray-300 p-4" id="wide">A block wider than the screen</div>
+      <p class="w-40" id="word">Donaudampfschifffahrtsgesellschaftskapitaenskajuete</p>
+      <img src="data:image/png;base64,AAAA" alt="A picture" class="h-20 w-20">
+      <button class="h-5 w-5" aria-label="Close"></button>
+
+      <div class="fine flex overflow-x-auto"><div class="h-20 w-[900px] shrink-0 bg-gray-100">A row that scrolls</div></div>
+      <p class="fine w-40 truncate">A line that is cut off with an ellipsis on purpose</p>
+      <div class="fine relative"><div class="absolute -right-10 h-20 w-20 bg-gray-100"></div></div>
+      <p class="fine">Read <a href="#">it</a> first</p>
+      <label class="fine flex h-11 items-center"><input type="checkbox" class="sr-only">Agree</label>
+    </main>
+  </div>
+  <script data-lab-script>throw new Error('broken on purpose');</script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

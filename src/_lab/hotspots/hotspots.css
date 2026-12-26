@@ -4,6 +4,7 @@
    things that DO something (see screen/interact.js):
      solid  — goes to a screen            <a href="screen-05.html">
      dotted — changes the UI in place     [aria-pressed] / [role="radio"]
+                                          [popovertarget] / [commandfor]
    Placeholders (href="#") and plain <button>s do nothing yet, so
    they aren't outlined. Inset, so overflow areas (rails) never clip
    it; the one under the pointer pulses with a few-px glow (a
@@ -18,8 +19,9 @@ html[data-lab-hotspots="hover"] a[href]:not([href="#"], [data-lab-bar] *):hover 
   outline: 2px solid rgb(var(--lab-accent) / 0.75);
   outline-offset: -2px;
 }
-html[data-lab-hotspots="always"] :is([aria-pressed], [role="radio"]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *),
-html[data-lab-hotspots="hover"] :is([aria-pressed], [role="radio"]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *):hover {
+html[data-lab-hotspots="always"] :is([aria-pressed], [role="radio"], [popovertarget], [commandfor]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *),
+html[data-lab-hotspots="hover"]
+  :is([aria-pressed], [role="radio"], [popovertarget], [commandfor]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *):hover {
   outline: 2px dotted rgb(var(--lab-accent) / 0.75);
   outline-offset: -2px;
 }
@@ -28,7 +30,7 @@ html[data-lab-hotspots="hover"] :is([aria-pressed], [role="radio"]):not(:disable
    saturated the main thread with nothing moving, and zooming or clicking on top of it froze the canvas. */
 html:is([data-lab-hotspots="always"], [data-lab-hotspots="hover"]) a[href]:not([href="#"], [data-lab-bar] *):hover,
 html:is([data-lab-hotspots="always"], [data-lab-hotspots="hover"])
-  :is([aria-pressed], [role="radio"]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *):hover {
+  :is([aria-pressed], [role="radio"], [popovertarget], [commandfor]):not(:disabled, [aria-disabled="true"], [data-lab-bar] *):hover {
   animation: lab-hotspot-pulse 1.4s ease-in-out infinite alternate;
 }
 @keyframes lab-hotspot-pulse {
@@ -42,7 +44,7 @@ html:is([data-lab-hotspots="always"], [data-lab-hotspots="hover"])
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html[data-lab-hotspots] :is(a[href], [aria-pressed], [role="radio"]) {
+  html[data-lab-hotspots] :is(a[href], [aria-pressed], [role="radio"], [popovertarget], [commandfor]) {
     animation: none !important;
   }
 }

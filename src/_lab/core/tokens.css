@@ -1,6 +1,6 @@
 /* ============================================================
-   LAB CHROME — core: the lab UI's colors, and the device every
-   screen is shown on. The ONLY place a lab color or the device
+   LAB CHROME — core: the lab UI's colors, and the devices
+   screens are shown on. The ONLY place a lab color or a device
    size is defined; every lab-* style reads these variables
    (screen/viewer.js too).
    Light by default; <html data-lab-theme="dark"> (shell/theme.js)
@@ -12,20 +12,14 @@
 :root {
   --lab-font: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
 
-  /* the device: a screen's viewport, and the bezel drawn around it (canvas frames + the full-screen viewer) */
-  --lab-device-w: 390px;
-  --lab-device-h: 844px;
-  --lab-bezel-w: 6px;
-  --lab-bezel-r: 46px;
-
   --lab-bg: #f3f4f6; /* page + canvas */
   --lab-surface: #ffffff; /* sidebar, header, toolbar, buttons */
   --lab-hover: #f3f4f6; /* hovered / current row */
   --lab-line: #e5e7eb; /* separators, panel borders */
   --lab-line-strong: #d1d5db; /* button + control borders */
   --lab-text: #111827;
-  --lab-muted: #6b7280;
-  --lab-faint: #9ca3af;
+  --lab-muted: #4b5563;
+  --lab-faint: #646b78; /* labels, counts: the lightest gray that reads (4.5:1) on every lab background — test/contrast.test.mjs */
   --lab-strong: #111827; /* selected option, lit button */
   --lab-on-strong: #ffffff;
   --lab-chip: #1f2937; /* canvas group titles */
@@ -37,6 +31,55 @@
   --lab-group-line: rgb(0 0 0 / 0.1);
   --lab-bezel: #1f2937; /* phone frames */
   --lab-shadow: rgb(0 0 0 / 0.25);
+  /* asset boards (assets/assets.css): the grounds a mark is tried on and the guides over it — the same in the dark lab,
+     which must not change what a mark is judged on */
+  --lab-ground-light: #ffffff;
+  --lab-ground-dark: #111113;
+  --lab-ground-check: #e3e4e8;
+  --lab-guide: 236 72 153;
+}
+
+/* The devices: a screen's viewport, and the bezel drawn around it (canvas and sheet frames, the full-screen viewer).
+   A screen names its own, <html data-lab-device="desktop">, and the build copies that to the figures that show it
+   (scripts/lib/screens.mjs); a figure that names one keeps it. No name: the phone. Any other size is "free", with
+   style="--lab-device-w: 1200px; --lab-device-h: 630px". scripts/links.mjs reads the names from here. */
+:root,
+[data-lab-device="phone"] {
+  --lab-device-w: 390px;
+  --lab-device-h: 844px;
+  --lab-bezel-w: 6px;
+  --lab-bezel-r: 46px;
+}
+[data-lab-device="phone-small"] {
+  --lab-device-w: 375px;
+  --lab-device-h: 667px;
+  --lab-bezel-r: 32px;
+}
+[data-lab-device="phone-large"] {
+  --lab-device-w: 440px;
+  --lab-device-h: 956px;
+  --lab-bezel-r: 54px;
+}
+[data-lab-device="tablet"] {
+  --lab-device-w: 820px;
+  --lab-device-h: 1180px;
+  --lab-bezel-r: 30px;
+}
+[data-lab-device="desktop"] {
+  --lab-device-w: 1440px;
+  --lab-device-h: 900px;
+  --lab-bezel-w: 2px;
+  --lab-bezel-r: 12px;
+}
+[data-lab-device="desktop-small"] {
+  --lab-device-w: 1280px;
+  --lab-device-h: 800px;
+  --lab-bezel-w: 2px;
+  --lab-bezel-r: 12px;
+}
+[data-lab-device="free"] {
+  --lab-bezel-w: 2px;
+  --lab-bezel-r: 4px;
 }
 
 :root[data-lab-theme="dark"] {
@@ -47,7 +90,7 @@
   --lab-line-strong: #3a404b;
   --lab-text: #e8eaed;
   --lab-muted: #9aa1ad;
-  --lab-faint: #6b7280;
+  --lab-faint: #8b93a1;
   --lab-strong: #e8eaed;
   --lab-on-strong: #111318;
   --lab-chip: #2d333d;

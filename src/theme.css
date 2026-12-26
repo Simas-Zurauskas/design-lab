@@ -14,6 +14,16 @@
    System's Build part). Never reset Tailwind's defaults here
    (--color-*: initial, --spacing, --font-sans …): the wireframes
    and the Explorations rounds use them.
+
+   A second theme mode (dark, or any name): name them all below the
+   block, the one the block holds first, and give each other one
+   its values —
+     :root { --theme-modes: light dark; }
+     [data-theme="dark"] { color-scheme: dark; --color-surface: …; }
+   Every role in the block that differs, and every token computed
+   from one (color-mix), is written again. The lab then has a Mode
+   switch, and a figure or a group with data-lab-mode="dark" shows
+   its screens in that mode.
    ============================================================ */
 @theme static {
   /* brand */

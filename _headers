@@ -1,5 +1,12 @@
-# Response headers on Cloudflare (Workers static assets or Pages) — `yarn build` copies this file into dist/.
-# Parcel names every script and stylesheet after its content hash, so a change is a new URL: they are cached for a
+# Response headers, for a host that reads a `_headers` file (Cloudflare, Netlify) — `yarn build` copies it into dist/.
+# Every page: not indexed, and framed by this site only (the canvas frames its own screens). To embed a lab
+# elsewhere, add that host after 'self' in frame-ancestors, once the embed has been tried behind the login.
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'self'
+# The build names every script and stylesheet after its content, so a change is a new URL: they are cached for a
 # year instead of re-checked by every screen frame on every visit (a canvas of 14 screens made ~180 requests per
 # load, nearly all of them the same dozen files). Pages (.html) keep the default: re-checked every time, so a deploy
 # shows at once.
@@ -7,3 +14,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /*.css
   Cache-Control: public, max-age=31536000, immutable
+# The find box's index keeps its name from build to build: re-checked, like a page.
+/lab-index.js
+  ! Cache-Control

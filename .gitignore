@@ -1,6 +1,14 @@
 node_modules
 dist
+.dev
+# the cache of the builder used before; safe to delete
 .parcel-cache
+
+# briefs, logs, screenshots and other working files
+/process/
+
+# files made by yarn export; it makes them again
+/exports/
 
 # env files (none are used today — if one appears, only the .example is committed)
 .env*
@@ -8,6 +16,3 @@ dist
 
 # OS / editor junk
 .DS_Store
-
-# wrangler local state
-.wrangler

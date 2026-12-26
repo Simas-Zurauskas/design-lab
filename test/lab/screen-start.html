@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Start</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="start">
+  <h1>Start</h1>
+  <a href="screen-next.html" class="block h-11">Next</a>
+  <button aria-pressed="false" class="block h-11">Toggle</button>
+  <div role="radiogroup" aria-label="Size">
+    <button role="radio" aria-checked="true" class="h-11">Small</button>
+    <button role="radio" aria-checked="false" class="h-11">Large</button>
+  </div>
+  <input aria-label="Name" class="h-11 border">
+  <details><summary>More</summary><a href="screen-last.html">Last</a> <a href="screen-desktop.html">Desktop</a></details>
+  <div data-rail class="flex w-[300px] overflow-x-auto">
+    <div class="h-20 w-[300px] shrink-0 bg-gray-100"></div>
+    <div class="h-20 w-[300px] shrink-0 bg-gray-200"></div>
+    <div class="h-20 w-[300px] shrink-0 bg-gray-300"></div>
+  </div>
+  <div class="h-[1200px]"></div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture modes</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- the same screen as written, in a group that asks for the dark mode, and in a figure that takes the light one back -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture modes">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+        <section class="lab-group" id="group-plain">
+          <h2 class="lab-group-title">As written</h2>
+          <div class="lab-row">
+            <figure class="lab-screen" id="frame-plain">
+              <figcaption><a href="screen-themed.html">Themed</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-themed.html" title="Themed" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+          </div>
+        </section>
+        <section class="lab-group" id="group-dark" data-lab-mode="dark">
+          <h2 class="lab-group-title">Dark</h2>
+          <div class="lab-row">
+            <figure class="lab-screen" id="frame-dark">
+              <figcaption><a href="screen-themed.html">Themed</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-themed.html" title="Themed" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-light" data-lab-mode="light">
+              <figcaption><a href="screen-themed.html">Themed</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-themed.html" title="Themed" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+          </div>
+        </section>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

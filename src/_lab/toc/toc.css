@@ -2,10 +2,11 @@
    LAB CHROME — toc: the groups list in the canvas's top-left
    corner (toc.js) — over the canvas, not in the world, so it stays
    put while the canvas pans and zooms — and its header switch
-   (toggle.html). Colors: core/tokens.css only.
+   (toggle.html). On a sheet the same list stands in a column beside
+   it. Colors: core/tokens.css only.
    ============================================================ */
 
-.lab-canvas-toc {
+.lab-toc {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -24,7 +25,7 @@
   font-weight: 500;
   line-height: 16px;
 }
-.lab-canvas-toc-head {
+.lab-toc-head {
   padding: 6px 8px 4px;
   color: var(--lab-faint);
   font-size: 11px;
@@ -32,7 +33,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.lab-canvas-toc button {
+.lab-toc button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,27 +44,67 @@
   text-align: left;
   cursor: pointer;
 }
-.lab-canvas-toc button > span:first-child {
+.lab-toc button > span:first-child {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lab-canvas-toc button:hover {
+.lab-toc button:hover {
   background-color: var(--lab-hover);
   color: var(--lab-text);
 }
-.lab-canvas-toc button:focus-visible {
+.lab-toc button:focus-visible {
   outline: 2px solid rgb(var(--lab-accent));
   outline-offset: -2px;
 }
-.lab-canvas-toc-count {
+.lab-toc-count {
   flex-shrink: 0;
   color: var(--lab-faint);
   font-variant-numeric: tabular-nums;
 }
 
-/* the header switch: nothing to list until the canvas has a group */
-.lab-main:not(:has(.lab-group)) .lab-toc-field {
+.lab-toc button[aria-current] {
+  background-color: var(--lab-hover);
+  color: var(--lab-text);
+  font-weight: 600;
+}
+
+/* beside a sheet: a column of its own, so it covers no design. 200 px leaves the sheet of a 1440 px window its second
+   largest size (sheet.css) */
+.lab-main:has(> .lab-toc--sheet:not([hidden])) {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 200px minmax(0, 1fr);
+}
+.lab-main:has(> .lab-toc--sheet) > .lab-header {
+  grid-column: 1 / -1;
+}
+.lab-toc--sheet {
+  position: static;
+  width: auto;
+  max-height: none;
+  padding: 12px 8px;
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* above the sheet where a column would leave less than the smallest size of a row needs (sheet.css) */
+@media (width < 1240px) {
+  .lab-main:has(> .lab-toc--sheet:not([hidden])) {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .lab-toc--sheet {
+    max-height: 30dvh;
+    border-width: 0 0 1px;
+  }
+}
+@media (width < 768px) {
+  .lab-toc button {
+    padding-block: 14px; /* a 44px touch row */
+  }
+}
+
+/* the header switch: nothing to list until the canvas has a group, or the sheet a second section */
+.lab-main:not(:has(.lab-group, .lab-sheet-section[id] ~ .lab-sheet-section[id])) .lab-toc-field {
   display: none;
 }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow, first</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="flow-1">
+  <!-- a flow of two screens whose scripts share a value; the first also counts how often its scripts run -->
+  <h1>Flow, first</h1>
+  <input aria-label="Your name" class="h-11 border" disabled>
+  <a href="screen-flow-2.html" class="block h-11">Go on</a>
+  <p data-runs></p>
+  <script data-lab-script src="flow.js"></script>
+  <script data-lab-script>
+    // after flow.js, and before the rest of the page
+    Lab.state.set('opened', true); // how it opens: ↺ stays unlit
+    document.querySelector('[data-runs]').textContent += ` ${typeof countRun} ${document.querySelector('[data-after]')}`;
+  </script>
+  <p data-after></p>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

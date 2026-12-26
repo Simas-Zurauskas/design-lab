@@ -4,4 +4,7 @@
 *.md
 yarn.lock
 dist/
-.parcel-cache/
+.dev/
+process/
+# release records and archives are checksummed: never reformatted
+releases/

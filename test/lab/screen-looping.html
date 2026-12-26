@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Looping</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+    @keyframes turn { to { rotate: 360deg; } }
+    [data-spin] { animation: turn 2s linear infinite; }
+    [data-hero] { view-transition-name: hero; }
+  </style>
+</head>
+<body data-page="looping">
+  <h1>Looping</h1>
+  <div data-hero class="h-[200px] bg-gray-400"></div>
+  <div data-spin class="h-11 w-11 bg-gray-300"></div>
+  <div data-drawn class="h-11 w-11 bg-gray-300"></div>
+  <a href="screen-moving.html" class="block h-11">Back</a>
+  <script data-lab-script>
+    // motion a script draws itself: the lab can't slow it, and says so
+    const drawn = document.querySelector('[data-drawn]');
+    const draw = (now) => {
+      drawn.style.translate = `${(now / 10) % 100}px 0`;
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

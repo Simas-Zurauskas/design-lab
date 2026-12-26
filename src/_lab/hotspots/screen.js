@@ -10,7 +10,7 @@
   const set = (mode) => {
     if (MODES.includes(mode)) document.documentElement.dataset.labHotspots = mode;
   };
-  if (!document.documentElement.dataset.labHotspots) set('hover'); // a full-screen page's own switch may have set it already
+  if (!document.documentElement.dataset.labHotspots) set(Lab.bare ? 'off' : 'hover'); // a full-screen page's own switch may have set it already
   Lab.on('hotspots:mode', (d, e) => e.source === window.parent && set(d.mode));
   if (Lab.hosted) Lab.post(window.parent, 'hotspots:ask');
 })();

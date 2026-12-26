@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="review" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div><h1>Review</h1></div>
+      </header>
+      <!-- LAB CHROME: `yarn build` (scripts/review.mjs) replaces what is inside [data-lab-review] with the releases:
+           what is waiting for an answer, what changed and why, the answers so far. Nothing here is typed by hand. -->
+      <div data-lab-sheet class="lab-sheet">
+        <div data-lab-review class="lab-review"><p>No release yet. A release is a frozen copy of one feature that people can open, compare and approve. To make the first one, ask an agent to release a canvas and give it a name.</p></div>
+        <include src="_lab/review/review.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

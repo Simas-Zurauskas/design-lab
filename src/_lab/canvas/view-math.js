@@ -9,9 +9,9 @@
    ============================================================ */
 
 (() => {
-  const MIN_K = 0.05;
+  const MIN_K = 0.02;
   const MAX_K = 4;
-  const STEPS = [0.05, 0.1, 0.15, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+  const STEPS = [0.02, 0.05, 0.1, 0.15, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4];
   const KEEP = 96; // px of content that always stays in view — it can't be panned into the void
   const FIT_PAD = 40; // px kept around whatever is being fitted
   const TITLE_ROOM = 40; // px above a fitted rect for group titles
@@ -51,6 +51,8 @@
       const k = clampK(Math.min(w / r.w, h / r.h, 1));
       return { k, x: left + FIT_PAD + (w - r.w * k) / 2 - r.x * k, y: FIT_PAD + head + (h - r.h * k) / 2 - r.y * k };
     },
+    /** world rect → the view at zoom k that starts at its top left, with the room fitRect keeps */
+    cornerAt: (r, k, left = 0) => ({ k, x: left + FIT_PAD - r.x * k, y: FIT_PAD + TITLE_ROOM - r.y * k }),
     /** the world rect the canvas shows, grown by `margin` canvas px on every side */
     viewRect({ x, y, k }, vp, margin = 0) {
       return { x: (-x - margin) / k, y: (-y - margin) / k, w: (vp.w + 2 * margin) / k, h: (vp.h + 2 * margin) / k };

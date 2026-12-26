@@ -27,6 +27,7 @@
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
+  min-height: 0; /* under the sidebar on a narrow window: the canvas gives way, the page never grows */
 }
 
 /* ---- sidebar (shell/sidebar.html) ---- */
@@ -56,18 +57,38 @@
   font-size: 14px;
   line-height: 20px;
 }
-.lab-nav > a {
+.lab-nav a {
+  scroll-margin-inline: 40px; /* brought into view on a narrow window: its neighbour shows too, so the row reads as longer */
   padding: 8px 12px;
   border-radius: 8px;
   color: var(--lab-muted);
 }
-.lab-nav > a:hover {
+.lab-nav a:hover {
   color: var(--lab-text);
 }
-.lab-nav > a[aria-current="page"] {
+.lab-nav a[aria-current="page"] {
   background-color: var(--lab-hover);
   color: var(--lab-text);
   font-weight: 600;
+}
+/* a labelled group of sections, for a lab with many (its markup: src/_lab/README.md, New section) */
+.lab-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lab-nav > * + .lab-nav-group,
+.lab-nav-group + a {
+  margin-top: 16px;
+}
+.lab-nav-label {
+  padding: 0 12px;
+  color: var(--lab-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .lab-theme-switch {
   display: flex;
@@ -86,13 +107,15 @@
   height: 14px;
 }
 
-/* ---- header ---- */
+/* ---- header: one row while it all fits. Then the controls move to a row of their own and wrap there; a tab strip
+   longer than its row scrolls sideways, so the title stays whole ---- */
 
 .lab-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--lab-line);
   background-color: var(--lab-surface);
@@ -102,8 +125,11 @@
   align-items: center;
   gap: 16px; /* the title, then the section's page tabs if it has them */
   min-width: 0;
+  max-width: 100%;
 }
 .lab-header h1 {
+  flex-shrink: 0;
+  max-width: 100%;
   overflow: hidden;
   font-size: 18px;
   font-weight: 700;
@@ -113,13 +139,17 @@
 }
 .lab-header-controls {
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+}
+.lab-header-controls > * {
+  flex-shrink: 0;
 }
 /* Hotspots / Reset all act on screens: until the section has one, they'd be switches that do nothing (Groups hides
-   itself until there's a group — toc/toc.css) */
-.lab-main:not(:has(.lab-screen)) .lab-header-controls > :not(.lab-toc-field) {
+   itself until there's a group — toc/toc.css; Mode is only there when something can turn — mode/mode.js; Find reaches
+   other pages too) */
+.lab-main:not(:has(.lab-screen)) .lab-header-controls > :not(.lab-toc-field, .lab-mode-field, [data-lab-find]) {
   display: none;
 }
 
@@ -134,15 +164,20 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
+  white-space: nowrap;
 }
 a.lab-btn:hover {
   color: var(--lab-text);
 }
-/* a lit reset: its screen is away from how it opened — the only time a reset has something to do */
+[data-reset],
+[data-lab-reset],
+[data-reset-all] {
+  cursor: pointer;
+}
+/* a lit reset: its screen is away from how it opened (unlit it works too: a script may have changed what the lab can't see) */
 .lab-btn-alert {
   border-color: var(--lab-strong);
   color: var(--lab-text);
-  cursor: pointer;
 }
 .lab-btn-alert::before {
   content: "";
@@ -182,8 +217,14 @@ a.lab-btn:hover {
   color: var(--lab-on-strong);
 }
 /* page tabs ([data-lab-pages]: Explorations' rounds): the same pill, its options are links — the current page is
-   marked by shell/sidebar.js */
+   marked by shell/sidebar.js, which also scrolls it into view */
+.lab-seg[data-lab-pages] {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
 .lab-seg > a {
+  scroll-margin-inline: 40px;
   padding: 3px 10px;
   border-radius: 999px;
   white-space: nowrap;
@@ -214,4 +255,48 @@ a.lab-btn:hover {
   text-transform: uppercase;
   cursor: default;
   user-select: none;
+}
+
+/* ---- narrow window (a phone, a slim side window): the sidebar becomes one row on top that scrolls sideways, so the
+   page gets the full width; the header's controls scroll in one row too, or they would take the canvas's height ---- */
+
+@media (width < 768px) {
+  .lab-shell {
+    flex-direction: column;
+  }
+  .lab-sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    width: 100%;
+    overflow: auto hidden;
+    padding: 4px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--lab-line);
+    scrollbar-width: none;
+  }
+  .lab-brand {
+    display: none; /* it goes where the first section goes */
+  }
+  .lab-nav {
+    flex-direction: row;
+    white-space: nowrap;
+  }
+  .lab-nav > a {
+    padding-block: 12px; /* a 44px touch row */
+  }
+  .lab-theme-switch {
+    flex-shrink: 0;
+    margin: 0 0 0 auto;
+  }
+  .lab-header {
+    padding: 8px 16px;
+  }
+  .lab-header-controls {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }

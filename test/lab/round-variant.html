@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture variant</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="r9-v01.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- an Explorations variant with two modes of its own -->
+      <div data-lab-sheet class="lab-sheet" role="region" aria-label="Fixture variant">
+        <div class="lab-sheet-body">
+          <section class="lab-sheet-section" id="r9-v01"><div class="lab-sheet-fit">
+            <div class="lab-board r9-v01 w-[1286px]"><p>The variant</p></div>
+            <div class="lab-row">
+            <figure class="lab-screen" id="frame-variant">
+              <figcaption><a href="screen-variant.html">Variant</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-variant.html" title="Variant" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div>
+          </div></section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

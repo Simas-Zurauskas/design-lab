@@ -1,8 +1,16 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./theme.css";
 @import "./_lab/lab.css";
 /* the Design System document (design-system/index.html): .ds-* only, tokens only */
 @import "./design-system/system.css";
+
+/* classes are read from the designs only, not from the docs, tests, scripts or the lab's own files */
+@source "./**/*.html";
+@source "./**/*.js";
+@source not "./_lab";
+
+/* dark: follows the theme mode (theme.css), not the computer's setting */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ---- design-component styles (content layer) ----------------------
    Component-level state rules live here, keyed off <body data-page="…">.
@@ -18,6 +26,10 @@
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+/* native controls on a board follow the theme, not the lab's Light / Dark; a [data-theme] in theme.css wins over this */
+:where([data-section="components"] .lab-board) {
+  color-scheme: light;
+}
 
 /* ==== wireframes ==================================================================================================
    The grayscale wireframe kit. Recipes for components/wf/* parts and src/wireframes/screen-*.html: the design
@@ -26,7 +38,7 @@
    change it here too (and only here — the parts and screens read these classes):
    status 47 · nav bar 44 · tab bar 83 (49 + 34 home indicator) · pinned bar 102 (16 + 52 + 34) · gutter 16 ·
    targets 44 · button and field 52 · radius 12 (controls) / 16 (sheets, dialogs).
-   Grayscale roles: ground = white · ink = gray-900 · muted = gray-500/600 · line = gray-200 · well = gray-100 ·
+   Grayscale roles: ground = white · ink = gray-900 · muted = gray-500/600 · line = gray-200 · control edge = gray-500 (3 : 1) · well = gray-100 ·
    on / current / primary = gray-900 fill + white words. Danger is carried by words and an icon, never a colour.
    Canvas annotations (outside the phone): .wf-note, .wf-board — after the layer.
    =================================================================================================================== */
@@ -135,6 +147,7 @@
     font-weight: 800;
   }
   .wf-btn--s {
+    position: relative;
     width: auto;
     height: 40px;
     font-size: 15px;
@@ -161,7 +174,7 @@
     height: 31px;
     padding: 2px;
     border-radius: 999px;
-    background-color: var(--color-gray-200);
+    background-color: var(--color-gray-500);
     transition: background-color 150ms;
   }
   .wf-switch::after {
@@ -190,6 +203,7 @@
     background-color: var(--color-gray-100);
   }
   .wf-segment {
+    position: relative;
     border-radius: 10px;
     font-size: 15px;
     font-weight: 600;
@@ -198,15 +212,18 @@
   .wf-segment[aria-checked="true"] {
     background-color: white;
     color: var(--color-gray-900);
-    box-shadow: 0 0 0 1px var(--color-gray-300);
+    box-shadow: 0 0 0 1px var(--color-gray-500);
   }
   .wf-chip {
+    position: relative;
     display: inline-flex;
+    min-width: 44px;
     height: 36px;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     padding-inline: 14px;
-    border: 1.5px solid var(--color-gray-300);
+    border: 1.5px solid var(--color-gray-500);
     border-radius: 999px;
     font-size: 15px;
     font-weight: 600;
@@ -217,6 +234,17 @@
     color: white;
   }
 
+  /* drawn smaller than a finger: they take the touch on 44 */
+  .wf-segment::after,
+  .wf-chip::after,
+  .wf-btn--s::after {
+    content: "";
+    position: absolute;
+    inset: 50% -1.5px auto;
+    height: 44px;
+    translate: 0 -50%;
+  }
+
   /* ---- fields ---- */
   .wf-field {
     display: flex;
@@ -224,7 +252,7 @@
     align-items: center;
     gap: 8px;
     padding-inline: 16px;
-    border: 1.5px solid var(--color-gray-300);
+    border: 1.5px solid var(--color-gray-500);
     border-radius: 12px;
     font-size: 17px;
   }
@@ -253,6 +281,17 @@
     padding: 24px;
     border-radius: 16px;
     background-color: white;
+  }
+  /* the same card as a real <dialog>: the browser puts it over everything and draws the scrim */
+  dialog.wf-dialog {
+    position: fixed;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    color: var(--color-gray-900);
+  }
+  .wf-dialog::backdrop {
+    background-color: color-mix(in srgb, black 40%, transparent);
   }
   .wf-sheet {
     position: absolute;

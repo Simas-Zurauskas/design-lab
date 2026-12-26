@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture parts</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="components" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- the Components canvas: boards on the theme, no screens -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture parts">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+        <section class="lab-group" id="group-parts">
+          <h2 class="lab-group-title">Parts</h2>
+          <div class="lab-row">
+            <div class="lab-board w-[320px]" id="board-plain"><p class="text-ink-muted">A part</p></div>
+            <div class="lab-board w-[320px]" id="board-dark" data-lab-mode="dark"><p class="text-ink-muted">A part</p></div>
+            <div class="w-[320px]"><p data-lab-each-mode class="text-ink">Swatch</p></div>
+          </div>
+        </section>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

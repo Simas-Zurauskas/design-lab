@@ -1,0 +1,12 @@
+/* the second theme mode of the test lab, added to its theme.css by scripts/lib/fixture.mjs */
+:root {
+  --theme-modes: light dark;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #141416;
+  --color-surface-raised: #1f1f23;
+  --color-line: #34343a;
+  --color-ink: #f2f2f4;
+  --color-ink-muted: #a3a3ac;
+}

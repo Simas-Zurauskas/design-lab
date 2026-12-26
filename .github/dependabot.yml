@@ -1,0 +1,18 @@
+# Security advisories open a pull request by themselves once Dependabot alerts are on (repository settings → Code
+# security). This file adds the routine updates: one grouped pull request a month, per ecosystem.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      toolchain:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

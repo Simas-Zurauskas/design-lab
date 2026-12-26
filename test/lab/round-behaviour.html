@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture behaviour</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Fixture</h1>
+          <nav data-lab-pages class="lab-seg" aria-label="Pages"><a href="index.html">Canvas</a><a href="round-sheet.html">Sheet</a></nav>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- screens that do more than follow links and flip toggles -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture behaviour">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+        <section class="lab-group" id="group-overlays">
+          <h2 class="lab-group-title">Overlays</h2>
+          <div class="lab-row">
+            <figure class="lab-screen" id="frame-overlays">
+              <figcaption><a href="screen-overlays.html">Overlays</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-overlays.html" title="Overlays" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+          </div>
+        </section>
+        <section class="lab-group" id="group-flow">
+          <h2 class="lab-group-title">Flow</h2>
+          <div class="lab-row">
+            <figure class="lab-screen" id="frame-one">
+              <figcaption><a href="screen-flow-1.html">Flow, first</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-flow-1.html" title="Flow, first" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-two">
+              <figcaption><a href="screen-flow-1.html">Flow, first</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-flow-1.html" title="Flow, first" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+          </div>
+        </section>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

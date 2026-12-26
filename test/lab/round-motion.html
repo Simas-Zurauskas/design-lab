@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture motion</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page" data-lab-replay>
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div><h1>Fixture</h1></div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- screens that move, on a page that replays each one's opening when it comes into view -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Fixture motion canvas">
+        <div data-canvas-world class="lab-canvas-world">
+        <div class="lab-row">
+          <figure class="lab-screen" id="frame-moving">
+            <figcaption><a href="screen-moving.html">Moving</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+            <div class="phone-frame"><iframe src="screen-moving.html" title="Moving" class="phone-screen" loading="lazy"></iframe></div>
+          </figure>
+          <figure class="lab-screen" id="frame-looping">
+            <figcaption><a href="screen-looping.html">Looping</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+            <div class="phone-frame"><iframe src="screen-looping.html" title="Looping" class="phone-screen" loading="lazy"></iframe></div>
+          </figure>
+        </div>
+        </div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

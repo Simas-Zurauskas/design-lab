@@ -4,9 +4,9 @@
    connections. It shows while hotspots do (the header's Hotspots
    switch on Hover or Always — Lab.hotspots, hotspots/host.js):
    a flow is where a hotspot goes. No switch of its own.
-   Screens report their links from the inside (screen/bridge.js),
-   so the line follows scrolling and clicking through, and it works
-   from file:// too. It lives in an SVG inside the world — world
+   A screen reports the link pointed at from the inside
+   (screen/bridge.js), so the line follows scrolling and clicking
+   through, and it works from file:// too. It lives in an SVG inside the world — world
    units, so pan and zoom move it for free — while stroke width,
    start dot and arrowhead stay screen-sized.
    Classic script (not a module) so it also runs from file://.
@@ -24,9 +24,11 @@
   const pathOf = Lab.path;
   const screens = figures.map((fig) => {
     const frame = fig.querySelector('iframe');
-    return { fig, frame, bezel: fig.querySelector('.phone-frame') || frame, path: pathOf(frame.getAttribute('src')), page: null, links: [] };
+    const device = fig.closest('[data-lab-device]')?.getAttribute('data-lab-device');
+    return { fig, frame, bezel: fig.querySelector('.phone-frame') || frame, device, path: pathOf(frame.getAttribute('src')) };
   });
-  const byPath = new Map(screens.map((s) => [s.path, s]));
+  // a screen shown in two devices: the one like the frame the link is in
+  const showing = (path, device) => screens.find((s) => s.path === path && s.device === device) ?? screens.find((s) => s.path === path);
 
   const make = (tag, attrs = {}) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -102,7 +104,7 @@
 
   /* ---- render (once per frame at most) ---- */
 
-  let focus = null; // { s, i } — link i of screen s is under the pointer
+  let focus = null; // { s, page, link } — the link under the pointer, in screen s while it shows `page`
   let queued = false;
   const draw = () => {
     if (queued) return;
@@ -111,44 +113,30 @@
   };
   const render = () => {
     queued = false;
-    const s = focus?.s;
-    const l = s?.links[focus.i];
-    const target = l ? pathOf(l.href) : null;
-    const t = target ? byPath.get(target) : null;
-    const page = s ? pathOf(s.page) : null;
+    const { s, page, link } = focus ?? {};
+    const target = link ? pathOf(link.href) : null;
+    const t = target ? showing(target, s.device) : null;
     // nothing pointed at, a link off this canvas or to itself, or hotspots Off: no line
     if (!t || t === s || target === page || Lab.hotspots?.get() === 'off') return svg.replaceChildren();
     svg.setAttribute('width', world.offsetWidth);
     svg.setAttribute('height', world.offsetHeight);
-    const ends = { 'data-from': page || s.path, 'data-to': target }; // for inspection / tests
-    svg.replaceChildren(curve(boxOf(s.frame), boxOf(s.bezel), boxOf(t.bezel), l, ends));
+    const ends = { 'data-from': page, 'data-to': target }; // for inspection / tests
+    svg.replaceChildren(curve(boxOf(s.frame), boxOf(s.bezel), boxOf(t.bezel), link, ends));
   };
 
-  /* ---- links reported by each screen (screen/bridge.js) ---- */
+  /* ---- the link pointed at, reported by its screen (screen/bridge.js) ---- */
 
-  const screenOf = (source) => screens.find((x) => x.frame.contentWindow === source); // only our own screens
-  Lab.on('canvas:links', (d, e) => {
-    const s = screenOf(e.source);
-    if (!s || !Array.isArray(d.links)) return;
-    s.page = typeof d.page === 'string' ? d.page : null;
-    s.links = d.links
-      .slice(0, Lab.MAX_LINKS)
-      .filter((l) => l && typeof l.href === 'string' && [l.x, l.y, l.w, l.h].every((n) => Number.isFinite(+n)))
-      .map((l) => ({ href: l.href, x: +l.x, y: +l.y, w: Math.max(0, +l.w), h: Math.max(0, +l.h) }));
-    draw();
-  });
-  // which link the pointer is on (screen/bridge.js) — -1: none
   Lab.on('canvas:hover', (d, e) => {
-    const s = screenOf(e.source);
-    if (!s || !Number.isInteger(d.index)) return;
-    if (d.index >= 0) focus = { s, i: d.index };
+    const s = screens.find((x) => x.frame.contentWindow === e.source); // only our own screens
+    if (!s) return;
+    const [x, y, w, h] = [d.x, d.y, d.w, d.h].map(Number);
+    if (typeof d.href === 'string' && [x, y, w, h].every(Number.isFinite)) focus = { s, page: pathOf(d.page), link: { href: d.href, x, y, w, h } };
     else if (focus?.s === s) focus = null;
     draw();
   });
-  // a screen navigating inside its frame: drop the old page's links until the new one reports
+  // a screen navigating inside its frame takes the pointed-at link with it
   for (const s of screens) {
     s.frame.addEventListener('load', () => {
-      s.links = [];
       if (focus?.s === s) focus = null;
       draw();
     });

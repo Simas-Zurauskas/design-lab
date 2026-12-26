@@ -1,0 +1,107 @@
+/* ============================================================
+   LAB CHROME — find: the header's button and the box it opens
+   (find.js). A <dialog>, so it lies over everything, the scrolling
+   header row of a narrow window too. Colors: core/tokens.css only.
+   ============================================================ */
+
+.lab-find-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px 14px;
+  cursor: pointer;
+}
+.lab-find-open:hover {
+  color: var(--lab-text);
+}
+.lab-find-open svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lab-find {
+  width: min(560px, 100vw - 24px);
+  margin: min(14dvh, 120px) auto auto;
+  overflow: hidden;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: 14px;
+  background-color: var(--lab-surface);
+  box-shadow: 0 24px 64px -16px var(--lab-shadow);
+  color: var(--lab-text);
+  font-family: var(--lab-font);
+}
+.lab-find::backdrop {
+  background-color: rgb(0 0 0 / 0.3);
+}
+.lab-find-input {
+  width: 100%;
+  padding: 14px 18px;
+  background: none;
+  font-size: 16px;
+  line-height: 24px;
+  outline: none; /* the box holds one field, always focused: its caret and the lit row show where the keys go */
+}
+.lab-find-input::placeholder {
+  color: var(--lab-faint);
+}
+.lab-find-list {
+  max-height: min(56dvh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-top: 1px solid var(--lab-line);
+}
+.lab-find-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  scroll-margin-block: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.lab-find-row:hover {
+  background-color: var(--lab-hover);
+}
+.lab-find-row[aria-selected="true"] {
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
+}
+.lab-find-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-find-name {
+  font-weight: 500;
+}
+.lab-find-where {
+  flex: 0 0 auto;
+  max-width: 55%;
+  color: var(--lab-muted);
+  font-size: 12px;
+}
+.lab-find-row[aria-selected="true"] > .lab-find-where {
+  color: inherit;
+}
+.lab-find-head {
+  padding: 12px 12px 4px;
+  color: var(--lab-faint);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+.lab-find-none:not(:empty) {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--lab-line);
+  color: var(--lab-muted);
+  font-size: 14px;
+}
+@media (width < 768px) {
+  .lab-find-row {
+    padding-block: 12px; /* a 44px touch row */
+  }
+}
