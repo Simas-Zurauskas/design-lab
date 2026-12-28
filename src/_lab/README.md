@@ -45,7 +45,7 @@ Also system, outside this folder: the compiler (*Compiling* below), `scripts/smo
 `test/lab/`, that `scripts/lib/fixture.mjs` builds into `.dev/`; `scripts/lib/browser.mjs` is the one browser launcher
 and static server), `scripts/links.mjs` (`yarn links` — checks each screen, canvas and board as the
 build expands it (`scripts/lib/include.mjs`), locals and `{{ }}` / `<if>` resolved; `--json` for scripts), `scripts/check.mjs` (`yarn verify` — the design
-rules of `CLAUDE.md` plus the problems of `yarn links`; a new rule = a report there and a case in `test/check.test.mjs`),
+rules of `AGENTS.md` plus the problems of `yarn links`; a new rule = a report there and a case in `test/check.test.mjs`),
 `scripts/check-hook.mjs` (the same on the file an agent just edited; `.claude/settings.json` calls it), `scripts/uses.mjs`
 (`yarn uses` — which screens, boards and parts include a part), `scripts/new.mjs` (`yarn new` — writes a screen, package,
 round or variant and wires it in; works everything out first, writes last), `scripts/shot.mjs` (`yarn shot`
@@ -130,7 +130,8 @@ or the full-screen viewer) the bar stays hidden and `Lab.hosted` is true. A page
 **Its device** is one attribute, `<html data-lab-device="desktop">`; the sizes are in `core/tokens.css`. The build copies the name
 to the figures that show the screen, so a frame has its size before the screen has loaded; a figure that names a device
 keeps its own, and the screen is laid out at that width. The copy finds the screen's file through the page's `data-section`, so
-that must be the folder's name. The full-screen viewer takes the screen's own device, which each screen says in its
+that must be the folder's name, and through the frame's `src`, as releases do: a loader that keeps the address in
+`data-src` loses both, and no check reports it. The full-screen viewer takes the screen's own device, which each screen says in its
 `canvas:hello`. A new device = a block in `core/tokens.css`. On a sheet, a block with a device wider than a phone wraps
 its rows (`sheet.css`); its zoom steps are chosen so that a phone screen is told exactly 390 px.
 

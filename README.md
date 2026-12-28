@@ -172,7 +172,7 @@ The build ticket names the release and the screen: "Release *Checkout, round 2*,
 | `releases/` | One folder per release: `release.json` (what was frozen), `site.zip` (the frozen pages), `answers.json` (the approvals and refusals). Written by `yarn release`, never by hand: CI fails on an edited record or a missing archive. |
 | `src/_lab/` + `scripts/` | **The workbench itself** — map in [`src/_lab/README.md`](src/_lab/README.md). Only changed on purpose; day-to-day design work never touches it. |
 | `process/` | Working files: briefs, logs, screenshots. Not in git. |
-| `CLAUDE.md` | How AI agents work in this repo — rules, where things go, recipes. |
+| `AGENTS.md` | How AI agents work in this repo — rules, where things go, recipes. Codex and most other tools read it directly; `CLAUDE.md` loads it into Claude Code. |
 | `.claude/settings.json` | Makes Claude Code run `yarn verify` on each design file it edits, so a broken rule comes straight back to it. |
 
 Icons are [Lucide](https://lucide.dev), inlined at build time — `<i data-lucide="name" class="h-5 w-5"></i>` works in

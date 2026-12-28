@@ -9,7 +9,7 @@
 // build's own code — scripts/lib/include.mjs — so an <include>'s locals, {{ expressions }}, <if> / <each> resolve exactly as they do in dist/, and comments, quoting and entities count the way the build counts
 // them; the checks read the expanded page. Fails (exit 1) on:
 //   - a link or a form to a page that doesn't exist, or whose name differs in letter case (a web host is strict about it);
-//   - a link, button, field, role="button" or role="switch" with no accessible name (CLAUDE.md rule 4);
+//   - a link, button, field, role="button" or role="switch" with no accessible name (AGENTS.md rule 4);
 //   - a caption or frame title out of step with the screen's <title>;
 //   - a data-lab-device that src/_lab/core/tokens.css does not have, or a "free" one without its size;
 //   - a data-lab-mode that no --theme-modes under src/ names;

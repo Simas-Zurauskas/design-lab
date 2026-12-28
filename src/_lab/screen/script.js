@@ -1,6 +1,6 @@
 /* ============================================================
    LAB CHROME — screen: what a design's own script needs, only on a
-   screen that has one (<script data-lab-script>, CLAUDE.md rule 3).
+   screen that has one (<script data-lab-script>, AGENTS.md rule 3).
    The build (scripts/lib/screens.mjs) puts this file and
    core/lab.js first in that screen's <head> and holds each script
    of the design in a <template>, followed by a call of Lab.run.

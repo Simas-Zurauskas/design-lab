@@ -81,7 +81,7 @@ function alternatives(/** @type {string} */ text) {
 
 /**
  * What one selector needs from a page before it can match anything: the classes, ids and tags it names, and the page
- * it is written for (`[data-page="home"]`, CLAUDE.md's key for page rules). Inside :is(), :where() and :has() what
+ * it is written for (`[data-page="home"]`, AGENTS.md's key for page rules). Inside :is(), :where() and :has() what
  * every alternative names is needed, and one of the alternatives whole; inside :not() nothing is. Other attributes are not counted: the lab and a
  * design's script set them while the page runs.
  * @returns {Needs}

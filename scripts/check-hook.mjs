@@ -15,7 +15,7 @@ const inside = relative(join(root, 'src'), file);
 if (/\.(html|css)$/.test(file) && existsSync(file) && !inside.startsWith('..') && !isAbsolute(inside)) {
   const problems = await check(root, { only: [file] });
   if (problems.length) {
-    console.error(`The edit is saved, and breaks design rules (CLAUDE.md, "Rules"):\n${problems.slice(0, 20).map(format).join('\n')}`);
+    console.error(`The edit is saved, and breaks design rules (AGENTS.md, "Rules"):\n${problems.slice(0, 20).map(format).join('\n')}`);
     process.exitCode = 2;
   }
 }

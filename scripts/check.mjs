@@ -1,4 +1,4 @@
-// SYSTEM — `yarn verify`: the design rules of CLAUDE.md and the problems of `yarn links`, one line each, nothing when all
+// SYSTEM — `yarn verify`: the design rules of AGENTS.md and the problems of `yarn links`, one line each, nothing when all
 // is well:
 //   src/hifi/screen-02.html:14  token  text-red-500 is not a theme token — theme.css has primary, ink, …
 // `yarn verify <file> …` looks at those files only (a run without files also finds what an edit broke elsewhere), `--json`
@@ -151,7 +151,7 @@ const FROM_TOKEN =
 
 // ---- the check --------------------------------------------------------------------------------------------------------
 
-const MAX_GUIDE = 20 * 1024; // bytes of CLAUDE.md: every agent reads all of it, every session
+const MAX_GUIDE = 20 * 1024; // bytes of AGENTS.md, and of CLAUDE.md, which loads it: every agent reads all of it, every session
 const SCAFFOLD_LINE = '<include src="_lab/screen/chrome.html"></include>';
 
 /**
@@ -505,14 +505,14 @@ export async function check(root, { only = null } = {}) {
       report(join(src, section.name, s.file), 0, 'canvas', 'on no canvas or round page — add its figure.lab-screen, or delete the file');
   }
 
-  const guide = join(root, 'CLAUDE.md');
-  if ((!only || only.includes(guide)) && existsSync(guide) && statSync(guide).size > MAX_GUIDE)
-    report(
-      guide,
-      0,
-      'size',
-      `${statSync(guide).size} bytes, the limit is ${MAX_GUIDE} — every agent reads all of it; move detail to a part's header comment or src/_lab/README.md`,
-    );
+  for (const guide of [join(root, 'AGENTS.md'), join(root, 'CLAUDE.md')])
+    if ((!only || only.includes(guide)) && existsSync(guide) && statSync(guide).size > MAX_GUIDE)
+      report(
+        guide,
+        0,
+        'size',
+        `${statSync(guide).size} bytes, the limit is ${MAX_GUIDE} — every agent reads all of it; move detail to a part's header comment or src/_lab/README.md`,
+      );
 
   return [...new Map(problems.map((p) => [JSON.stringify(p), p])).values()].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
 }

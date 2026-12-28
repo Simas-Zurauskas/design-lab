@@ -33,7 +33,7 @@
 
 /* ==== wireframes ==================================================================================================
    The grayscale wireframe kit. Recipes for components/wf/* parts and src/wireframes/screen-*.html: the design
-   system's GEOMETRY and HIERARCHY drawn in gray-* + white/black only (CLAUDE.md rule 1) — no brand colour, no theme
+   system's GEOMETRY and HIERARCHY drawn in gray-* + white/black only (AGENTS.md rule 1) — no brand colour, no theme
    tokens, no brand fonts. Sizes match the 390 × 844 frame; when the Design System's Layout part changes a number,
    change it here too (and only here — the parts and screens read these classes):
    status 47 · nav bar 44 · tab bar 83 (49 + 34 home indicator) · pinned bar 102 (16 + 52 + 34) · gutter 16 ·

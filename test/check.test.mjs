@@ -148,12 +148,13 @@ test('the problems of yarn links come with a line, in the part that has them', a
   assert.match(await only(t, hifi('<a href="screen-b.html">B</a>')), /^src\/hifi\/screen-a\.html:2 {2}links {2}"B" links to screen-b\.html — no such page/);
 });
 
-test('an unknown icon, a missing part, a stray radio, a page the build skips and a long CLAUDE.md fail', async (t) => {
+test('an unknown icon, a missing part, a stray radio, a page the build skips and a long AGENTS.md or CLAUDE.md fail', async (t) => {
   assert.match(await only(t, hifi('<i data-lucide="hose"></i>')), /:2 {2}icon {2}Unknown Lucide icon "hose"/);
   assert.match(await only(t, hifi('<include src="components/x.html"></include>')), /:2 {2}include {2}components\/x\.html: no such file/);
   assert.match(await only(t, hifi('<button role="radio" aria-checked="true">A</button>')), /control {2}role="radio" outside/);
   assert.match(await only(t, hifi('', { 'src/hifi/settings-v2.html': '<html></html>' })), /^src\/hifi\/settings-v2\.html {2}build/);
-  assert.match(await only(t, { 'src/hifi/index.html': '', 'CLAUDE.md': 'x'.repeat(20 * 1024 + 1) }), /^CLAUDE\.md {2}size/);
+  for (const guide of ['AGENTS.md', 'CLAUDE.md'])
+    assert.match(await only(t, { 'src/hifi/index.html': '', [guide]: 'x'.repeat(20 * 1024 + 1) }), new RegExp(`^${guide} {2}size`));
 });
 
 test('classes are read out of an expression: its branches, not what it compares or what a word is glued to', () => {
