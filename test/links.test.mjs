@@ -230,16 +230,24 @@ test('letter case counts, also where the disk does not mind', (t) => {
   assert.match(said(s).join(), /^s\/screen-a\.html: "B" links to Screen-b\.html, but the file is screen-b\.html/);
 });
 
+test('an address from the top of the site is read as the build reads it', (t) => {
+  const s = section(t, {
+    's/screen-a.html': '<title>A</title><a href="/s/screen-b.html">B</a><a href="/s/screen-c.html">C</a>',
+    's/screen-b.html': '<title>B</title>',
+  });
+  assert.deepEqual(said(s), ['s/screen-a.html: "C" links to screen-c.html — no such page']);
+});
+
 test('a screen in a subfolder fails: it is never built', (t) => {
   const s = section(t, { 's/index.html': '', 's/flow/screen-a.html': '<title>A</title>' });
   assert.deepEqual(said(s), ['s/flow/screen-a.html: a screen in a subfolder is never built — move it to s/']);
 });
 
-test('screens on no canvas are listed, not failed; the blank scaffold is not listed', (t) => {
+test('screens on no canvas are listed, not failed', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'links-case-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(join(root, 'hifi'));
-  for (const n of ['01', 'a', 'b']) writeFileSync(join(root, 'hifi', `screen-${n}.html`), `<title>${n}</title>`);
+  for (const n of ['a', 'b']) writeFileSync(join(root, 'hifi', `screen-${n}.html`), `<title>${n}</title>`);
   writeFileSync(join(root, 'hifi', 'index.html'), figure('screen-a.html', 'a', 'a'));
   const [hifi] = analyze(root);
   assert.deepEqual(
@@ -276,6 +284,17 @@ test('a frame may show a screen of another section, under any name; that screen 
     's/index.html: "B" links to ../other/screen-b.html — no such page',
     's/index.html: a frame shows ../other/screen-b.html — no such screen',
   ]);
+});
+
+test('a state in a note that names a screen links to it: one that does not exist fails', (t) => {
+  const note =
+    '<div><each loop="s in (this.states || [])"><if condition="s[2]"><a href="{{ s[2] }}">{{ s[0] }}</a></if><else><b>{{ s[0] }}</b></else></each></div>';
+  const s = section(t, {
+    '_lab/kit/note.html': note,
+    's/screen-a.html': '<title>A</title>',
+    's/index.html': `${figure('screen-a.html', 'A', 'A')}<include src="_lab/kit/note.html">{"states": [["Full", "", "screen-a.html"], ["Empty", "", "screen-b.html"], ["Later", "", ""]]}</include>`,
+  });
+  assert.deepEqual(said(s), ['s/index.html: "Empty" links to screen-b.html — no such page']);
 });
 
 test('a button that opens an overlay changes the UI; one whose overlay is not there, or cannot open that way, fails', (t) => {

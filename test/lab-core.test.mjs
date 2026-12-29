@@ -12,7 +12,7 @@ import { runScript } from './support/run-script.mjs';
 const load = ({ frame, protocol = 'http:', name = '', theme } = {}) => {
   const listeners = [];
   const g = {
-    location: { protocol, href: `${protocol}//lab.test/wireframes/screen-01.html` },
+    location: { protocol, origin: `${protocol}//lab.test`, href: `${protocol}//lab.test/wireframes/screen-01.html` },
     document: { documentElement: { dataset: theme ? { theme } : {} } },
     name,
     Element: class {},
@@ -74,6 +74,10 @@ test('a page is the same page however the host spells it (Cloudflare drops .html
   assert.equal(Lab.path('screen-03.html?bare#top'), '/wireframes/screen-03'); // query and hash never change the page
   assert.equal(Lab.path('reindex.html'), '/wireframes/reindex'); // only a whole `index` segment is the folder
   assert.equal(Lab.dir('screen-03.html'), '/wireframes/');
+  assert.equal(Lab.sameLab('../hifi/screen-a.html'), true);
+  assert.equal(Lab.sameLab('index.html'), true);
+  assert.equal(Lab.sameLab('../releases/round-1/hifi/screen-a.html'), false); // a frozen lab of its own
+  assert.equal(Lab.sameLab('https://other.test/hifi/screen-a.html'), false);
 });
 
 test('canvas shortcuts: one list for the canvas and for screens that pass keys up', () => {

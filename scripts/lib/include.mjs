@@ -1,6 +1,6 @@
 // <include src="components/x.html">{"json": "locals"}</include>: a page with its parts put in. A part is included by its
 // path from src/, sees its locals as `this.<name>`, and may use {{ expressions }}, <if> / <elseif> / <else> and
-// <each loop="x in …"> (posthtml-expressions). Without a body it goes in as written.
+// <each loop="x in …"> (posthtml-expressions). Without a body its locals are {}.
 // A part asked for a second time with the same locals is kept: what hundreds of screens include with the same words is not
 // worked out hundreds of times (every expansion starts a script context of its own). Not the first time: most locals are
 // a screen's own, and keeping those would hold a large lab in memory.
@@ -14,6 +14,9 @@ import { parser } from 'posthtml-parser';
 const expressions = /** @type {any} */ (posthtmlExpressions);
 
 /** @typedef {{ nodes: any[], files: Set<string> }} Expanded a tree of posthtml-parser, and the parts in it */
+
+/** does a part have anything to work out? Comments and scripts may show template code */
+const hasCode = (/** @type {string} */ html) => /\{\{|<(?:if|each|switch)[\s>]/.test(html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/gi, ''));
 
 const isNode = (/** @type {any} */ n) => n !== null && typeof n === 'object';
 /** @returns {any} */
@@ -56,10 +59,10 @@ export function includer(src, { skip = () => false, lenient = false } = {}) {
       throw new Error(`<include src="${path}">: no such file in src/`);
     }
     let tree = parser(source);
-    if (locals) {
+    if (locals || hasCode(source)) {
       let values;
       try {
-        values = JSON.parse(locals);
+        values = JSON.parse(locals || '{}');
       } catch (e) {
         if (!lenient) throw new Error(`<include src="${path}">: what is in it is not JSON (${/** @type {Error} */ (e).message})`, { cause: e });
       }

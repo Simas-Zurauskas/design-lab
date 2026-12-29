@@ -62,6 +62,7 @@
       document.body.append(box);
     }
     box.textContent = text;
+    box.classList.toggle('lab-cited--done', text.startsWith('Copied')); // on one line: all of it is in the clipboard
     clearTimeout(timer);
     timer = setTimeout(() => box.remove(), SHOWN);
   };
@@ -86,7 +87,7 @@
     async (e) => {
       const target = e.composedPath()[0];
       if (!e.altKey || !press || !(target instanceof Element) || Lab.editable(e) || target.closest('[data-lab-bar], .lab-viewer')) return;
-      const root = isScreen ? document.documentElement : target.closest('.lab-board');
+      const root = isScreen ? document.documentElement : target.closest('.lab-board, .kt-ground');
       if (!root) return;
       if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > MOVED) return;
       // before the design hears it: an Alt-click opens, toggles and downloads nothing

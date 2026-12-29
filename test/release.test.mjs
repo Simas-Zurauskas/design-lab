@@ -151,6 +151,11 @@ test('what a file browser leaves in releases/ is no release', async () => {
 test('a name without quotes and a mistyped option stop with words', async () => {
   const root = lab();
   await stops(() => main(['Two', 'words', '--scope', 'app'], root), /One name, in quotes: yarn release "Two words"/);
+  for (const answer of ['approve', 'refuse'])
+    await stops(
+      () => main([answer, 'Two', 'words', '--by', 'Ann, PM', '--how', 'call'], root),
+      new RegExp(`One name, in quotes: yarn release ${answer} "Two words"`),
+    );
   const cli = spawnSync(process.execPath, [join(import.meta.dirname, '../scripts/release.mjs'), 'One', '--scop', 'app'], { encoding: 'utf8' });
   assert.match(cli.stderr, /^✗ Unknown option '--scop'/);
   assert.doesNotMatch(cli.stderr, /\n {4}at /);

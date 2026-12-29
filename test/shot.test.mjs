@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Refused, findPages } from '../scripts/shot.mjs';
+import { serve } from '../scripts/lib/browser.mjs';
+import { Refused } from '../scripts/lib/cli.mjs';
+import { findPages } from '../scripts/shot.mjs';
 import { smallLab } from './support/small-lab.mjs';
 
 const lab = (/** @type {import('node:test').TestContext} */ t) =>
@@ -29,4 +31,11 @@ test('an unknown page is refused with the nearest names first', (t) => {
   );
   assert.throws(() => findPages(src, ['hify/start']), /there is hifi\/start, /);
   assert.throws(() => findPages(src, ['hifi/shop', 'hifi/strat']), /no page "hifi\/strat" — there is hifi\/start, /); // not a group
+});
+
+test('a file with a stray % in its name is served, and does not end the server', async (t) => {
+  const { url, close } = await serve(join(smallLab(t, { 'dist/50%.svg': '<svg></svg>' }), 'dist'));
+  t.after(close);
+  assert.equal(await (await fetch(`${url}/50%.svg`)).text(), '<svg></svg>');
+  assert.equal((await fetch(`${url}/%`)).status, 404);
 });

@@ -2,54 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Wireframes opens on its first package. The packages are round-<package>.html; their menu, parts/packages.html. -->
+  <meta http-equiv="refresh" content="0; url=round-sample.html">
   <title>Wireframes — Design Lab</title>
-  <link rel="stylesheet" href="../styles.css">
 </head>
-<body data-section="wireframes" class="lab-page">
-  <div class="lab-shell">
-    <include src="_lab/shell/sidebar.html"></include>
-    <main class="lab-main">
-      <header class="lab-header">
-        <div>
-          <h1>Wireframes</h1>
-          <include src="wireframes/parts/packages.html"></include>
-        </div>
-        <include src="_lab/shell/controls.html"></include>
-      </header>
-
-      <!-- LAB CHROME canvas: [data-canvas], [data-canvas-world] and every lab-* class are workbench components (_lab/canvas/).
-           The CONTENT here is only the arrangement — groups (a journey each) → rows → screens, each with its canvas note
-           (components/wf/note.html) under the phone; .wf-board for the words. -->
-      <div data-canvas class="lab-canvas" role="region" aria-label="Wireframes overview">
-        <div data-canvas-world class="lab-canvas-world">
-        <div class="lab-row">
-          <div class="lab-board wf-board w-[1120px]">
-            <h2>Phone wireframes</h2>
-            <p>Grayscale frames on the design system's geometry (390 × 844, safe areas, bars, rows, targets): structure and flow, never colour. A frame is a layout and copy reference; the product spec governs behaviour.</p>
-            <h3>How to read it</h3>
-            <ul>
-              <li>One canvas per package (tabs above); one group per journey; a note under each phone gives the frame's ID (its slug, which tickets cite) and the variations that share its layout.</li>
-              <li>Links go to screens (solid hotspots); in-place changes are toggles (dotted). <code>#</code> = not designed.</li>
-              <li>Every frame is built from the shared parts: the <a href="round-kit.html">Kit</a> tab.</li>
-            </ul>
-            <h3>Walkthrough entry points</h3>
-            <ul>
-              <li>Sample: <a href="screen-home.html"><code>home</code></a> → <a href="screen-item.html"><code>item</code></a> → <a href="screen-done.html"><code>done</code></a></li>
-            </ul>
-          </div>
-        </div>
-        <div class="lab-row">
-          <div class="lab-board wf-board w-[520px]">
-            <h2><a href="round-sample.html">Sample</a></h2>
-            <p>A placeholder package to copy, then replace · 4 frames</p>
-            <ul><li><b>J1 Sample flow</b> — starts at <a href="screen-home.html"><code>home</code></a></li></ul>
-          </div>
-        </div>
-        </div>
-        <include src="_lab/canvas/canvas.html"></include>
-      </div>
-    </main>
-  </div>
+<body>
+  <a href="round-sample.html">Wireframes — Skerry</a>
 </body>
 </html>

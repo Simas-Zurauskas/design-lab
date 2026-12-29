@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="today" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- today — when to go in, at one beach: the answer in words, the day’s water under it, one button. -->
+  <div class="wf-frame wf-frame--tabs">
+    <main class="wf-main">
+      <div class="wf-top">
+        <include src="components/wf/status.html">{"time": "13:40"}</include>
+        <div class="flex items-center justify-between px-5 py-1">
+          <a href="screen-places.html" class="flex h-11 items-center gap-1 text-[17px] font-semibold">Gull Cove<i data-lucide="chevron-down" class="h-5 w-5"></i></a>
+          <button type="button" aria-pressed="false" aria-label="Tell me when it is good" class="wf-icon-btn -mr-2.5 aria-pressed:bg-gray-900 aria-pressed:text-white"><i data-lucide="bell" class="h-6 w-6"></i></button>
+        </div>
+      </div>
+      <div class="px-5">
+        <h1 class="mt-2 text-[44px]/[48px] font-bold tracking-tight">Go in now</h1>
+        <p class="mt-1.5 text-[17px]/6">Good until 15:40, 3.4 m deep</p>
+        <div class="wf-img mt-5 h-32 rounded-t-xl lg:h-52" aria-hidden="true"></div>
+        <include src="components/wf/chart.html">{"label": "The tide today, good from 12:40 to 15:40", "values": [8, 10, 14, 20, 28, 38, 49, 59, 69, 78, 85, 90, 92, 91, 88, 83, 75, 66, 56, 45, 35, 26, 18, 12, 9], "from": 38.9, "to": 63.9, "at": 47.2, "height": 120, "marks": [{"at": 0, "label": "08:00"}, {"at": 38.9, "label": "12:40"}, {"at": 63.9, "label": "15:40"}, {"at": 100, "label": "20:00"}]}</include>
+        <div class="mt-6"><include src="components/wf/figures.html">{"items": [{"value": "3.4 m", "label": "Deep"}, {"value": "13°", "label": "Water"}, {"value": "2 m/s", "label": "Wind, west"}]}</include></div>
+        <div class="mt-6"><include src="components/wf/button.html">{"label": "Plan this swim", "href": "screen-plan.html", "variant": "primary"}</include></div>
+        <section class="mt-8" aria-labelledby="next">
+          <include src="components/wf/section-header.html">{"title": "Next days", "id": "next"}</include>
+          <ul class="wf-rule mt-1">
+            <li><include src="components/wf/list-row.html">{"title": "Tomorrow", "sub": "Calm, 13°", "value": "13:25 to 16:25"}</include></li>
+            <li><include src="components/wf/list-row.html">{"title": "Thursday", "sub": "Light wind, 13°", "value": "14:15 to 17:00"}</include></li>
+            <li><include src="components/wf/list-row.html">{"title": "Friday", "sub": "Waves of two metres", "value": "No swim"}</include></li>
+            <li><include src="components/wf/list-row.html">{"title": "Saturday", "sub": "Cold and clear, 12°", "value": "08:00 to 09:30"}</include></li>
+            <li><include src="components/wf/list-row.html">{"title": "Sunday", "sub": "Calm, 12°", "value": "08:00 to 10:20"}</include></li>
+          </ul>
+        </section>
+        <section class="mt-8" aria-labelledby="here">
+          <include src="components/wf/section-header.html">{"title": "At this beach", "id": "here"}</include>
+          <ul class="mt-3 grid gap-4 lg:grid-cols-3 lg:gap-8">
+            <li class="flex gap-3 text-[17px]/6"><i data-lucide="footprints" class="mt-0.5 h-5 w-5 flex-none text-gray-500"></i>Go in from the grass side. The path is steep when it is wet.</li>
+            <li class="flex gap-3 text-[17px]/6"><i data-lucide="mountain" class="mt-0.5 h-5 w-5 flex-none text-gray-500"></i>Rocks lie just under the surface when the water is lower than a metre and a half.</li>
+            <li class="flex gap-3 text-[17px]/6"><i data-lucide="wind" class="mt-0.5 h-5 w-5 flex-none text-gray-500"></i>East wind pushes away from the shore. Stay in on those days.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+    <include src="components/wf/tabbar.html">{"current": "today", "places": "screen-places.html"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!-- wf card — a thing chosen by its picture: the picture, its name with a value on the right, the one line that decides, a quiet line. The whole card is
+     the target. For things chosen by their name, use a list row. Locals: title, href (default "#"), value (opt.), state (opt.: the line that decides),
+     off (opt.: it cannot be chosen now; an icon before the state), sub (opt.), big (opt.: the first one of a list). -->
+<a href="{{ this.href || '#' }}" class="block">
+  <span class="wf-img block w-full rounded-xl {{ this.big ? 'h-44 @5xl/wf:h-72' : 'h-32 @5xl/wf:h-40' }}" aria-hidden="true"></span>
+  <span class="mt-2.5 flex items-baseline justify-between gap-3"><span class="truncate text-[17px]/[22px] font-semibold">{{ this.title || '' }}</span><span class="text-[15px]/5 whitespace-nowrap text-gray-600">{{ this.value || '' }}</span></span>
+  <if condition="this.state"><span class="mt-0.5 flex items-center gap-1.5 text-[15px]/5 font-semibold"><if condition="this.off"><i data-lucide="triangle-alert" class="h-4 w-4 flex-none"></i></if>{{ this.state ?? '' }}</span></if>
+  <if condition="this.sub"><span class="mt-0.5 block text-[15px]/5 text-gray-600">{{ this.sub ?? '' }}</span></if>
+</a>

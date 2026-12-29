@@ -1,0 +1,7 @@
+<!-- wf stepper — a small number changed by a few presses; more than ten away, use a field. 56 tall. Locals: label (for a screen reader), value
+     (with its unit, "12 min"). -->
+<div role="group" aria-label="{{ this.label || '' }}" class="wf-field justify-between !px-1">
+  <button type="button" class="wf-icon-btn" aria-label="Less"><i data-lucide="minus" class="h-6 w-6"></i></button>
+  <span class="font-semibold tabular-nums">{{ this.value || '' }}</span>
+  <button type="button" class="wf-icon-btn" aria-label="More"><i data-lucide="plus" class="h-6 w-6"></i></button>
+</div>

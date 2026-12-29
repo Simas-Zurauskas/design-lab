@@ -10,11 +10,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--color-gray-300);
-  background-color: var(--color-gray-50);
+  border: 1px dashed var(--color-gray-400);
+  background-color: var(--color-gray-100);
   background-image:
-    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--color-gray-300) 50%, transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--color-gray-300) 50%, transparent calc(50% + 0.5px));
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--color-gray-400) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--color-gray-400) 50%, transparent calc(50% + 0.5px));
   color: var(--color-gray-500);
   font-size: 0.6875rem;
   letter-spacing: 0.05em;

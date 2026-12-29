@@ -40,7 +40,6 @@
     const help = canvas.querySelector('[data-canvas-help]');
     const helpBtn = canvas.querySelector('[data-canvas-action="help"]');
     const zoomLabel = canvas.querySelector('[data-canvas-zoom-label]');
-    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const grid = document.createElement('canvas');
     grid.className = 'lab-canvas-grid';
     grid.setAttribute('aria-hidden', 'true');
@@ -303,7 +302,7 @@
     const animate = (target, anchor = center(), ms = 240) => {
       stop();
       target = clampView(target);
-      if (ms <= 0 || reduceMotion.matches) return set(target);
+      if (ms <= 0) return set(target);
       const from = view;
       const a0 = { x: (anchor.x - from.x) / from.k, y: (anchor.y - from.y) / from.k };
       const a1 = { x: (anchor.x - target.x) / target.k, y: (anchor.y - target.y) / target.k };
@@ -711,7 +710,8 @@
     // where the user was, whatever the #link says — they may have moved on from it.
     const opening = () => {
       const target = Lab.linked(world);
-      if (target) return fitRect(worldRect(target));
+      // in Both a screen is two devices: the link names the first
+      if (target) return fitRect(worldRect((document.documentElement.hasAttribute('data-lab-both') && target.closest('.lab-pair')) || target));
       const all = fitAll();
       if (all.k >= FAR_K) return all;
       const group = world.querySelector('.lab-group');
@@ -748,6 +748,11 @@
       vp = { w, h };
       set({ k: view.k, x: w / 2 - c.x * view.k, y: h / 2 - c.y * view.k });
     }).observe(canvas, { box: 'border-box' });
+    // the screens turn to another device (device/device.js): another arrangement, so the view starts over
+    document.addEventListener('lab:device', () => {
+      touched = false;
+      restored = null;
+    });
     // content resize (web fonts, a stylesheet that arrives late): placed again until somebody moves the view
     new ResizeObserver(() => {
       measure();

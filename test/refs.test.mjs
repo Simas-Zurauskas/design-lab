@@ -60,9 +60,9 @@ test('a data: url in quotes is one address, whatever is in it', () => {
 
 test('template code left in a page is reported with its cause, but may be shown in <code>', () => {
   assert.deepEqual(leftovers('<code>{{ x }}</code><pre>&lt;if&gt; {{ y }}</pre>'), []);
-  assert.match(leftovers('<p>{{ this.label }}</p>').join(), /without a body/);
-  assert.match(leftovers('<p class="{{ this.c }}">a</p>').join(), /without a body/);
-  assert.match(leftovers('<each loop="x in y">a</each>').join(), /without a body/);
+  assert.match(leftovers('<p>{{ this.label }}</p>').join(), /never a page itself/);
+  assert.match(leftovers('<p class="{{ this.c }}">a</p>').join(), /never a page itself/);
+  assert.match(leftovers('<each loop="x in y">a</each>').join(), /never a page itself/);
   assert.match(leftovers('<h1 class="a" {{ this.b }}>a</h1>').join(), /between attributes/);
 });
 

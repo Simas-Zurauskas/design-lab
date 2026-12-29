@@ -1,0 +1,15 @@
+<!-- lab mail — the window a mail is read in, so a mail is judged as it arrives. First thing in the <body> of a screen in src/emails/, with the
+     mail itself in the <main> after it: on a phone the window's head stands over the mail, on a desktop the inbox stands beside it
+     (kit/mail.css). A picture of a mail app, nothing in it is pressed. The Emails page makes its inbox from the same words.
+     Locals: sender, address, subject, preview (the first words, seen only in the inbox), time. -->
+<aside class="lab-mail-list" aria-hidden="true">
+  <p>Inbox</p>
+  <ol class="kt-inbox" data-on="phone"><li><i>{{ (this.sender || '').slice(0, 1) }}</i><b>{{ this.sender || '' }}</b><time>{{ this.time || '' }}</time><span>{{ this.subject || '' }}</span><small>{{ this.preview || '' }}</small></li></ol>
+  <s></s><s></s><s></s><s></s><s></s>
+</aside>
+<header class="lab-mail-head">
+  <include src="components/status-bar.html">{}</include>
+  <div class="lab-mail-tools" aria-hidden="true"><i data-lucide="chevron-left"></i><i data-lucide="archive"></i><i data-lucide="trash-2"></i><i data-lucide="reply"></i></div>
+  <p class="lab-mail-subject">{{ this.subject || '' }}</p>
+  <div class="lab-mail-from"><i aria-hidden="true">{{ (this.sender || '').slice(0, 1) }}</i><p><b>{{ this.sender || '' }}</b><span>{{ this.address || '' }}</span></p><time>{{ this.time || '' }}</time></div>
+</header>

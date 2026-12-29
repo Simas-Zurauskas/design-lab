@@ -1,0 +1,5 @@
+<!-- choice — one of two to four short options, 56 tall, all of them in sight; the thumb slides to the chosen one. Locals: label (for a screen
+     reader), options (array), current. -->
+<div role="radiogroup" aria-label="{{ this.label || '' }}" class="sk-choice grid h-14 auto-cols-fr grid-flow-col rounded-app bg-line/70 p-1 dark:bg-surface-raised" style="--n: {{ (this.options || []).length }}">
+  <each loop="o in (this.options || [])"><button type="button" role="radio" aria-checked="{{ o === this.current ? 'true' : 'false' }}" class="rounded-[calc(var(--radius-app)-4px)] text-body font-medium text-ink-muted transition-colors duration-200 hover:text-ink aria-checked:text-ink">{{ o }}</button></each>
+</div>

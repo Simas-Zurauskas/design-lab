@@ -8,6 +8,7 @@ import { constants, copyFileSync, mkdirSync, rmSync, writeFileSync } from 'node:
 import { copyFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readArgs } from './lib/cli.mjs';
 import { compiler, entries } from './lib/compile.mjs';
 import { findIndex } from './lib/find-index.mjs';
 import { writePages } from './lib/pages.mjs';
@@ -66,12 +67,16 @@ export async function buildSite(dist) {
   return { pages: pages.size, problems: [...new Set(problems)].sort() };
 }
 
+const AT_MOST = 50; // lines: past that a list is not read
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  readArgs(import.meta.url, {});
   const start = performance.now();
   const dist = join(root, 'dist');
   const { pages, problems } = await buildSite(dist);
   if (problems.length) {
-    console.error(`✗ dist/ is not complete, ${problems.length} to fix:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+    const shown = problems.slice(0, AT_MOST);
+    const more = problems.length - shown.length;
+    console.error(`✗ dist/ is not complete, ${problems.length} to fix:\n${shown.map((p) => `  ${p}`).join('\n')}${more ? `\n  … ${more} more` : ''}`);
     process.exit(1);
   }
   // a damaged record is reported and shown on the canvases, and the build goes on: design state must not block a deploy

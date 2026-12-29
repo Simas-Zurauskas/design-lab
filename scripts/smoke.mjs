@@ -9,9 +9,9 @@ import { cpSync, existsSync, readFileSync, readdirSync, rmSync, symlinkSync, wri
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { serveLab } from './dev.mjs';
 import { serve, withBrowser } from './lib/browser.mjs';
+import { readArgs } from './lib/cli.mjs';
 import { exportAssets, pngInfo } from './export.mjs';
 import { comparePictures } from './lib/diff.mjs';
 import { buildFixture } from './lib/fixture.mjs';
@@ -21,7 +21,9 @@ import { shoot } from './shot.mjs';
 /** @typedef {import('playwright-core').Frame} Frame */
 /** @typedef {{ page: Page, base: string, lab: string, fonts: string, open: (path: string) => Promise<void>, screen: (name: string) => Promise<Frame> }} Ctx */
 
-const { values: args } = parseArgs({ options: { engine: { type: 'string', default: 'chromium' }, only: { type: 'string', default: '' } } });
+const { values: args } = readArgs(import.meta.url, {
+  options: { engine: { type: 'string', default: 'chromium' }, only: { type: 'string', default: '' } },
+});
 const AT_ONCE = 4;
 
 /** waits until `read` gives a value `is` accepts — the lab animates, so nothing here sleeps for a fixed time */
@@ -144,11 +146,36 @@ const TAB = args.engine === 'webkit' ? 'Alt+Tab' : 'Tab'; // Safari's plain Tab 
 const checks = {
   async 'the sidebar marks the section'({ page, open }) {
     await open('wireframes/index.html');
-    assert.deepEqual(await page.locator('.lab-nav [aria-current="page"]').allTextContents(), ['Wireframes']);
+    assert.deepEqual(await page.locator('.lab-nav [aria-current="page"] > span').allTextContents(), ['Wireframes']);
   },
-  async 'the page tab is marked'({ page, open }) {
+  async 'the page menu names this page, opens under its button, is worked by keys and goes to another page'({ page, open }) {
     await open(CANVAS);
-    assert.deepEqual(await page.locator('[data-lab-pages] [aria-current="page"]').allTextContents(), ['Canvas']);
+    const button = page.getByRole('button', { name: 'Pages: Canvas' });
+    const menu = page.locator('[data-lab-pages]');
+    assert.equal(await button.innerText(), 'Canvas');
+    assert.equal(await menu.isVisible(), false);
+    await button.click();
+    assert.deepEqual(await menu.locator('[aria-current="page"]').allTextContents(), ['Canvas']);
+    const [b, m] = [/** @type {any} */ (await button.boundingBox()), /** @type {any} */ (await menu.boundingBox())];
+    assert.ok(m.y >= b.y + b.height && Math.abs(m.x - b.x) < 2, `the menu at ${m.x},${m.y}, its button at ${b.x},${b.y}`);
+    const focused = () => page.evaluate('document.activeElement.textContent.trim()');
+    await until('focus is on this page', focused, (v) => v === 'Canvas');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'Sheet');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'Canvas', 'round to the first');
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.isVisible(), false);
+    await button.click();
+    await menu.getByText('Sheet').click();
+    await page.waitForURL(/round-sheet/);
+    assert.equal(await page.locator('.lab-pages-button').innerText(), 'Sheet');
+    await page.goBack();
+    await until(
+      'Back finds it closed',
+      () => menu.isVisible(),
+      (v) => v === false,
+    );
   },
   async 'Ctrl+scroll over a screen zooms in, scroll pans the way the wheel turns'({ page, open, screen }) {
     await open(CANVAS);
@@ -224,7 +251,7 @@ const checks = {
       }
       return seen.filter((s, i) => s !== seen[i - 1]);
     };
-    const names = ['One', 'Start', 'Reset Start', 'Copy link to Start', 'Next', 'Reset Next', 'Copy link to Next', 'Two', 'Last'];
+    const names = ['One', 'Start', 'Copy link to Start', 'Next', 'Copy link to Next', 'Two', 'Last'];
     assert.deepEqual(await stops(5 + 2 + names.length), ['tools', 'groups', ...names]);
     assert.equal(await page.getByRole('heading', { name: 'One' }).getByRole('button').count(), 1);
 
@@ -612,7 +639,195 @@ const checks = {
         (all) => all === '390,390,390,390,1440,1200',
       );
       assert.ok(await page.locator('[data-lab-sheet]').evaluate((s) => s.scrollWidth <= s.clientWidth), `nothing sticks out at ${width} px`);
+      assert.equal(await page.evaluate('document.documentElement.scrollWidth'), width, `the page is as wide as the window at ${width} px`);
     }
+  },
+  async 'a sheet marks the screens that scroll, and only those; a click gives a screen the wheel, leaving it takes the wheel back'({ page, open }) {
+    await page.setViewportSize({ width: 1800, height: 1100 });
+    await open('fixture/round-sheet.html');
+    const figure = page.locator('#first .lab-screen').first();
+    const frame = await (await figure.locator('iframe').elementHandle())?.contentFrame();
+    assert.ok(frame);
+    const sign = figure.locator('.lab-extent');
+    const whole = page.locator('#wide .lab-screen').last();
+    await whole.scrollIntoViewIfNeeded();
+    await until(
+      'it fits its frame',
+      () => whole.getAttribute('data-lab-extent'),
+      (v) => v === 'fits',
+    );
+    assert.equal(await whole.locator('.lab-extent').isVisible(), false, 'a screen that fits has no sign');
+    await page.locator('[data-lab-sheet]').evaluate((s) => s.scrollTo(0, 0));
+    assert.equal(await figure.locator('[data-reset]').isVisible(), false, 'nothing to reset, no button');
+    await frame.evaluate(`document.body.insertAdjacentHTML('beforeend', '<div style="height: 4000px"></div>')`);
+    await until('its sign is there', () => sign.isVisible());
+    assert.equal(await sign.textContent(), '', 'a sign, no words');
+    const inside = () => /** @type {Promise<number>} */ (frame.evaluate('Lab.page().scrollTop'));
+    const at = /** @type {any} */ (await figure.locator('iframe').boundingBox());
+    const [x, y] = [at.x + at.width / 2, Math.min(at.y + at.height - 40, 900)];
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 40);
+    await settled(() => page.locator('[data-lab-sheet]').evaluate((s) => s.scrollTop));
+    assert.equal(await inside(), 0, 'not clicked: the wheel is the page’s');
+    assert.equal(await figure.locator('.lab-rail').isVisible(), false, 'a phone has the thin scrollbar that shows while it scrolls');
+    await frame.evaluate(`document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))`);
+    await until(
+      'the screen has the wheel',
+      () => figure.getAttribute('data-lab-inside'),
+      (v) => v !== null,
+    );
+    await page.mouse.wheel(0, 300);
+    await until('the screen scrolls', inside, (top) => top > 0);
+    await page.mouse.move(5, 5);
+    await until(
+      'the page has it back',
+      () => figure.getAttribute('data-lab-inside'),
+      (v) => v === null,
+    );
+    // a desktop's scrollbar stays, and is dragged
+    const desktop = page.locator('#wide .lab-screen').first();
+    await desktop.scrollIntoViewIfNeeded();
+    await desktop.locator('.lab-rail').waitFor();
+    const web = await (await desktop.locator('iframe').elementHandle())?.contentFrame();
+    const down = () => /** @type {Promise<number>} */ (web?.evaluate('Lab.page().scrollTop'));
+    const rail = /** @type {any} */ (await settled(() => desktop.locator('.lab-rail').boundingBox()));
+    await page.mouse.move(rail.x + rail.width / 2, rail.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(rail.x + rail.width / 2, rail.y + 80, { steps: 4 });
+    await page.mouse.up();
+    await until('the scrollbar moves it', down, (top) => top > 40);
+  },
+  async 'a screen that has the wheel keeps it when a click opens another page in it'({ page, open }) {
+    await open('fixture/round-both.html');
+    const figure = page.locator('#frame-both-1');
+    const handle = await figure.locator('iframe').elementHandle();
+    const inside = async () => /** @type {number} */ (await (await handle?.contentFrame())?.evaluate('Lab.page().scrollTop'));
+    await until(
+      'it says that it scrolls',
+      () => figure.getAttribute('data-lab-extent'),
+      (v) => v === 'scrolls',
+    );
+    const at = /** @type {any} */ (await settled(() => figure.locator('iframe').boundingBox()));
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await until('it has the wheel', () => figure.evaluate((f) => f.hasAttribute('data-lab-inside')));
+    await (await handle?.contentFrame())?.evaluate(`window.old = true; location.href = 'screen-both-1.html?again'`);
+    await until('the new page is there', async () => (await handle?.contentFrame())?.evaluate('!window.old && document.readyState === "complete"'));
+    await until(
+      'and scrolls',
+      async () => (await page.mouse.wheel(0, 100), inside()),
+      (top) => top > 0,
+    );
+    assert.equal(await page.locator('[data-lab-sheet]').evaluate((s) => s.scrollTop), 0, 'the sheet stands still');
+  },
+  async 'screens for a phone and a desktop: one of them or both, on a sheet, on the canvas and full screen'({ page, open }) {
+    await page.setViewportSize({ width: 1720, height: 1000 });
+    const choose = (/** @type {string} */ mode) => page.locator(`[data-lab-toggle="device"] [data-mode="${mode}"]`).click();
+    const first = page.locator('#frame-both-1');
+    const twin = page.locator('[data-lab-twin="desktop"]').first();
+    const wide = async (/** @type {import('playwright-core').Locator} */ figure) =>
+      (await (await figure.locator('iframe').elementHandle())?.contentFrame())?.evaluate('innerWidth');
+    // Firefox rounds the width inside a page that is scaled down
+    const desktop = (/** @type {unknown} */ w) => Math.abs(Number(w) - 1440) <= 2;
+    await open('fixture/round-both.html');
+    await until(
+      'a phone first',
+      () => wide(first),
+      (w) => w === 390,
+    );
+    assert.equal(await twin.isVisible(), false);
+    // from disk a browser loads every frame at once, lazy or not
+    if (page.url().startsWith('http'))
+      assert.equal(page.frames().filter((f) => f.url().includes('screen-both-1')).length, 1, 'the other device is not loaded yet');
+    await choose('desktop');
+    await until('the same screen, a desktop', () => wide(first), desktop);
+    await first.locator('.lab-rail').waitFor();
+    await choose('both');
+    await until(
+      'the phone again',
+      () => wide(first),
+      (w) => w === 390,
+    );
+    await until('the desktop beside it', () => wide(twin), desktop);
+    const beside = async (/** @type {import('playwright-core').Locator} */ a) =>
+      /** @type {any} */ (await settled(() => a.locator('.phone-frame').boundingBox()));
+    const [left, right] = [await beside(first), await beside(twin)];
+    assert.ok(Math.abs(left.y - right.y) < 1 && right.x > left.x + left.width, `on one line: ${JSON.stringify([left, right])}`);
+    const column = /** @type {any} */ (await page.locator('#both').boundingBox());
+    assert.ok(right.x + right.width <= column.x + column.width + 1, 'inside the column');
+
+    await open('fixture/round-both-canvas.html'); // the choice is kept
+    await until('the desktop is there too', () => twin.isVisible());
+    const [a, b, next] = [await beside(first), await beside(twin), await beside(page.locator('#frame-both-2'))];
+    assert.ok(Math.abs(a.y - b.y) < 1 && b.x > a.x + a.width, `a pair: ${JSON.stringify([a, b])}`);
+    assert.ok(next.x - (b.x + b.width) > 3 * (b.x - (a.x + a.width)), `the next step stands apart: ${JSON.stringify([a, b, next])}`);
+    assert.equal(await page.locator('.lab-pair').first().locator('figcaption > a:visible').count(), 1, 'one name for the two');
+    await page.evaluate(`location.hash = 'frame-both-2'`);
+    const second = page.locator('.lab-pair:has(#frame-both-2) [data-lab-twin]');
+    const room = /** @type {any} */ (await page.locator('[data-canvas]').boundingBox());
+    await until(
+      'a #link shows both devices of its screen',
+      () => beside(second),
+      (r) => r.x >= room.x && r.x + r.width <= room.x + room.width && r.width > room.width / 2,
+    );
+
+    await open('fixture/screen-both-1.html');
+    const frames = page.locator('.lab-viewer iframe');
+    await until(
+      'two devices',
+      () => frames.count(),
+      (n) => n === 2,
+    );
+    const boxes = [await settled(() => frames.first().boundingBox()), await settled(() => frames.last().boundingBox())];
+    assert.ok(
+      boxes.every((b) => b.x >= 0 && b.x + b.width <= 1720 && b.y + b.height <= 1000),
+      `both fit: ${JSON.stringify(boxes)}`,
+    );
+    await page.frameLocator('.lab-viewer iframe >> nth=0').getByText('To 2').click();
+    await page.frameLocator('.lab-viewer iframe >> nth=0').getByRole('heading', { name: 'Both 2' }).waitFor();
+    await page.frameLocator('.lab-viewer iframe >> nth=1').getByRole('heading', { name: 'Both 2' }).waitFor();
+    await choose('phone');
+    await until(
+      'one device',
+      () => frames.count(),
+      (n) => n === 1,
+    );
+  },
+  async 'a device chosen in one tab turns the others'({ page, open }) {
+    await open('fixture/round-both.html');
+    const other = await page.context().newPage();
+    await other.goto(page.url());
+    await other.locator('[data-lab-toggle="device"] [data-mode="desktop"]').click();
+    await until(
+      'the first tab has turned',
+      () => page.locator('#frame-both-1').getAttribute('data-lab-device'),
+      (d) => d === 'desktop',
+    );
+    assert.equal(await page.locator('[data-lab-toggle="device"] [data-mode="desktop"]').getAttribute('aria-pressed'), 'true');
+    await other.close();
+  },
+  async 'the device switch works full screen in a browser that blocks storage'({ page, open }) {
+    await page.addInitScript(`Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } })`);
+    await open('fixture/screen-both-1.html');
+    await page.locator('[data-lab-toggle="device"] [data-mode="desktop"]').click();
+    await until(
+      'a desktop',
+      () => page.locator('.lab-viewer-device').getAttribute('data-lab-device'),
+      (d) => d === 'desktop',
+    );
+  },
+  async 'the pages for launch stand in the sidebar; every mail is a line of the inbox and shows on both devices'({ page, open }) {
+    await open('emails/index.html');
+    assert.deepEqual(await page.locator('.lab-nav [data-side]').evaluateAll((all) => all.map((a) => a.getAttribute('data-side')).slice(-5, -1)), [
+      'brand',
+      'emails',
+      'store',
+      'website',
+    ]);
+    assert.deepEqual(await page.locator('.kt-inbox[data-on="phone"] span').allTextContents(), ['Hello', 'Bye']);
+    const twin = page.locator('#frame-hello + [data-lab-twin="desktop"], .lab-pair:has(#frame-hello) [data-lab-twin="desktop"]');
+    assert.equal(await twin.isVisible(), false);
+    await page.locator('[data-lab-toggle="device"] [data-mode="both"]').click();
+    await until('the desktop beside the phone', () => twin.isVisible());
   },
   async 'on a scaled-down sheet the wheel moves the page as far over a screen as beside it'({ page, open }) {
     await page.setViewportSize({ width: 1200, height: 900 });
@@ -746,7 +961,7 @@ const checks = {
     const boards = async () => [await ground(page.locator('#board-plain')), await ground(page.locator('#board-dark'))].join(' ');
     const [light, dark] = ['rgb(247, 247, 248)', 'rgb(20, 20, 22)'];
     assert.equal(await boards(), `${light} ${dark}`);
-    assert.deepEqual(await page.locator('[data-theme] > .ds-label').allTextContents(), ['Light', 'Dark']);
+    assert.deepEqual(await page.locator('[data-theme] > .kt-mode-name').allTextContents(), ['Light', 'Dark']);
     await mode.getByText('Dark').click();
     assert.equal(await boards(), `${dark} ${dark}`);
 
@@ -942,12 +1157,12 @@ const checks = {
       (v) => v === '',
     );
   },
-  async 'the header holds many tabs and more controls at any width, and the page keeps the full width of a phone'({ page, open }) {
+  async 'the header holds a long page name and more controls at any width, and the page keeps the full width of a phone'({ page, open }) {
     await open(CANVAS);
     const shell = page.locator('.lab-shell');
     await shell.evaluate((/** @type {any} */ el) => {
       const add = (/** @type {string} */ to, /** @type {string} */ html) => el.querySelector(to).insertAdjacentHTML('beforeend', html);
-      for (let i = 1; i <= 9; i++) add('[data-lab-pages]', `<a href="#">Package ${i}</a>`);
+      el.querySelector('.lab-pages-button span').textContent = 'A package of journeys with a long name';
       add('.lab-header-controls', el.querySelector('.lab-header-controls').innerHTML);
     });
     for (const width of [1440, 1024, 900, 768, 390]) {
@@ -955,7 +1170,7 @@ const checks = {
       const seen = await shell.evaluate((/** @type {any} */ el) => {
         const rect = (/** @type {string} */ s) => el.querySelector(s).getBoundingClientRect();
         const title = el.querySelector('.lab-header h1');
-        const boxes = [rect('.lab-header h1'), rect('[data-lab-pages]'), rect('.lab-header-controls')];
+        const boxes = [rect('.lab-header h1'), rect('.lab-pages-button'), rect('.lab-header-controls')];
         const header = rect('.lab-header');
         return {
           overlap: boxes.some((a, i) => boxes.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)),
@@ -1058,6 +1273,28 @@ const checks = {
     await page.reload();
     assert.equal(await page.locator('.lab-group').count(), 4);
     await screenAt(page, 'last', left);
+  },
+  async 'a screen of another section, opened from a page, steps through that page and leads back to it'({ page, base, open }) {
+    await open('fixture/round-beside.html');
+    await page.locator('#frame-hello figcaption a').first().click();
+    await page.waitForURL(/emails\/screen-hello/);
+    const count = (/** @type {string} */ now) =>
+      until(
+        `it says ${now}`,
+        () => page.locator('.lab-steps-count').textContent(),
+        (s) => s === now,
+      );
+    await count('1 of 2');
+    await page.keyboard.press('ArrowRight');
+    await count('2 of 2');
+    if (base.startsWith('http')) {
+      // on file:// the address can't follow
+      await page.waitForURL(/fixture\/screen-both-2/);
+      await page.reload();
+      await count('2 of 2');
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/fixture\/round-beside/);
   },
   async 'a sheet opens at its #link and comes back where it was left: reload, Gallery, Back'({ page, open }) {
     const top = () => page.locator('[data-lab-sheet]').evaluate((s) => Math.round(s.scrollTop));
@@ -1359,6 +1596,15 @@ const checks = {
     );
     await page.evaluate(`document.querySelector('[data-lab-sheet]').scrollTop = 1e6`);
     await at(11);
+    // several short sections in one window: the one asked for is the one marked, until somebody scrolls on
+    await page.addStyleTag({ content: '.lab-board { height: 90px !important }' });
+    for (const n of [10, 8, 9]) {
+      await rows.nth(n - 1).click();
+      await page.waitForTimeout(400); // the address follows a rest of 200 ms
+      await at(n);
+    }
+    await page.evaluate(`document.querySelector('[data-lab-sheet]').scrollTop = 0`);
+    await at(1);
     await open('fixture/round-sheet.html#last');
     await page.waitForTimeout(400);
     assert.match(page.url(), /#last$/); // a link to a screen stays what it was
@@ -1381,10 +1627,12 @@ const checks = {
     await open(CANVAS);
     await screen('start');
     await page.waitForLoadState();
-    assert.equal(await page.locator('[data-lab-motion]').isVisible(), false);
+    const none = page.getByRole('button', { name: 'No motion' });
+    await none.waitFor();
+    assert.equal(await none.isDisabled(), true, 'nothing moves, nothing to press');
     await open(MOTION);
     const moving = await screen('moving');
-    await page.locator('[data-lab-motion]').waitFor();
+    await page.locator('.lab-motion-button:enabled').waitFor();
     const readable = await page.evaluate(`!!document.querySelector('iframe').contentDocument`);
     if (readable) assert.equal(await drivers(), 0, 'nothing is driven until it is asked for');
     await motionMenu(page, 'rate', '0.25');
@@ -1462,37 +1710,67 @@ const checks = {
     await page.waitForLoadState();
     assert.equal(await page.locator('.lab-motion').count(), 0);
   },
-  async 'Reduced shows a screen as reduced motion does, and says when it cannot show all of it'({ page, open, screen }) {
-    await open(MOTION);
-    const moving = await screen('moving');
-    const seen = () =>
-      moving.evaluate(`getComputedStyle(document.querySelector('[data-enter]')).animationName + ' ' + document.querySelector('[data-late]').checkVisibility()`);
-    assert.equal(await seen(), 'enter true');
-    await page.locator('[data-lab-motion]').waitFor();
-    await motionMenu(page, 'reduce', 'on');
-    await until('the class and the media query follow', seen, (s) => s === 'none false');
-    const unreadable = await moving.evaluate(`[...document.styleSheets].some((s) => { try { return !s.cssRules; } catch { return true; } })`);
-    await until(
-      'it says so when a stylesheet cannot be read',
-      () => page.locator('.lab-motion-notes').textContent(),
-      (t) => t.includes('Opened as a file') === unreadable,
-    );
-    await motionMenu(page, 'reduce', 'off');
-    await until('and back', seen, (s) => s === 'enter true');
-  },
   async 'full screen, the controls and the transport never lie over each other'({ page, open }) {
     await open(MOTION);
     await page.locator('#frame-moving figcaption a').first().click();
     await page.locator('.lab-bar .lab-motion').waitFor();
     await page.locator('.lab-steps-count').waitFor();
+    const color = await page.locator('[data-lab-gallery]').evaluate((a) => a.ownerDocument.defaultView?.getComputedStyle(a).color);
+    assert.notEqual(color, 'rgb(200, 0, 0)', 'a design’s own link color stays out of the bar');
     for (const width of [1600, 1400, 1399, 1200, 1000, 760]) {
       await page.setViewportSize({ width, height: 860 });
-      const crossed = await page.locator('.lab-bar').evaluate((bar) => {
-        const boxes = [...bar.children].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
-        return boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
-      });
-      assert.equal(crossed, false, `${width} px`);
+      const crossed = () =>
+        page.locator('.lab-bar').evaluate((bar) => {
+          const boxes = [...bar.children].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+          return boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+        });
+      // settled: the transport is placed on the window's resize event, which may come after the new size
+      assert.equal(await settled(crossed), false, `${width} px`);
     }
+  },
+  async 'the transport keeps clear of a long bar: steps, Mode and the devices'({ page, open }) {
+    await open('fixture/round-both.html');
+    await page.locator('#frame-both-1 figcaption a').first().click();
+    await page.locator('.lab-steps-count').waitFor();
+    const inside = page.frameLocator('.lab-viewer iframe').locator('body');
+    await inside.locator('h1').waitFor();
+    await inside.evaluate((b) =>
+      b.insertAdjacentHTML(
+        'beforeend',
+        '<style>@keyframes turn { to { rotate: 360deg; } }</style><i style="display: block; animation: turn 2s linear infinite">o</i>',
+      ),
+    );
+    await page.locator('.lab-motion-transport').waitFor();
+    for (const width of [1280, 1400, 1440, 1512, 1600, 1720, 2200]) {
+      await page.setViewportSize({ width, height: 860 });
+      const [bar, motion, device] = await settled(() =>
+        page.evaluate(
+          `['.lab-bar > button:last-of-type', '.lab-motion', '.lab-viewer-device'].map((q) => document.querySelector(q).getBoundingClientRect().toJSON())`,
+        ),
+      );
+      assert.ok(motion.left > bar.right || motion.top > bar.bottom, `over the bar at ${width} px`);
+      assert.ok(motion.bottom <= device.top || motion.top >= device.bottom, `over the device at ${width} px`);
+    }
+  },
+  async 'Escape leaves full screen from the scrubber, whose arrows stay its own'({ page, open }) {
+    await open(MOTION);
+    await page.locator('#frame-moving figcaption a').first().click();
+    const slider = page.getByLabel('Time');
+    await until(
+      'the timeline is there',
+      () => page.locator('.lab-motion output').textContent(),
+      (t) => t === '0.40 / 0.40 s',
+    );
+    await slider.focus();
+    await page.keyboard.press('ArrowLeft');
+    await until(
+      'the slider moved',
+      () => slider.inputValue(),
+      (v) => Number(v) < 400,
+    );
+    assert.match(page.url(), /screen-moving/);
+    await page.keyboard.press('Escape');
+    await page.waitForURL(/round-motion/);
   },
   async 'a page marked for replay plays a screen’s opening when it comes into view, and leaves a screen in use alone'({ page, open, screen }) {
     await page.setViewportSize({ width: 700, height: 900 }); // one screen at a time
@@ -1525,22 +1803,34 @@ const checks = {
     assert.deepEqual(await moving.evaluate('window.starts'), []);
     assert.equal(await moving.getByText('Toggle').getAttribute('aria-pressed'), 'true');
   },
-  async 'a design’s own transition between two screens runs on a canvas and full screen, and not when motion is reduced'({ page, base, open }) {
+  async 'a design’s own transition between two screens runs on a canvas and full screen'({ page, base, open }) {
     if (args.engine === 'webkit' && base.startsWith('file:')) return; // WebKit has none between two files
     await page.addInitScript(`addEventListener('pagereveal', (e) => { window.crossed = !!e.viewTransition; })`);
     for (const [path, frame] of [
       [MOTION, '#frame-moving iframe'],
       ['fixture/screen-moving.html', '.lab-viewer iframe'],
-    ])
-      for (const reduce of ['off', 'on']) {
-        await open(path);
-        const inside = page.frameLocator(frame);
-        await page.locator('[data-lab-motion]').waitFor();
-        await motionMenu(page, 'reduce', reduce);
-        await inside.locator('[data-hero]').click();
-        const crossed = () => inside.locator('h1', { hasText: 'Looping' }).evaluate((h) => /** @type {any} */ (h.ownerDocument.defaultView).crossed);
-        await until(`${path}, reduced ${reduce}`, crossed, (c) => c === (reduce === 'off'));
-      }
+    ]) {
+      await open(path);
+      const inside = page.frameLocator(frame);
+      await inside.locator('[data-hero]').click();
+      await until(path, () => inside.locator('h1', { hasText: 'Looping' }).evaluate((h) => /** @type {any} */ (h.ownerDocument.defaultView).crossed));
+    }
+    await page.waitForTimeout(1000); // the transition is over
+    await until(
+      'the loop of the new screen is the timeline',
+      () => page.locator('.lab-motion output').textContent(),
+      (t) => / 2\.00 s$/.test(t),
+    );
+  },
+  async 'shot measures and pictures a screen at the end of what moves'({ page, base }) {
+    const browser = /** @type {import('playwright-core').Browser} */ (page.context().browser());
+    const [a, b] = [await shoot(browser, base, { page: 'fixture/screen-moving.html' }), await shoot(browser, base, { page: 'fixture/screen-moving.html' })];
+    assert.deepEqual(
+      a.problems.filter((p) => /overflow/.test(p)),
+      [],
+      'an opening from 200 px beside is no overflow',
+    );
+    assert.equal((await comparePictures(page, a.png, b.png)).share, 0);
   },
   async 'shot reports what is broken on a screen, and nothing that is fine'({ page, base }) {
     const browser = /** @type {import('playwright-core').Browser} */ (page.context().browser());
@@ -1616,10 +1906,13 @@ const checks = {
     );
     const svg = read('heart.svg').toString();
     assert.doesNotMatch(svg, /class=|currentColor|var\(|data-/);
+    assert.deepEqual(Object.values(pngInfo(readFileSync(join(out, 'brand', 'wordmark.png')))), [358, 88, true]); // as wide as it is drawn, not as its tile
+    const picture = readFileSync(join(out, 'store', 'first.png'));
+    assert.deepEqual(Object.values(pngInfo(picture)), [1320, 2868, false]);
 
     // what stands around it is not in it: no checker under the drawing, no guide over the artboard
     const corner = await page.evaluate(
-      async ([heart, app]) => {
+      async ([heart, app, live]) => {
         const at = async (/** @type {string} */ data, /** @type {[number, number]} */ [x, y]) => {
           const image = new Image();
           image.src = `data:image/png;base64,${data}`;
@@ -1629,13 +1922,24 @@ const checks = {
           context.drawImage(image, 0, 0);
           return [...context.getImageData(x, y, 1, 1).data];
         };
-        return { heart: await at(heart, [95, 0]), corner: await at(app, [2, 2]), middle: await at(app, [512, 512]), beside: await at(app, [60, 300]) };
+        const rows = Array.from({ length: 28 }, (_, i) => i * 100);
+        return {
+          screen: await at(live, [30, 200]),
+          edge: await Promise.all(rows.map((y) => at(live, [1311, y]))),
+          heart: await at(heart, [95, 0]),
+          corner: await at(app, [2, 2]),
+          middle: await at(app, [512, 512]),
+          beside: await at(app, [60, 300]),
+        };
       },
-      [read('heart.png'), read('app-1024.png')].map((b) => b.toString('base64')),
+      [read('heart.png'), read('app-1024.png'), picture].map((b) => b.toString('base64')),
     );
     assert.equal(corner.heart[3], 0);
     assert.deepEqual(corner.middle, [255, 255, 255, 255]);
     assert.deepEqual(corner.corner, corner.beside);
+    // a live screen in a picture: loaded, what enters has entered, no scroll indicator at its edge
+    assert.deepEqual(corner.edge, Array(28).fill(corner.edge[0]));
+    assert.notDeepEqual(corner.screen, corner.edge[0]);
   },
   async 'shot zooms to a group, and names the groups when there is no such one'({ page, base }) {
     const browser = /** @type {import('playwright-core').Browser} */ (page.context().browser());
@@ -1815,18 +2119,17 @@ const KIT = join('wireframes', 'round-kit.html');
 
 /** a press 22 px from the middle of a control, up, down, left or right, still lands on it — whatever is drawn smaller */
 async function kitTargets(/** @type {Ctx} */ { page, open }) {
-  await page.setViewportSize({ width: 2400, height: 2600 });
   await open('wireframes/round-kit.html');
-  await settled(() => zoom(page));
-  const found = await page.locator('.lab-board:not(.wf-board)').evaluateAll((boards) =>
-    boards.flatMap((board) =>
-      [...board.querySelectorAll('a[href], button, input, select, textarea, [role="radio"]')].map((/** @type {any} */ el) => {
+  const found = await page.locator('.kt-ground').evaluateAll((grounds) =>
+    grounds.flatMap((ground) =>
+      [...ground.querySelectorAll('a[href], button, input, select, textarea, [role="radio"]')].map((/** @type {any} */ el) => {
+        el.scrollIntoView({ block: 'center' });
         const r = el.getBoundingClientRect();
-        const far = 21.5 * (r.width / el.offsetWidth); // the canvas is zoomed
+        const far = 21.5;
         const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
         const lands = (/** @type {number} */ dx, /** @type {number} */ dy) => el.contains(el.ownerDocument.elementFromPoint(x + dx, y + dy));
         const ok = lands(0, -far) && lands(0, far) && lands(-far, 0) && lands(far, 0);
-        return { ok, what: `${board.textContent?.trim().split('\n')[0]}: ${el.textContent.trim() || el.getAttribute('aria-label')}` };
+        return { ok, what: `${ground.closest('[data-lab-part]')?.id}: ${el.textContent.trim() || el.getAttribute('aria-label')}` };
       }),
     ),
   );
@@ -1849,7 +2152,10 @@ async function devFollowsEdits(/** @type {Ctx} */ { page, lab }) {
     page.on('websocket', () => tabs++);
     await page.goto(`${server.url}/${CANVAS}`);
     const body = (/** @type {string} */ slug) => page.frameLocator(`#frame-${slug} iframe`).locator('body');
-    for (const slug of ['start', 'next']) await body(slug).evaluate((b) => b.setAttribute('data-here', ''));
+    for (const slug of ['start', 'next']) {
+      await body(slug).locator('h1').waitFor(); // until then the body may be the empty page a frame starts with
+      await body(slug).evaluate((b) => b.setAttribute('data-here', ''));
+    }
     await page.evaluate(`document.body.setAttribute('data-here', '')`);
     const kept = (/** @type {import('playwright-core').Locator} */ at) => at.evaluate((b) => b.hasAttribute('data-here'));
     const edit = (/** @type {string} */ file, /** @type {(text: string) => string} */ change) => {

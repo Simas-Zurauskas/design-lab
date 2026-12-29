@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wireframes · Sample — Design Lab</title>
+  <title>Wireframes · Skerry — Design Lab</title>
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body data-section="wireframes" class="lab-page">
@@ -18,47 +18,47 @@
         <include src="_lab/shell/controls.html"></include>
       </header>
 
-      <!-- LAB CHROME canvas: [data-canvas], [data-canvas-world] and every lab-* class are workbench components (_lab/canvas/).
-           The CONTENT here is only the arrangement — groups (a journey each) → rows → screens, each with its canvas note
-           (components/wf/note.html) under the phone; .wf-board for the words. -->
-      <div data-canvas class="lab-canvas" role="region" aria-label="Sample canvas">
-        <div data-canvas-world class="lab-canvas-world">
-        <div class="lab-row">
-          <div class="lab-board wf-board w-[820px]">
-            <h2>Sample</h2>
-            <p>A placeholder package: one journey in 4 frames, built only from the kit. Copy its shape for a real package, then delete it (its tab, this canvas, its overview board and its screens).</p>
-            <p><a href="index.html">← Overview</a> · <a href="round-kit.html">Kit</a></p>
-          </div>
+      <!-- The sample project: `yarn new project` clears it when yours begins.
+           A package: a row of screens per journey, each with its line and states (_lab/kit/note.html). Add one: yarn new screen wireframes <slug>
+           "Title" --on sample. The facts, the counts and the switch to the flow are filled in by the build -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Skerry</h2></div>
+              <p class="rd-now">Tells sea swimmers when to go in. From the question in the kitchen to a dry towel.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec rd-dir" id="a-swim">
+            <header class="rd-head"><h2>A swim</h2></header>
+            <div class="lab-sheet-fit rd-fit">
+              <div class="lab-row rd-row">
+                <figure class="lab-screen" id="frame-today">
+                  <figcaption><a href="screen-today.html">Today</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-today.html" title="Today" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "The sentence, the day’s tide with the good hours, three figures, one button.", "states": [["Another hour", "Drag the handle: the words above follow", ""], ["No swim today", "The button goes, the next good day comes up", ""]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-places">
+                  <figcaption><a href="screen-places.html">Places</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-places.html" title="Places" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "Filters, then beaches with the best one large.", "states": [["Filtered", "Rows go, the order stays", "screen-places.html"], ["Nothing fits", "A line in place of the list", ""]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-plan">
+                  <figcaption><a href="screen-plan.html">Plan a swim</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-plan.html" title="Plan a swim" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "When, how long, who with, who knows, and the step out of it.", "states": [["Outside the good hours", "A line under the tide says why", "screen-plan.html"]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-swim">
+                  <figcaption><a href="screen-swim.html">In the water</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-swim.html" title="In the water" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "A clock read at arm’s length and one large button.", "states": [["Out", "How it was and a note, over the screen", "screen-swim.html"]]}</include>
+                </figure>
+              </div>
+            </div>
+          </section>
         </div>
-        <div class="lab-row">
-        <section class="lab-group">
-          <h2 class="lab-group-title">J1 · Sample flow</h2>
-          <div class="lab-row">
-            <figure class="lab-screen" id="frame-home">
-              <figcaption><a href="screen-home.html">Home</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
-              <div class="phone-frame"><iframe src="screen-home.html" title="Home" class="phone-screen" loading="lazy"></iframe></div>
-              <include src="components/wf/note.html">{"slug": "home", "text": "The root screen: a filter row and the list. A row opens its item.", "rows": [["No items yet", "The list is replaced by the empty state with one action (New item)"], ["Loading", "Rows drawn as .wf-line skeletons; the filters stay"]]}</include>
-            </figure>
-            <figure class="lab-screen" id="frame-item">
-              <figcaption><a href="screen-item.html">Item</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
-              <div class="phone-frame"><iframe src="screen-item.html" title="Item" class="phone-screen" loading="lazy"></iframe></div>
-              <include src="components/wf/note.html">{"slug": "item", "text": "One item: its picture, words, two in-place controls and the pinned act.", "rows": [["Continue unavailable", "The pinned button is disabled with a helper line saying why"]], "items": ["Details is not designed yet (#)."]}</include>
-            </figure>
-            <figure class="lab-screen" id="frame-item-remove-confirm">
-              <figcaption><a href="screen-item-remove-confirm.html">Remove item?</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
-              <div class="phone-frame"><iframe src="screen-item-remove-confirm.html" title="Remove item?" class="phone-screen" loading="lazy"></iframe></div>
-              <include src="components/wf/note.html">{"slug": "item-remove-confirm", "text": "The confirmation over the item. Remove goes back to Home without the item; Cancel returns to it."}</include>
-            </figure>
-            <figure class="lab-screen" id="frame-done">
-              <figcaption><a href="screen-done.html">Done</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
-              <div class="phone-frame"><iframe src="screen-done.html" title="Done" class="phone-screen" loading="lazy"></iframe></div>
-              <include src="components/wf/note.html">{"slug": "done", "text": "The outcome: what happened and the way back. Close and the button both return to Home."}</include>
-            </figure>
-          </div>
-        </section>
-        </div>
-        </div>
-        <include src="_lab/canvas/canvas.html"></include>
+        <include src="_lab/sheet/sheet.html"></include>
       </div>
     </main>
   </div>

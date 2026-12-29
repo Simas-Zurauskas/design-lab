@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { uses } from '../scripts/uses.mjs';
+import { inShort, uses } from '../scripts/uses.mjs';
 
 const include = (part) => `<include src="components/hifi/${part}.html">{"label": "Go"}</include>`;
 const FILES = {
@@ -44,7 +44,7 @@ test('a part lists its 4 screens and 1 board, with lines, also where another par
 });
 
 test('a part nothing includes is listed with no uses; a commented include and the lab do not count', () => {
-  assert.deepEqual(row('old'), { part: 'components/hifi/old.html', screens: [], boards: [], parts: [] });
+  assert.deepEqual(row('old'), { part: 'components/hifi/old.html', header: '', screens: [], boards: [], parts: [] });
 });
 
 test('an include that takes its path from a local is named, not guessed', () => {
@@ -52,4 +52,11 @@ test('an include that takes its path from a local is named, not guessed', () => 
     found.byLocal.map(({ file, line }) => `${file}:${line}`),
     ['components/hifi/slot.html:1'],
   );
+});
+
+test('a part is told by its header comment: the first sentence in the list, the whole of it on its own', () => {
+  assert.equal(inShort('button — 56 tall, as wide as its place. "primary" on a pale ground. Locals: label.'), '56 tall, as wide as its place');
+  assert.equal(inShort('photo — a beach as it is: whole, edge to edge'), 'a beach as it is');
+  assert.ok(inShort(`x — ${'word '.repeat(40)}`).length < 100);
+  assert.equal(inShort(''), '');
 });

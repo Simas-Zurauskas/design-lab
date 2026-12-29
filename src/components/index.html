@@ -17,17 +17,161 @@
         <include src="_lab/shell/controls.html"></include>
       </header>
 
-      <!-- LAB CHROME canvas: [data-canvas], [data-canvas-world] and every lab-* class are workbench
-           components (_lab/canvas/). The CONTENT is one group per component, a board (.lab-board) per
-           state, each pulling the component in with an include from src/components/hifi/. Boards here
-           sit on the theme (surface, body font, ink — styles.css); components use THEME TOKENS ONLY. -->
-      <div data-canvas class="lab-canvas" role="region" aria-label="Components canvas">
-        <div data-canvas-world class="lab-canvas-world">
+      <!-- The parts of Skerry, the sample project (yarn new project clears them): a section per file of components/hifi/, a figure per state, on the
+           theme. THEME TOKENS ONLY. The cards, the counts, "Used on" and the file line are filled in by the build. A new part:
+           yarn new component <slug> "Name" -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="components">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Components</h2></div>
+              <p class="rd-now">Every part the finished screens are made of, with all its states.</p>
+              <ul class="kt-cards" data-lab-parts></ul>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="scene" data-lab-part="components/hifi/scene.html">
+            <header class="rd-head"><h2>Scene</h2></header>
+            <p class="kt-rule">The beach is the screen. It shows the hour that is asked about, by the water and by the light, so the words can be few.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include></div></div></div><figcaption><b>High water</b> 13:40</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 8.5"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include></div></div></div><figcaption><b>Low water</b> 08:30, the rocks are bare</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 19.5"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include></div></div></div><figcaption><b>After sunset</b> 19:30</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "78% 50%", "rough": true}</include></div></div></div><figcaption><b>Storm</b> nobody should go in</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="tide" data-lab-part="components/hifi/tide.html">
+            <header class="rd-head"><h2>Tide</h2></header>
+            <p class="kt-rule">The day’s water, in one line on the photograph, low on the screen. The thick part is when it is good, the dot is you.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include><div class="absolute inset-x-0 bottom-5 h-[150px]"><include src="components/hifi/tide.html">{"high": 14.17, "low": 0.6, "top": 3.4, "from": 12.67, "to": 15.67, "now": 820, "label": "Time to swim"}</include></div></div></div></div><figcaption><b>Your time</b> drag it: the beach follows</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include><div class="absolute inset-x-0 bottom-5 h-[150px]"><include src="components/hifi/tide.html">{"high": 14.17, "low": 0.6, "top": 3.4, "from": 12.67, "to": 15.67}</include></div></div></div></div><figcaption><b>To look at</b> the good hours, no control</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:420px"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "78% 50%", "rough": true}</include><div class="absolute inset-x-0 bottom-5 h-[150px]"><include src="components/hifi/tide.html">{"high": 14.17, "low": 0.6, "top": 3.4}</include></div></div></div></div><figcaption><b>No good hours</b> rough or too low</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="clock" data-lab-part="components/hifi/clock.html">
+            <header class="rd-head"><h2>Clock in the water</h2></header>
+            <p class="kt-rule">The sea is the time: its horizon rises until the planned minutes are over. Nothing else moves on that screen.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:520px"><include src="components/hifi/clock.html">{"from": 504, "to": 720, "top": 120, "turn": "Halfway, 6 min"}</include></div></div><figcaption><b>Under way</b> 8 of 12 minutes</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:520px"><include src="components/hifi/clock.html">{"from": 12, "to": 720, "top": 120, "turn": "Halfway, 6 min"}</include></div></div><figcaption><b>Just in</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="place" data-lab-part="components/hifi/place.html">
+            <header class="rd-head"><h2>Place</h2></header>
+            <p class="kt-rule">A beach is chosen by its picture, one sentence and its hours. The best one of the day is first and large.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/place.html">{"name": "Gull Cove", "photo": "cove", "dusk": "cove-dusk", "at": "74% 62%", "far": "10 min walk", "kind": "Rocks and grass", "says": "Good now, until 15:40", "state": "now", "href": "#", "big": true, "from": 12.67, "to": 15.67, "now": 13.667}</include></div></div><figcaption><b>Large, good now</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/place.html">{"name": "Long Strand", "photo": "strand", "at": "50% 70%", "far": "8 km", "kind": "Sandy, open to the wind", "says": "From 16:30, when the wind drops", "state": "later", "href": "#", "from": 16.5, "to": 19}</include></div></div><figcaption><b>Later today</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/place.html">{"name": "The Narrows", "photo": "narrows", "at": "50% 70%", "far": "4 km", "kind": "Rocks, strong current", "says": "Too rough today", "state": "no", "href": "#"}</include></div></div><figcaption><b>Not today</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="day" data-lab-part="components/hifi/day.html">
+            <header class="rd-head"><h2>Day</h2></header>
+            <p class="kt-rule">One of the next days: its hours, one remark, and the same hours on a scale that all days share.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/hifi/day.html">{"day": "Tomorrow", "hours": "13:25 to 16:25", "note": "Calm, 13°", "from": 13.42, "to": 16.42}</include></div></div><figcaption><b>Good hours</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/hifi/day.html">{"day": "Friday", "note": "Waves of two metres"}</include></div></div><figcaption><b>No swim</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="day-bar" data-lab-part="components/hifi/day-bar.html">
+            <header class="rd-head"><h2>Day bar</h2></header>
+            <p class="kt-rule">Good hours at a glance, 8 to 20. Only beside words that say the hours, and always as wide as the others in its list.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden px-5 py-8"><include src="components/hifi/day-bar.html">{"from": 13.42, "to": 16.42}</include></div></div><figcaption><b>Good hours</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden px-5 py-8"><include src="components/hifi/day-bar.html">{"from": 11, "to": 17, "now": 13.667}</include></div></div><figcaption><b>Today</b> with the hour it is</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden px-5 py-8"><include src="components/hifi/day-bar.html">{}</include></div></div><figcaption><b>None</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="figures" data-lab-part="components/hifi/figures.html">
+            <header class="rd-head"><h2>Figures</h2></header>
+            <p class="kt-rule">Two to four numbers a swimmer decides by. The unit is small, the name under it.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="bg-sea p-5"><include src="components/hifi/figures.html">{"items": [{"value": "3.4", "unit": " m", "label": "Deep"}, {"value": "13", "unit": "°", "label": "Water"}, {"value": "2", "unit": " m/s", "label": "Wind, west"}]}</include></div></div><figcaption><b>Three</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="button" data-lab-part="components/hifi/button.html">
+            <header class="rd-head"><h2>Button</h2></header>
+            <p class="kt-rule">One to a screen that is filled. White on the water, orange only for getting in and out of it.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "Save the swim", "href": "#"}</include></div><figcaption><b>Primary</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground bg-sea"><include src="components/hifi/button.html">{"label": "Plan this swim", "href": "#", "kind": "sea"}</include></div><figcaption><b>On the water</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground bg-sea"><include src="components/hifi/button.html">{"label": "Show the best hour", "kind": "glass"}</include></div><figcaption><b>On the water, second</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "I’m going in", "href": "#", "kind": "you"}</include></div><figcaption><b>You</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "I’m out", "href": "#", "kind": "you", "big": true}</include></div><figcaption><b>You, for wet hands</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "Not now", "href": "#", "kind": "quiet"}</include></div><figcaption><b>Quiet</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "Save the swim", "disabled": true}</include></div><figcaption><b>Off</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/button.html">{"label": "Saving", "busy": true}</include></div><figcaption><b>Busy</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="stepper" data-lab-part="components/hifi/stepper.html">
+            <header class="rd-head"><h2>Stepper</h2></header>
+            <p class="kt-rule">A small number changed by a few presses. More than ten presses away: a field.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/stepper.html">{"id": "a", "label": "Minutes in the water", "value": 12, "unit": "min", "min": 4, "max": 30}</include></div></div><figcaption><b>Minutes</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="choice" data-lab-part="components/hifi/choice.html">
+            <header class="rd-head"><h2>Choice</h2></header>
+            <p class="kt-rule">One of two to four short options. More of them, or long ones: a list.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/choice.html">{"label": "Who with", "options": ["On my own", "With someone"], "current": "On my own"}</include></div></div><figcaption><b>Two options</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/choice.html">{"label": "How was it", "options": ["Too cold", "Good", "Too short"], "current": "Good"}</include></div></div><figcaption><b>Three options</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="switch-row" data-lab-part="components/hifi/switch-row.html">
+            <header class="rd-head"><h2>Switch row</h2></header>
+            <p class="kt-rule">A setting that takes effect at once. The second line says what will happen.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/switch-row.html">{"label": "Ana knows", "sub": "She gets a message if you are not out by 14:00", "on": true}</include></div></div><figcaption><b>On</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/switch-row.html">{"label": "Ana knows", "sub": "Nobody is told"}</include></div></div><figcaption><b>Off</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="filter" data-lab-part="components/hifi/filter.html">
+            <header class="rd-head"><h2>Filter</h2></header>
+            <p class="kt-rule">Narrows the list under it, on or off. Two that are on both have to fit.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/filter.html">{"label": "Sheltered"}</include></div><figcaption><b>Off</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/hifi/filter.html">{"label": "Sheltered", "on": true}</include></div><figcaption><b>On</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="text-field" data-lab-part="components/hifi/text-field.html">
+            <header class="rd-head"><h2>Text field</h2></header>
+            <p class="kt-rule">A label that stays in sight. An error says what to do, under the field it is about.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/text-field.html">{"id": "f-empty", "label": "A note for next time", "placeholder": "Bring the gloves"}</include></div></div><figcaption><b>Empty</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/text-field.html">{"id": "f-full", "label": "A note for next time", "value": "Cold feet, clear water", "hint": "Only you see it"}</include></div></div><figcaption><b>Filled, with a hint</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/hifi/text-field.html">{"id": "f-wrong", "label": "Name of the beach", "error": "Give it a name"}</include></div></div><figcaption><b>Wrong</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="photo" data-lab-part="components/hifi/photo.html">
+            <header class="rd-head"><h2>Photo</h2></header>
+            <p class="kt-rule">A beach whole and unretouched. With a second picture at dusk for the dark mode; without one it is dimmed.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:240px"><include src="components/hifi/photo.html">{"name": "cove", "dusk": "cove-dusk", "at": "74% 62%"}</include></div></div><figcaption><b>With dusk</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:240px"><include src="components/hifi/photo.html">{"name": "steps"}</include></div></div><figcaption><b>Without</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="nav" data-lab-part="components/hifi/nav.html">
+            <header class="rd-head"><h2>Navigation</h2></header>
+            <p class="kt-rule">The two places of the app. On a phone at the bottom, on a desktop at the side.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:83px"><include src="components/hifi/nav.html">{"current": "today"}</include></div></div><figcaption><b>Today</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="@container/app relative overflow-hidden " style="height:83px"><include src="components/hifi/nav.html">{"current": "places"}</include></div></div><figcaption><b>Places</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="top-bar" data-lab-part="components/hifi/top-bar.html">
+            <header class="rd-head"><h2>Top bar</h2></header>
+            <p class="kt-rule">On a screen opened from another one. A task is closed, anything else goes back.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/hifi/top-bar.html">{"close": "#", "title": "Plan a swim"}</include></div></div><figcaption><b>Close</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/hifi/top-bar.html">{"back": "#", "title": "Gull Cove"}</include></div></div><figcaption><b>Back</b></figcaption></figure>
+            </div>
+          </section>
         </div>
-        <p class="lab-canvas-empty">Parts that several high-fidelity screens share go here, such as buttons, cards and bars. Ask an agent for one with its states: “a primary button: normal, pressed, disabled”.</p>
-        <include src="_lab/canvas/canvas.html"></include>
+        <include src="_lab/sheet/sheet.html"></include>
       </div>
     </main>
   </div>
+  <script data-lab-script src="../hifi/skerry.js"></script>
 </body>
 </html>

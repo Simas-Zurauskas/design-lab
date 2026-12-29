@@ -1,0 +1,7 @@
+<!-- day — one of the next days: its name, its good hours in words and as a bar. On a phone the bar lies under the words, in a wide frame between them.
+     Locals: day, hours ("13:25 to 16:25"; none = not a day to swim), note, from, to, i (opt.: its place in the list). -->
+<div class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-3.5 @5xl/app:grid-cols-[190px_1fr_150px] @5xl/app:items-center @5xl/app:gap-x-8 @5xl/app:py-4">
+  <p class="text-body"><span class="font-semibold">{{ this.day || '' }}</span><span class="ml-2 text-caption text-ink-muted @5xl/app:ml-0 @5xl/app:block">{{ this.note || '' }}</span></p>
+  <p class="text-right text-body tabular-nums @5xl/app:order-last {{ this.hours ? 'font-medium' : 'text-ink-muted' }}">{{ this.hours || 'Stay on land' }}</p>
+  <div class="col-span-2 mt-2.5 @5xl/app:col-span-1 @5xl/app:mt-0"><include src="components/hifi/day-bar.html">{"from": {{ this.from || 0 }}, "to": {{ this.to || 0 }}, "i": {{ this.i || 0 }}}</include></div>
+</div>

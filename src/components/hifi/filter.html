@@ -1,0 +1,3 @@
+<!-- filter — narrows a list in place, on or off, 44 tall; the list says what each one keeps (a :has() rule on its screen). In a row that wraps.
+     Locals: label, id (what it keeps), on (opt.). -->
+<button type="button" aria-pressed="{{ this.on ? 'true' : 'false' }}" data-keep="{{ this.id || '' }}" class="group inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-body font-medium ring-1 ring-ink-muted/50 ring-inset hover:bg-line/50 aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:ring-0"><i data-lucide="check" class="-ml-1 hidden h-4.5 w-4.5 group-aria-pressed:block"></i>{{ this.label || '' }}</button>

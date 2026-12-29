@@ -1,0 +1,10 @@
+<!-- lab app icon — one square drawing under the masks of the platforms and at the sizes a person sees. On the Brand page, in a section with a
+     .rd-head. The first is the one `yarn export brand` writes: <name>-1024.png for the stores, -512, and the icons of a website.
+     Locals: file (a part with one <svg viewBox="0 0 1024 1024"> that fills the square, no rounded corners, from src/), name (default app-icon). -->
+<div class="kt-specs kt-icon">
+  <figure class="kt-spec"><div class="lab-specimen" data-lab-ground="checker"><div class="lab-artboard" style="--w: 208px; --h: 208px" data-export="{{ this.name || 'app-icon' }}" data-export-as="app-icon favicon"><include src="{{ this.file }}">{}</include></div></div><figcaption><b>Drawing</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen"><div class="kt-mask" data-mask="ios"><include src="{{ this.file }}">{}</include></div></div><figcaption><b>iPhone</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen"><div class="kt-mask" data-mask="circle"><include src="{{ this.file }}">{}</include></div></div><figcaption><b>Android</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen" data-lab-ground="dark"><div class="kt-mask" data-mask="ios"><include src="{{ this.file }}">{}</include></div></div><figcaption><b>On dark</b></figcaption></figure>
+  <figure class="kt-spec kt-sizes"><div class="lab-specimen"><each loop="s in [120, 80, 58, 40, 32, 16]"><span style="--kt-h: {{ s }}px"><div class="kt-mask" data-mask="ios"><include src="{{ this.file }}">{}</include></div><small>{{ s }}</small></span></each></div></figure>
+</div>

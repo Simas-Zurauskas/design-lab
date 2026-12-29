@@ -68,6 +68,7 @@ html:has([data-lab-bar]) :is([aria-pressed], [role="radio"], [popovertarget], [c
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  font-family: var(--lab-font);
 }
 @media (width < 700px) {
   .lab-bar:not(.lab-bar--phone) .lab-seg-label {
@@ -111,7 +112,6 @@ html:has([data-lab-bar]) :is([aria-pressed], [role="radio"], [popovertarget], [c
   border-radius: 16px;
   background-color: var(--lab-surface);
   box-shadow: 0 12px 32px -8px var(--lab-shadow);
-  font-family: var(--lab-font);
 }
 .lab-bar--phone :is(.lab-btn, .lab-seg > button) {
   min-height: 44px;
@@ -180,17 +180,16 @@ html.lab-viewing body {
   color-scheme: dark;
 }
 .lab-viewer-stage {
-  --device-w: calc(var(--lab-device-w) + 2 * var(--lab-bezel-w)); /* the device with its bezel */
-  --device-h: calc(var(--lab-device-h) + 2 * var(--lab-bezel-w));
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
 }
 .lab-viewer-title {
-  max-width: calc(var(--device-w) * var(--s));
+  width: 0;
+  min-width: 100%; /* as wide as the devices under it */
   overflow: hidden;
+  text-align: center;
   color: var(--lab-muted);
   font-size: 13px;
   font-weight: 500;
@@ -198,32 +197,27 @@ html.lab-viewing body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.lab-viewer-devices {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
 .lab-viewer-device {
   position: relative;
   flex: none;
-  width: calc(var(--device-w) * var(--s));
-  height: calc(var(--device-h) * var(--s));
+  /* the device with its bezel */
+  width: calc((var(--lab-device-w) + 2 * var(--lab-bezel-w)) * var(--s));
+  height: calc((var(--lab-device-h) + var(--lab-window) + 2 * var(--lab-bezel-w)) * var(--s));
 }
-.lab-viewer-bezel {
+.lab-viewer .phone-frame {
+  --k: var(--s); /* its scrollbar keeps its size on screen (frame/frame.css) */
+  --lab-lift: 0 32px 64px -24px var(--lab-shadow);
+
   position: absolute;
   top: 0;
   left: 0;
-  box-sizing: content-box;
-  width: var(--lab-device-w);
-  height: var(--lab-device-h);
-  overflow: hidden;
-  border: var(--lab-bezel-w) solid var(--lab-bezel);
-  border-radius: var(--lab-bezel-r);
-  background-color: #fff; /* under the screen while it loads */
-  box-shadow: 0 32px 64px -24px var(--lab-shadow);
   transform: scale(var(--s));
   transform-origin: 0 0;
-}
-.lab-viewer-bezel > iframe {
-  display: block;
-  width: var(--lab-device-w);
-  height: var(--lab-device-h);
-  border: 0;
 }
 
 /* ---- Alt-click (cite.js): what was copied, said by the page around the screen, and an outline on what was clicked ---- */
@@ -244,6 +238,11 @@ html.lab-viewing body {
   overflow-wrap: anywhere;
   pointer-events: none;
   translate: -50% 0;
+}
+.lab-cited--done {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .lab-cite-mark {
   position: fixed;

@@ -38,7 +38,7 @@
   const list = el('ol');
   const rows = places.map((place) => {
     const name = Lab.titleOf(place);
-    const count = place.querySelectorAll('.lab-screen').length || place.querySelectorAll('.lab-board').length;
+    const count = place.querySelectorAll('.lab-screen:not([data-lab-twin])').length || place.querySelectorAll('.lab-board').length;
     const button = el('button');
     button.type = 'button';
     button.title = sheet ? name : `Zoom to ${name}`;
@@ -72,16 +72,29 @@
   /* ---- a sheet: the section in view ---- */
 
   let current = -1;
-  const mark = () => {
+  // the section a click or a #link went to stays the marked one while the sheet rests there: short sections share a
+  // window, and the last ones can't reach its top
+  let asked = -1;
+  let restedAt = -1; // where the sheet stopped for it; -1: still on its way
+  const inView = () => {
+    const { top, bottom } = sheet.getBoundingClientRect();
+    const { top: from, bottom: to } = places[asked].getBoundingClientRect();
+    return from < bottom && to > top;
+  };
+  const nowAt = () => {
+    if (restedAt >= 0 && Math.abs(sheet.scrollTop - restedAt) > 4) asked = -1; // somebody scrolled on
+    if (asked >= 0 && inView()) return asked;
+    if (sheet.scrollTop <= 0) return 0;
+    if (sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2) return places.length - 1; // it may be too short to get further up
+    // the last one that has reached the upper third
     const { top, height } = sheet.getBoundingClientRect();
-    const atEnd = sheet.scrollTop > 0 && sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2;
-    // the last one that has reached the upper third; at the end the last one, which may be too short to get there
-    const now = atEnd
-      ? places.length - 1
-      : Math.max(
-          0,
-          places.findLastIndex((p) => p.getBoundingClientRect().top <= top + height / 3),
-        );
+    return Math.max(
+      0,
+      places.findLastIndex((p) => p.getBoundingClientRect().top <= top + height / 3),
+    );
+  };
+  const mark = () => {
+    const now = nowAt();
     if (now === current) return;
     rows[current]?.removeAttribute('aria-current');
     rows[now].setAttribute('aria-current', 'true');
@@ -90,15 +103,27 @@
   };
   let queued = false;
   let timer = 0;
+  const rest = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      restedAt = sheet.scrollTop;
+      // a #link to something in this section says more than its id
+      const named = Lab.linked(sheet);
+      if (!named || !places[current].contains(named)) history.replaceState(history.state, '', `#${encodeURIComponent(places[current].id)}`);
+    }, 200);
+  };
+  const go = () => {
+    const named = Lab.linked(sheet);
+    asked = named ? places.findIndex((p) => p.contains(named)) : -1;
+    restedAt = -1;
+    mark();
+    if (asked >= 0) rest();
+  };
+  addEventListener('hashchange', go);
   sheet.addEventListener(
     'scroll',
     () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        // a #link to something in this section says more than its id
-        const named = Lab.linked(sheet);
-        if (!named || !places[current].contains(named)) history.replaceState(history.state, '', `#${encodeURIComponent(places[current].id)}`);
-      }, 200);
+      rest();
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
@@ -108,5 +133,5 @@
     },
     { passive: true },
   );
-  mark();
+  go();
 })();

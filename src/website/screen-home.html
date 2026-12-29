@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Landing page</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="home" class="bg-surface font-body text-ink antialiased">
+  <!-- home — what Skerry is, shown by the thing itself: the tide on the first screen is the app's own and can be dragged. -->
+  <div class="@container/app overflow-x-clip">
+    <section class="sk-hour sk-hour--in relative flex min-h-[844px] flex-col justify-between overflow-hidden pb-10 lg:min-h-[900px] lg:pb-12" style="--high: 14.17; --hour: 13.667" aria-labelledby="what">
+      <include src="components/hifi/scene.html">{"wide": true, "enter": true, "at": "78% 40%", "alt": "A cove with a low island and a white cottage on the headland"}</include>
+      <div class="sk-sky relative">
+        <div class="mx-auto flex max-w-[1344px] items-center justify-between px-5 pt-12 lg:px-12 lg:pt-8">
+          <span class="[&_svg]:h-7 lg:[&_svg]:h-9"><include src="brand/parts/lockup.html">{}</include></span>
+          <a href="../hifi/screen-today.html" class="flex h-11 items-center text-body font-semibold underline-offset-4 hover:underline">Open the app</a>
+        </div>
+        <div class="mx-auto max-w-[1344px] px-5 pt-6 lg:px-12 lg:pt-12">
+          <h1 id="what" class="sk-rise max-w-[13ch] font-display text-[2.875rem]/none font-semibold tracking-tight lg:text-[5.5rem]" style="--i: 1">Know when to swim in the sea</h1>
+          <p class="sk-rise mt-4 max-w-[34ch] text-heading lg:mt-5" style="--i: 2">Skerry reads the tide, the waves and the wind at your beach and says when to go in.</p>
+        </div>
+      </div>
+      <div class="relative text-on-sea">
+        <div class="h-[140px] lg:h-[170px]"><include src="components/hifi/tide.html">{"high": 14.17, "from": 12.67, "to": 15.67, "low": 0.6, "top": 3.4, "now": 820, "label": "Ask about an hour today"}</include></div>
+        <div class="mx-auto max-w-[1344px] px-5 pt-5 lg:flex lg:items-end lg:justify-between lg:gap-16 lg:px-12 lg:pt-6">
+          <div>
+            <p data-say="hour" class="text-body text-on-sea-muted">Gull Cove today, at 13:40</p>
+            <p data-say="title" class="font-display text-title font-semibold tracking-tight lg:text-hero">Go in</p>
+            <p data-say="why" class="mt-1 text-body lg:text-heading">3.4 m deep, good until 15:40</p>
+          </div>
+          <div class="mt-5 lg:mt-0 lg:w-[300px]"><include src="components/hifi/button.html">{"label": "Get Skerry", "href": "#", "kind": "sea"}</include></div>
+        </div>
+      </div>
+    </section>
+    <section class="mx-auto max-w-[1240px] px-5 pt-16 lg:grid lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-16 lg:px-12 lg:pt-28" aria-labelledby="known">
+      <div>
+        <h2 id="known" class="font-display text-title font-semibold tracking-tight lg:text-hero">Somebody knows you are out there</h2>
+        <p class="mt-4 max-w-[42ch] text-heading">Say how long you stay in and who should know. If you are not out in time, they get a message with the place and what to do.</p>
+        <div class="mt-6 max-w-[420px] border-y border-line"><include src="components/hifi/switch-row.html">{"label": "Ana knows", "sub": "She gets a message if you are not out by 14:00", "on": true}</include></div>
+      </div>
+      <div class="relative -mx-5 mt-10 h-[340px] overflow-hidden lg:mx-0 lg:mt-0 lg:h-[520px] lg:rounded-card"><include src="components/hifi/photo.html">{"name": "swimmer", "alt": "A swimmer with an orange float, seen from the cliff", "at": "46% 50%"}</include></div>
+    </section>
+    <section class="relative mt-20 h-[620px] overflow-hidden text-center text-ink lg:mt-28 dark:text-on-sea lg:h-[720px]" aria-labelledby="clock">
+      <include src="components/hifi/clock.html">{"from": 504, "to": 720, "top": 220}</include>
+      <div class="relative px-5 pt-12 lg:pt-16">
+        <h2 id="clock" class="font-display text-title font-semibold tracking-tight lg:text-hero">The sea is the clock</h2>
+        <p class="mx-auto mt-3 max-w-[38ch] text-heading text-balance">The horizon rises until your time is over. One look is enough.</p>
+      </div>
+    </section>
+    <section class="mx-auto max-w-[1240px] px-5 pt-16 lg:px-12 lg:pt-28" aria-labelledby="beaches">
+      <h2 id="beaches" class="max-w-[18ch] font-display text-title font-semibold tracking-tight text-balance lg:text-hero">Every beach has its own hour</h2>
+      <ul class="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+        <li><include src="components/hifi/place.html">{"name": "Otter Pool", "photo": "pool", "at": "62% 60%", "far": "All tides", "kind": "Sheltered, sandy", "says": "Good now, until 17:00", "state": "now", "from": 11, "to": 17, "href": "../hifi/screen-places.html"}</include></li>
+        <li><include src="components/hifi/place.html">{"name": "Long Strand", "photo": "strand", "at": "50% 70%", "far": "High tide", "kind": "Sandy, open to the wind", "says": "From 16:30, when the wind drops", "state": "later", "from": 16.5, "to": 19, "href": "../hifi/screen-places.html"}</include></li>
+        <li><include src="components/hifi/place.html">{"name": "The Narrows", "photo": "narrows", "at": "50% 70%", "far": "Slack water", "kind": "Rocks, strong current", "says": "Too rough today", "state": "no", "href": "../hifi/screen-places.html"}</include></li>
+      </ul>
+    </section>
+    <section class="mx-auto max-w-[1240px] px-5 pt-16 pb-20 lg:grid lg:grid-cols-[5fr_7fr] lg:gap-16 lg:px-12 lg:pt-28 lg:pb-32" aria-labelledby="not">
+      <h2 id="not" class="max-w-[14ch] font-display text-title font-semibold tracking-tight">What Skerry cannot see</h2>
+      <ul class="mt-6 divide-y divide-line border-y border-line lg:mt-0">
+        <li class="flex gap-4 py-4"><i data-lucide="mountain" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">Rocks and sand that the last storm moved.</p></li>
+        <li class="flex gap-4 py-4"><i data-lucide="triangle-alert" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">A closed beach. Read the sign at the path.</p></li>
+        <li class="flex gap-4 py-4"><i data-lucide="users" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">How you feel today. Ask somebody who swims there, and go with them the first time.</p></li>
+      </ul>
+    </section>
+    <footer class="bg-sea-deep text-on-sea">
+      <div class="mx-auto flex max-w-[1240px] flex-col gap-8 px-5 py-12 lg:flex-row lg:items-center lg:justify-between lg:px-12">
+        <span class="[&_svg]:h-8"><include src="brand/parts/lockup.html">{}</include></span>
+        <nav aria-label="Footer" class="flex flex-wrap gap-x-7 text-caption text-on-sea-muted"><a href="#" class="flex h-11 items-center hover:text-on-sea">Where the data comes from</a><a href="#" class="flex h-11 items-center hover:text-on-sea">Privacy</a><a href="#" class="flex h-11 items-center hover:text-on-sea">Write to us</a></nav>
+      </div>
+    </footer>
+  </div>
+  <script data-lab-script src="../hifi/skerry.js"></script>
+  <script data-lab-script>
+    // the answer under the water follows the hour it is asked about
+    document.addEventListener('tide', ({ detail: { clock, depth, good } }) => {
+      say('[data-say="hour"]', `Gull Cove today, at ${clock}`, 'hour');
+      say('[data-say="title"]', { now: 'Go in', before: 'Too shallow', after: 'Too late' }[good]);
+      say('[data-say="why"]', { now: `${depth} m deep, good until 15:40`, before: 'The rocks are bare. Good from 12:40', after: 'The water runs out. Good until 15:40' }[good], good);
+    });
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

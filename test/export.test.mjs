@@ -2,8 +2,9 @@
 // and what must not be in them: the check named "export" in scripts/smoke.mjs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { icoOf, planOf } from '../scripts/export.mjs';
-import { Refused } from '../scripts/shot.mjs';
+import { icoOf } from '../scripts/export.mjs';
+import { Refused } from '../scripts/lib/cli.mjs';
+import { planOf } from '../scripts/lib/launch.mjs';
 
 const files = (/** @type {string} */ as) => planOf('mark', as).pictures.map((p) => p.file);
 
@@ -13,6 +14,7 @@ test('each form names its files', () => {
   assert.deepEqual(files('favicon'), ['apple-touch-icon.png', 'icon-192.png', 'icon-512.png']);
   assert.deepEqual(files('app-icon'), ['mark-1024.png', 'mark-512.png']);
   assert.deepEqual(planOf('mark', 'og').size, [1200, 630]);
+  assert.deepEqual(planOf('window', 'store@3').pictures, [{ file: 'window.png', scale: 3, opaque: true }]);
 });
 
 test('a form that does not exist is refused, and the ones that do are named', () => {

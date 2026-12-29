@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Store listing — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="store" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Store listing</h1>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+
+      <!-- A text: <div data-lab-text="name">…</div> in the <dl> of its store (App Store: name, subtitle, promo, description, keywords; Google Play: name,
+           short, description), paragraphs as <p>. A picture: <figure data-lab-picture="iphone" id="its-file-name">the design, 440 × 956</figure> in
+           .kt-shots (ipad 1032 × 1376, play-phone 360 × 640, play-feature 1024 × 500). The lengths, limits, sizes and files are the build's -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Store listing</h2></div>
+              <p class="rd-now">What a swimmer reads and sees before the app is on the phone.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="app-store">
+            <header class="rd-head"><h2>App Store</h2></header>
+            <dl data-lab-store="App Store">
+              <div data-lab-text="name">Skerry: Sea Swimming Times</div>
+              <div data-lab-text="subtitle">When to go in at your beach</div>
+              <div data-lab-text="promo">Three good beaches today, or none and why. Skerry reads the tide, the waves and the wind and gives you one answer.</div>
+              <div data-lab-text="description"><p>Skerry tells you when to swim at your beach. It reads the tide, the waves, the wind and the water temperature and puts them into one sentence: go in now, wait until 12:40, or not today.</p><p>Drag along the day’s tide to ask about another hour. See which beach near you is good and why. Plan how long you stay in, and choose somebody who should know. If you are not out in time, they get a message with the place and what to do.</p><p>In the water the screen is a clock you can read with wet hands.</p><p>Skerry cannot see rocks that moved in a storm, or a closed beach. Read the sign, and go with somebody the first time.</p></div>
+              <div data-lab-text="keywords">tide,open water,swim,sea,wild swimming,cold water,waves,wind,beach,dip,high tide,temperature</div>
+            </dl>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="google-play">
+            <header class="rd-head"><h2>Google Play</h2></header>
+            <dl data-lab-store="Google Play">
+              <div data-lab-text="name">Skerry: Sea Swimming Times</div>
+              <div data-lab-text="short">When to swim at your beach: tide, waves, wind and water in one answer.</div>
+              <div data-lab-text="description"><p>Skerry tells you when to swim at your beach. It reads the tide, the waves, the wind and the water temperature and puts them into one sentence: go in now, wait until 12:40, or not today.</p><p>Drag along the day’s tide to ask about another hour. See which beach near you is good and why. Plan how long you stay in, and choose somebody who should know. If you are not out in time, they get a message with the place and what to do.</p><p>In the water the screen is a clock you can read with wet hands.</p><p>Skerry cannot see rocks that moved in a storm, or a closed beach. Read the sign, and go with somebody the first time.</p></div>
+            </dl>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="pictures">
+            <header class="rd-head"><h2>Pictures</h2></header>
+            <div class="kt-shots">
+              <figure data-lab-picture="iphone" id="when"><div class="relative h-full overflow-hidden text-ink"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/scene.html">{"at": "70% 60%", "bare": true}</include></div>
+                <h3 class="relative px-9 pt-14 text-center font-display text-[46px]/[1.04] font-semibold tracking-tight">Know when to&nbsp;go&nbsp;in</h3>
+                <div class="absolute left-1/2 top-[250px] w-[372px] -translate-x-1/2 overflow-hidden rounded-[46px] bg-ink p-[9px] "><div class="h-[786px] overflow-hidden rounded-[38px]"><iframe src="../hifi/screen-today.html" title="" tabindex="-1" class="h-[866px] w-[390px] origin-top-left scale-[0.908]"></iframe></div></div>
+              </div></figure>
+              <figure data-lab-picture="iphone" id="where"><div class="relative h-full overflow-hidden text-ink"><include src="components/hifi/photo.html">{"name": "strand", "at": "40% 50%"}</include>
+                <h3 class="relative px-9 pt-14 text-center font-display text-[46px]/[1.04] font-semibold tracking-tight">See which<br>beach is good</h3>
+                <div class="absolute left-1/2 top-[250px] w-[372px] -translate-x-1/2 overflow-hidden rounded-[46px] bg-ink p-[9px] "><div class="h-[786px] overflow-hidden rounded-[38px]"><iframe src="../hifi/screen-places.html" title="" tabindex="-1" class="h-[866px] w-[390px] origin-top-left scale-[0.908]"></iframe></div></div>
+              </div></figure>
+              <figure data-lab-picture="iphone" id="who"><div class="relative h-full overflow-hidden text-ink"><include src="components/hifi/photo.html">{"name": "swimmer", "at": "46% 50%"}</include>
+                <h3 class="relative px-9 pt-14 text-center font-display text-[46px]/[1.04] font-semibold tracking-tight">Say who should&nbsp;know</h3>
+                <div class="absolute left-1/2 top-[250px] w-[372px] -translate-x-1/2 overflow-hidden rounded-[46px] bg-ink p-[9px] "><div class="h-[786px] overflow-hidden rounded-[38px]"><iframe src="../hifi/screen-plan.html" title="" tabindex="-1" class="h-[866px] w-[390px] origin-top-left scale-[0.908]"></iframe></div></div>
+              </div></figure>
+              <figure data-lab-picture="iphone" id="clock"><div class="relative h-full overflow-hidden text-on-sea"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 19.5"><include src="components/hifi/scene.html">{"at": "70% 60%", "bare": true}</include></div>
+                <h3 class="relative px-9 pt-14 text-center font-display text-[46px]/[1.04] font-semibold tracking-tight">Read it with wet&nbsp;hands</h3>
+                <div class="absolute left-1/2 top-[250px] w-[372px] -translate-x-1/2 overflow-hidden rounded-[46px] bg-ink p-[9px] "><div class="h-[786px] overflow-hidden rounded-[38px]"><iframe src="../hifi/screen-swim.html" title="" tabindex="-1" class="h-[866px] w-[390px] origin-top-left scale-[0.908]"></iframe></div></div>
+              </div></figure>
+              <figure data-lab-picture="play-feature" id="feature"><div class="relative h-full overflow-hidden"><div class="sk-hour absolute inset-0" style="--high: 14.17; --hour: 13.667"><include src="components/hifi/photo.html">{"name": "cove", "at": "60% 58%"}</include></div>
+                <div class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-sea-deep/70 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-6 h-[170px]"><include src="components/hifi/tide.html">{"own": true, "high": 14.17, "from": 12.67, "to": 15.67, "now": 820}</include></div>
+                <div class="relative px-14 pt-12 [&_svg]:h-20"><include src="brand/parts/lockup.html">{}</include></div>
+              </div></figure>
+            </div>
+          </section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,8 +1,7 @@
 @import "tailwindcss" source(none);
 @import "./theme.css";
+@import "./components/hifi/css/skerry.css";
 @import "./_lab/lab.css";
-/* the Design System document (design-system/index.html): .ds-* only, tokens only */
-@import "./design-system/system.css";
 
 /* classes are read from the designs only, not from the docs, tests, scripts or the lab's own files */
 @source "./**/*.html";
@@ -26,6 +25,15 @@
   color: var(--color-ink);
   font-family: var(--font-body);
 }
+/* a themed part shown with its states (Components, a feature's new parts) stands on the theme; a gray one: the wireframes block below.
+   In a layer: a part that stands on another ground says so on its card (kt-ground bg-primary) */
+@layer components {
+  [data-lab-themed] :is(.kt-ground, .kt-pic) {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+  }
+}
 /* native controls on a board follow the theme, not the lab's Light / Dark; a [data-theme] in theme.css wins over this */
 :where([data-section="components"] .lab-board) {
   color-scheme: light;
@@ -36,20 +44,30 @@
    system's GEOMETRY and HIERARCHY drawn in gray-* + white/black only (AGENTS.md rule 1) — no brand colour, no theme
    tokens, no brand fonts. Sizes match the 390 × 844 frame; when the Design System's Layout part changes a number,
    change it here too (and only here — the parts and screens read these classes):
-   status 47 · nav bar 44 · tab bar 83 (49 + 34 home indicator) · pinned bar 102 (16 + 52 + 34) · gutter 16 ·
-   targets 44 · button and field 52 · radius 12 (controls) / 16 (sheets, dialogs).
+   status 47 · nav bar 44 · tab bar 83 (49 + 34 home indicator) · pinned bar 106 (16 + 56 + 34) · gutter 20 ·
+   targets 44 · button and field 56 · radius 12 (controls) / 16 (sheets, dialogs).
    Grayscale roles: ground = white · ink = gray-900 · muted = gray-500/600 · line = gray-200 · control edge = gray-500 (3 : 1) · well = gray-100 ·
    on / current / primary = gray-900 fill + white words. Danger is carried by words and an icon, never a colour.
-   Canvas annotations (outside the phone): .wf-note, .wf-board — after the layer.
+   On a desktop (the frame 1024 or wider) the same parts take their other form, at the end of the block: no status bar, the
+   tabs a side bar of 240, the content a column of 960, a dialog and a sheet a card of 440, buttons as wide as their words.
+   What a screen lays out by itself for the desktop it says with lg:.
    =================================================================================================================== */
 @layer components {
-  /* ---- frame: the 390 phone; main scrolls, the top stays, a bottom bar sits over the content ---- */
+  /* ---- a gray part shown with its states: the Kit, a feature's new parts ---- */
+  .kt-ground,
+  .kt-pic {
+    background-color: white;
+    color: var(--color-gray-900);
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+
+  /* ---- frame: as wide as its device; main scrolls, the top stays, a bottom bar sits over the content ---- */
   .wf-frame {
     position: relative;
+    container: wf / inline-size;
     width: 100%;
-    max-width: 390px;
     height: 100dvh;
-    margin-inline: auto;
     overflow: hidden;
     isolation: isolate;
     background-color: white;
@@ -67,7 +85,7 @@
     padding-bottom: 107px; /* 83 tab bar + 24 */
   }
   .wf-frame--pinned .wf-main {
-    padding-bottom: 118px; /* 102 pinned bar + 16 */
+    padding-bottom: 122px; /* 106 pinned bar + 16 */
   }
   .wf-top {
     position: sticky;
@@ -118,7 +136,7 @@
     inset-inline: 0;
     bottom: 0;
     z-index: 10;
-    padding: 16px 16px 34px;
+    padding: 16px 20px 34px;
     border-top: 1px solid var(--color-gray-200);
     background-color: white;
   }
@@ -127,7 +145,7 @@
   .wf-btn {
     display: flex;
     width: 100%;
-    height: 52px;
+    height: 56px;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -248,7 +266,7 @@
   /* ---- fields ---- */
   .wf-field {
     display: flex;
-    height: 52px;
+    height: 56px;
     align-items: center;
     gap: 8px;
     padding-inline: 16px;
@@ -258,6 +276,27 @@
   }
   .wf-field--error {
     border: 2px solid var(--color-gray-900);
+  }
+
+  /* ---- a chart's chosen moment: a line down from its point, and the handle ---- */
+  .wf-mark {
+    position: absolute;
+    bottom: 0;
+    height: var(--v);
+    border-left: 2px solid var(--color-gray-900);
+    translate: -1px 0;
+  }
+  .wf-mark::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--color-gray-900);
+    border-radius: 999px;
+    background-color: white;
+    translate: -50% -50%;
   }
 
   /* ---- lists: rows grouped by a hairline, inset to the gutter ---- */
@@ -298,7 +337,7 @@
     inset-inline: 0;
     bottom: 0;
     z-index: 30;
-    padding: 8px 16px 34px;
+    padding: 8px 20px 34px;
     border-radius: 16px 16px 0 0;
     background-color: white;
   }
@@ -311,78 +350,112 @@
     border-radius: 999px;
     background-color: var(--color-gray-300);
   }
-}
 
-/* ---- canvas annotations (round-*.html, index.html): notes OUTSIDE the phone — never inside a screen ---- */
-.wf-note {
-  width: 398px; /* the device + its bezel */
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-left: 4px solid var(--color-gray-400);
-  background-color: white;
-  color: var(--color-gray-700);
-  font:
-    500 14px/20px ui-sans-serif,
-    system-ui,
-    sans-serif;
-}
-.wf-note code {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-gray-900);
-}
-.wf-note b {
-  color: var(--color-gray-900);
-}
-.wf-note ul {
-  margin-top: 6px;
-  padding-left: 16px;
-  list-style: disc;
-}
-.wf-note table {
-  width: 100%;
-  margin-top: 8px;
-  border-collapse: collapse;
-  font-size: 13px;
-  line-height: 18px;
-}
-.wf-note :is(th, td) {
-  padding: 4px 6px 4px 0;
-  border-top: 1px solid var(--color-gray-200);
-  text-align: left;
-  vertical-align: top;
-}
-.wf-board {
-  padding: 32px;
-  background-color: white;
-  color: var(--color-gray-800);
-  font:
-    500 15px/22px ui-sans-serif,
-    system-ui,
-    sans-serif;
-}
-.wf-board h2 {
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 32px;
-  color: var(--color-gray-900);
-}
-.wf-board h3 {
-  margin-top: 20px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-gray-900);
-}
-.wf-board p + p {
-  margin-top: 8px;
-}
-.wf-board a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wf-board ul {
-  margin-top: 6px;
-  padding-left: 18px;
-  list-style: disc;
+  /* ---- the desktop form of the parts ---- */
+  @container wf (width >= 1024px) {
+    .wf-status {
+      display: none;
+    }
+    .wf-main,
+    .wf-frame--pinned .wf-main {
+      padding-bottom: 64px;
+    }
+    .wf-frame--pinned .wf-main {
+      bottom: 89px; /* the bar has its own strip: 16 + 56 + 16 and its line */
+    }
+    .wf-main > :not(.wf-top),
+    .wf-top > *,
+    .wf-pinbar > * {
+      width: 100%;
+      max-width: 960px;
+      margin-inline: auto;
+    }
+    .wf-top {
+      padding-block: 16px 8px;
+    }
+
+    /* tabs: a side bar */
+    .wf-frame--tabs .wf-main {
+      padding-bottom: 96px;
+    }
+    .wf-frame--tabs:has(> nav.wf-tabbar) .wf-main {
+      left: 240px;
+    }
+    nav.wf-tabbar {
+      inset: 0 auto 0 0;
+      grid-auto-flow: row;
+      grid-auto-rows: 44px;
+      align-content: start;
+      gap: 4px;
+      width: 240px;
+      height: auto;
+      padding: 24px 12px;
+      border-top: 0;
+      border-right: 1px solid var(--color-gray-200);
+    }
+    .wf-tab {
+      flex-direction: row;
+      justify-content: start;
+      gap: 12px;
+      padding-inline: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+    .wf-tab[aria-current] {
+      background-color: var(--color-gray-100);
+    }
+
+    /* a bar that takes the place of the tabs for a while stays at the bottom */
+    .wf-tabbar:not(nav) {
+      height: 72px;
+      padding-bottom: 0;
+    }
+    .wf-tabbar:not(nav) > * {
+      width: 100%;
+      max-width: 960px;
+      margin-inline: auto;
+    }
+
+    /* the one next step: at the right end of the column, as wide as its words */
+    .wf-pinbar {
+      padding-block: 16px;
+    }
+    .wf-pinbar > p {
+      padding-inline: 20px;
+      text-align: right;
+    }
+    .wf-pinbar > div {
+      display: flex !important; /* also over the two columns of a paired footer, a utility */
+      justify-content: flex-end;
+      gap: 8px;
+      padding-inline: 20px;
+    }
+    .wf-pinbar .wf-btn {
+      width: auto;
+      min-width: 200px;
+    }
+    .wf-main .wf-btn:not(.wf-btn--s) {
+      width: fit-content;
+      min-width: 200px;
+    }
+    .wf-main .text-center .wf-btn {
+      margin-inline: auto; /* an empty or done state */
+    }
+
+    .wf-segmented {
+      max-width: 400px;
+    }
+    .wf-dialog,
+    .wf-sheet {
+      inset: 50% auto auto 50%;
+      width: 440px;
+      translate: -50% -50%;
+      padding: 24px;
+      border-radius: 16px;
+    }
+    .wf-sheet::before {
+      display: none;
+    }
+  }
 }
 /* ==== end wireframes ==== */

@@ -101,6 +101,14 @@ html:has(.lab-canvas[data-panning]) * {
   gap: 200px;
 }
 
+/* Both: a step of the flow is a pair, clearly apart from the next one, and three pairs make a line, or a flow of five would be
+   a strip too thin to see whole. Under a line: room for the names, as between two rows */
+:root[data-lab-both] .lab-row:has(> .lab-pair) {
+  flex-wrap: wrap;
+  gap: 144px 200px;
+  max-width: calc(3 * var(--lab-pair, 1894px) + 2 * 200px);
+}
+
 .lab-group {
   position: relative;
   display: flex;
@@ -245,24 +253,6 @@ html:has(.lab-canvas[data-panning]) * {
   box-shadow: 0 24px 48px -16px var(--lab-shadow);
 }
 
-/* a screen's device: the bezel (.phone-frame) around its live frame (.phone-screen), native size
-   (core/tokens.css) */
-.phone-frame {
-  box-sizing: content-box; /* the device size inside is the screen; the bezel is extra */
-  width: var(--lab-device-w);
-  height: var(--lab-device-h);
-  overflow: hidden;
-  border: var(--lab-bezel-w) solid var(--lab-bezel);
-  border-radius: var(--lab-bezel-r);
-  background-color: #fff; /* under the screen while it loads */
-  box-shadow: 0 24px 48px -16px var(--lab-shadow);
-}
-.phone-screen {
-  display: block;
-  width: var(--lab-device-w);
-  height: var(--lab-device-h);
-  border: 0;
-}
 /* A screen away from the view (canvas.js) isn't rendered: the browser skips its page — no layout, paint or animation
    frames inside — and keeps it loaded as it was (clicked-through, toggled). On the frame itself, not its device: the
    frame keeps its size, where a page inside skipped content would lay out at 0 × 0. */

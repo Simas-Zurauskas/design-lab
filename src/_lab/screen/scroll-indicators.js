@@ -6,6 +6,7 @@
    pointer first enters a scrollable area (the desktop stand-in
    for "you could swipe here"). Drawn in a fixed layer on top of
    the screen, so design markup is never touched.
+   What the whole screen scrolls by has the scrollbar on its frame instead (frame/frame.js).
    Classic script (not a module) so it also runs from file://.
    ============================================================ */
 
@@ -69,7 +70,8 @@
   };
 
   const show = (el) => {
-    const can = axes(el);
+    const can = { ...axes(el) };
+    if (el === Lab.framed) can.y = false; // the frame around the screen shows that one (frame/frame.js)
     if (!can.x && !can.y) return;
     let bar = bars.get(el);
     if (!bar) bars.set(el, (bar = {}));

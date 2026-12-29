@@ -1,0 +1,5 @@
+<!-- lab note — under a screen of a feature page (inside its figure.lab-screen, after .phone-frame), never in a screen: one line
+     on what it shows, then the states it can be in. A state with a screen of its own is drawn (a green tick) and its name opens it;
+     without one it is not drawn yet (a dashed ring). The Flow view leaves notes out. Locals: text, states (opt. array of
+     [name, what differs, its screen's file or nothing]). -->
+<div class="kt-note"><if condition="this.text"><p>{{ this.text }}</p></if><if condition="(this.states || []).length"><p class="kt-count">States <span>{{ (this.states || []).filter((s) => s[2]).length }} of {{ (this.states || []).length }} drawn</span></p><ul><each loop="s in (this.states || [])"><li data-lab-state="{{ s[2] ? 'drawn' : 'none' }}"><i role="img" aria-label="{{ s[2] ? 'Drawn' : 'Not drawn' }}"></i><if condition="s[2]"><a href="{{ s[2] }}">{{ s[0] ?? '' }}</a></if><else><b>{{ s[0] ?? '' }}</b></else><small>{{ s[1] ?? '' }}</small></li></each></ul></if></div>

@@ -24,11 +24,20 @@
   const pathOf = Lab.path;
   const screens = figures.map((fig) => {
     const frame = fig.querySelector('iframe');
-    const device = fig.closest('[data-lab-device]')?.getAttribute('data-lab-device');
-    return { fig, frame, bezel: fig.querySelector('.phone-frame') || frame, device, path: pathOf(frame.getAttribute('src')) };
+    return { fig, frame, bezel: /** @type {HTMLElement} */ (fig.querySelector('.phone-frame') || frame), path: pathOf(frame.getAttribute('src')) };
   });
   // a screen shown in two devices: the one like the frame the link is in
-  const showing = (path, device) => screens.find((s) => s.path === path && s.device === device) ?? screens.find((s) => s.path === path);
+  const deviceOf = (s) => s.fig.closest('[data-lab-device]')?.getAttribute('data-lab-device'); // asked anew: the switch in the header turns them
+  const showing = (path, device) => {
+    const shown = screens.filter((s) => s.path === path && s.bezel.offsetWidth); // a twin is hidden until Both is chosen
+    return shown.find((s) => deviceOf(s) === device) ?? shown[0];
+  };
+
+  // shown on both its devices, a step is the pair: a line leaves it at its edge and arrives at the next one's
+  const placeOf = (s) => {
+    const pair = /** @type {HTMLElement | null} */ (s.fig.closest('.lab-pair'));
+    return pair?.offsetWidth ? pair : s.bezel;
+  };
 
   const make = (tag, attrs = {}) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -115,13 +124,13 @@
     queued = false;
     const { s, page, link } = focus ?? {};
     const target = link ? pathOf(link.href) : null;
-    const t = target ? showing(target, s.device) : null;
+    const t = target ? showing(target, deviceOf(s)) : null;
     // nothing pointed at, a link off this canvas or to itself, or hotspots Off: no line
     if (!t || t === s || target === page || Lab.hotspots?.get() === 'off') return svg.replaceChildren();
     svg.setAttribute('width', world.offsetWidth);
     svg.setAttribute('height', world.offsetHeight);
     const ends = { 'data-from': page, 'data-to': target }; // for inspection / tests
-    svg.replaceChildren(curve(boxOf(s.frame), boxOf(s.bezel), boxOf(t.bezel), link, ends));
+    svg.replaceChildren(curve(boxOf(s.frame), boxOf(placeOf(s)), boxOf(placeOf(t)), link, ends));
   };
 
   /* ---- the link pointed at, reported by its screen (screen/bridge.js) ---- */

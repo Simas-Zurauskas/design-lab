@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import playwright from 'playwright-core';
+import { decode } from './refs.mjs';
 import { TYPES } from './types.mjs';
 
 /** @typedef {import('playwright-core').Browser} Browser */
@@ -52,7 +53,7 @@ export async function serve(dir) {
     const { pathname, search } = new URL(req.url ?? '/', 'http://localhost');
     const short = pathname.replace(/(?:(^|\/)index)?\.html$/, '$1');
     if (short !== pathname) return void res.writeHead(307, { location: short + search }).end();
-    const path = join(dir, normalize(decodeURIComponent(pathname)));
+    const path = join(dir, normalize(decode(pathname)));
     for (const file of [path, `${path}.html`, join(path, 'index.html')]) {
       if (!(await isFile(file))) continue;
       const cached = /\.[\da-f]{8}\.(js|css)$/.test(file) && { 'cache-control': 'public, max-age=31536000, immutable' };

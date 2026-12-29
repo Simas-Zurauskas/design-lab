@@ -4,9 +4,8 @@
    animations and transitions, and a script's element.animate(),
    through the browser's own Animation objects — nothing in the
    design.
-     motion:set { rate, reduce, loop, watch }
+     motion:set { rate, loop, watch }
         rate    the speed, also of what starts later
-        reduce  preview "reduce motion"
         loop    start over when everything has finished
         watch   report every frame (a transport is showing)
      motion:do { op, value }
@@ -17,7 +16,6 @@
 
 (() => {
   const { kind, found, frame, ended, ready } = Lab.motion;
-  const html = document.documentElement;
 
   /* ---- the timeline: what started together, or while something of it was still moving. An animation that starts after
      all of it has finished (a toggle's transition, minutes later) begins a new one, so that is what replays and scrubs.
@@ -72,7 +70,7 @@
     }
     const listed = new Set(document.getAnimations());
     for (const a of listed) {
-      if (all.has(a) || kind(a) !== 'time') continue;
+      if (all.has(a) || kind(a) !== 'time' || (fading(a) && a.playState === 'finished')) continue; // a finished one can still be listed
       const e = { at: null, base: a.playbackRate, aside, held: a.playState === 'paused' };
       all.set(a, e);
       if (rate !== 1) a.playbackRate = e.base * rate;
@@ -190,45 +188,6 @@
       };
     });
 
-  /* ---- reduced motion ---- */
-
-  // <html data-lab-motion="reduce"> drives Tailwind's motion-reduce: / motion-safe: (motion.css). A hand-written media
-  // query is rewritten, where the page may read its stylesheets: over http, and in Firefox from file:// too
-  let partial = false;
-  let reduced = false;
-  /** @type {Map<MediaList, string>} */
-  const rewritten = new Map();
-  const rewrite = (/** @type {CSSRuleList} */ rules) => {
-    for (const rule of rules) {
-      if (rule instanceof CSSMediaRule && rule.media.mediaText.includes('prefers-reduced-motion')) {
-        const text = rule.media.mediaText;
-        rewritten.set(rule.media, text);
-        // one condition is now always true, the other never; what else the query asks still counts
-        rule.media.mediaText = text
-          .replace(/\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)/g, '(max-width: 0px)')
-          .replace(/\(\s*prefers-reduced-motion\s*(:\s*reduce\s*)?\)/g, '(min-width: 0px)');
-      }
-      if ('cssRules' in rule) rewrite(/** @type {CSSGroupingRule} */ (rule).cssRules);
-    }
-  };
-  const reduce = (/** @type {boolean} */ on) => {
-    reduced = on;
-    for (const [media, text] of rewritten) media.mediaText = text;
-    rewritten.clear();
-    partial = false;
-    if (!on) return void delete html.dataset.labMotion;
-    html.dataset.labMotion = 'reduce';
-    for (const sheet of document.styleSheets) {
-      try {
-        rewrite(sheet.cssRules);
-      } catch {
-        // someone else's stylesheet (a web font) holds nothing of the design's; the design's own, unreadable: say so
-        const { protocol, host } = new URL(sheet.href ?? location.href);
-        if (protocol === location.protocol && host === location.host) partial = true;
-      }
-    }
-  };
-
   /* ---- reports ---- */
 
   const report = (extra = {}) => {
@@ -237,7 +196,6 @@
     Object.assign(found, { moves: found.moves || all.size > 0 });
     Lab.post(window.parent, 'motion:state', {
       ...found,
-      partial,
       total: length,
       time: loops && length ? now % length : Math.min(now, length),
       playing: moving(),
@@ -266,11 +224,6 @@
       if (d.rate !== rate) {
         rate = d.rate;
         for (const [a, e] of all) a.playbackRate = e.base * rate;
-      }
-      if (d.reduce !== reduced) {
-        reduce(d.reduce);
-        acted = performance.now();
-        collect(); // some animations are gone, others began
       }
     } else if (d.op === 'play') play();
     else if (d.op === 'pause') pause();

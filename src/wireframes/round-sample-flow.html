@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wireframes · Skerry · Flow — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="wireframes" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Wireframes</h1>
+          <include src="wireframes/parts/packages.html"></include>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+
+      <!-- The screens of round-sample.html on the canvas, put here by the build: nothing to write on this page -->
+      <div data-canvas class="lab-canvas" role="region" aria-label="Skerry as a flow">
+        <div data-canvas-world data-lab-flow class="lab-canvas-world"></div>
+        <include src="_lab/canvas/canvas.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

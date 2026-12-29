@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>In the water</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="swim" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- swim — a clock read at arm’s length and one large button. The gray rises as the time passes. -->
+  <div class="wf-frame">
+    <main class="wf-main">
+      <include src="components/wf/status.html">{"time": "13:48"}</include>
+      <div class="absolute inset-x-0 bottom-0 -z-10 h-1/2 !max-w-none border-t-2 border-gray-900 bg-gray-200" aria-hidden="true"></div>
+      <div class="px-5 pt-4 text-center">
+        <h1 class="text-[28px]/9 font-bold tracking-tight">Out by 13:52</h1>
+        <p class="mt-1 text-[17px]/6 text-gray-600">Gull Cove, 13°. Ana knows.</p>
+      </div>
+      <p class="absolute inset-x-0 top-[56%] mx-auto text-center text-[96px]/none font-bold tracking-tight tabular-nums" role="timer" aria-label="Time in the water">8:24</p>
+      <div class="absolute inset-x-0 bottom-12 mx-auto flex justify-center px-5">
+        <button type="button" commandfor="out" command="show-modal" class="wf-btn wf-btn--primary !h-[72px] !text-[22px] lg:!w-[440px]">I’m out</button>
+      </div>
+    </main>
+  </div>
+  <dialog id="out" aria-labelledby="out-title" class="wf-dialog">
+    <h2 id="out-title" class="text-[22px]/7 font-bold">9 minutes in 13°</h2>
+    <p class="mt-2 text-[17px]/6 text-gray-600">Ana has your message. Get dry first, then warm.</p>
+    <h3 class="mt-6 mb-2 text-[17px]/6 font-semibold">How was it</h3>
+    <include src="components/wf/segmented.html">{"label": "How was it", "options": ["Too cold", "Good", "Too short"], "current": "Good"}</include>
+    <div class="mt-5"><include src="components/wf/text-field.html">{"label": "A note for next time", "placeholder": "Bring the gloves"}</include></div>
+    <div class="mt-6"><include src="components/wf/button.html">{"label": "Save the swim", "href": "screen-today.html", "variant": "primary"}</include></div>
+  </dialog>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

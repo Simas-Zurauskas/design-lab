@@ -1,6 +1,7 @@
-/* the second theme mode of the test lab, added to its theme.css by scripts/lib/fixture.mjs */
+/* the second theme mode of the test lab, and its one device, whatever the project's are: added to its theme.css by scripts/lib/fixture.mjs */
 :root {
   --theme-modes: light dark;
+  --devices: phone;
 }
 [data-theme="dark"] {
   color-scheme: dark;

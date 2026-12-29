@@ -16,6 +16,12 @@ export default [
     languageOptions: { globals: { Lab: 'off' } },
   },
   {
+    // the designs' own scripts (<script data-lab-script src="…">): they may read window.Lab, never change it
+    files: ['src/**/*.js'],
+    ignores: ['src/_lab/**'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, Lab: 'readonly' } },
+  },
+  {
     files: ['**/*.mjs'],
     languageOptions: { globals: globals.node },
   },

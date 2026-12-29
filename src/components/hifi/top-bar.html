@@ -1,0 +1,6 @@
+<!-- top-bar — the top row of a screen opened from another one, 44 tall: close or back on the left, the title in the middle.
+     Locals: back (href) or close (href), title (opt.; the screen's h1). -->
+<div class="grid h-11 grid-cols-[44px_1fr_44px] items-center">
+  <a href="{{ this.close || this.back || '#' }}" aria-label="{{ this.close ? 'Close' : 'Back' }}" class="-ml-2.5 flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:bg-current/10 active:scale-90"><i data-lucide="{{ this.close ? 'x' : 'arrow-left' }}" class="h-6 w-6"></i></a>
+  <if condition="this.title"><h1 class="truncate text-center text-body font-semibold">{{ this.title ?? '' }}</h1></if>
+</div>

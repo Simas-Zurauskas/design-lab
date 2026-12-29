@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan a swim together</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="wf-together" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- together — the plan once somebody was asked: the answer has its own line, the rest is as before. -->
+  <div class="wf-frame wf-frame--pinned">
+    <main class="wf-main">
+      <div class="wf-top">
+        <include src="components/wf/status.html">{"time": "13:36"}</include>
+        <include src="components/wf/nav-bar.html">{"close": "../hifi/screen-today.html", "title": "Plan a swim"}</include>
+      </div>
+      <div class="px-5">
+        <p class="mt-4 text-[17px]/6 text-gray-600">Go in at Gull Cove at</p>
+        <p class="text-[44px]/[48px] font-bold tracking-tight tabular-nums">14:10</p>
+        <h2 class="mt-7 mb-2 text-[17px]/6 font-semibold">How long</h2>
+        <include src="components/wf/stepper.html">{"label": "Minutes in the water", "value": "12 min"}</include>
+        <h2 class="mt-7 mb-2 text-[17px]/6 font-semibold">Who with</h2>
+        <include src="components/wf/list-row.html">{"title": "Jonas", "sub": "Asked, no answer yet", "initials": "Jo", "href": "screen-wf-invite.html"}</include>
+        <div class="mt-4"><include src="components/wf/toggle-row.html">{"label": "Ana knows", "sub": "She gets a message if you are not out by 14:30", "on": true}</include></div>
+      </div>
+    </main>
+    <include src="components/wf/pinbar.html">{"label": "I’m going in", "href": "../hifi/screen-swim.html", "helper": "In at 14:10, out by 14:22"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

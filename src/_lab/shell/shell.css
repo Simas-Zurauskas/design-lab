@@ -49,46 +49,119 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 28px;
+  overflow-wrap: anywhere;
+}
+.lab-brand small {
+  display: block;
+  color: var(--lab-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
 }
 .lab-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   font-size: 14px;
   line-height: 20px;
 }
 .lab-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   scroll-margin-inline: 40px; /* brought into view on a narrow window: its neighbour shows too, so the row reads as longer */
-  padding: 8px 12px;
+  padding: 6px 10px 6px 18px;
   border-radius: 8px;
   color: var(--lab-muted);
 }
+.lab-nav a > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .lab-nav a:hover {
   color: var(--lab-text);
+}
+.lab-nav a:focus-visible {
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: -2px;
 }
 .lab-nav a[aria-current="page"] {
   background-color: var(--lab-hover);
   color: var(--lab-text);
   font-weight: 600;
 }
-/* a labelled group of sections, for a lab with many (its markup: src/_lab/README.md, New section) */
+.lab-nav small {
+  color: var(--lab-faint);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* a standard page: its icon in a tile, dark on the page you are on */
+.lab-nav a[data-std] {
+  padding: 5px 10px 5px 6px;
+  border-radius: 10px;
+  color: var(--lab-text);
+  font-weight: 500;
+}
+.lab-nav a[data-std] > svg {
+  flex: none;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background-color: var(--lab-surface);
+  color: var(--lab-muted);
+}
+.lab-nav a[data-std]:hover > svg {
+  border-color: var(--lab-line-strong);
+  color: var(--lab-text);
+}
+.lab-nav a[data-std][aria-current="page"] {
+  font-weight: 600;
+}
+.lab-nav a[data-std][aria-current="page"] > svg {
+  border-color: var(--lab-strong);
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
+}
 .lab-nav-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
-.lab-nav > * + .lab-nav-group,
-.lab-nav-group + a {
-  margin-top: 16px;
+.lab-nav > * + .lab-nav-group {
+  margin-top: 20px;
 }
 .lab-nav-label {
-  padding: 0 12px;
-  color: var(--lab-muted);
-  font-size: 11px;
-  font-weight: 600;
+  padding: 0 6px 6px;
+  color: var(--lab-faint);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 16px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+}
+/* a feature in the works: a plain line on a rail */
+.lab-nav a:not([data-std]) {
+  margin-left: 19px;
+  border-left: 1px solid var(--lab-line);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+}
+.lab-nav-group:has(> a:not([data-std])) {
+  gap: 0; /* the rail is one line */
+}
+.lab-nav a:not([data-std])[aria-current="page"] {
+  padding-left: 17px;
+  border-left: 2px solid var(--lab-strong);
+}
+.lab-nav-waits {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: rgb(var(--lab-accent));
 }
 .lab-theme-switch {
   display: flex;
@@ -107,8 +180,8 @@
   height: 14px;
 }
 
-/* ---- header: one row while it all fits. Then the controls move to a row of their own and wrap there; a tab strip
-   longer than its row scrolls sideways, so the title stays whole ---- */
+/* ---- header: one row while it all fits. Then the controls move to a row of their own and wrap there; the
+   title stays whole ---- */
 
 .lab-header {
   display: flex;
@@ -123,7 +196,7 @@
 .lab-header > div:first-child {
   display: flex;
   align-items: center;
-  gap: 16px; /* the title, then the section's page tabs if it has them */
+  gap: 16px; /* the title, then the menu of the section's pages if it has one */
   min-width: 0;
   max-width: 100%;
 }
@@ -190,6 +263,99 @@ a.lab-btn:hover {
   vertical-align: 1px;
 }
 
+/* ---- a menu under a button, in the top layer, so a header that scrolls sideways doesn't cut it: the section's pages
+   (pages.js), Motion (motion/) ---- */
+
+.lab-menu {
+  position-try-fallbacks: flip-block;
+  max-width: calc(100vw - 16px);
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background-color: var(--lab-surface);
+  box-shadow: 0 6px 20px -6px var(--lab-shadow);
+  color: var(--lab-muted);
+  font-family: var(--lab-font);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* ---- the section's pages: one button that names the page you are on, and the list of them ---- */
+
+.lab-pages-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 10px;
+  color: var(--lab-text);
+  font-size: 13px;
+  cursor: pointer;
+  anchor-name: --lab-pages;
+}
+.lab-pages-button:hover,
+.lab-pages-button:has(+ :popover-open) {
+  background-color: var(--lab-hover);
+}
+.lab-pages-button:focus-visible,
+.lab-pages > a:focus-visible {
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: 1px;
+}
+.lab-pages-button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-pages-button > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--lab-faint);
+}
+.lab-pages {
+  position-anchor: --lab-pages;
+  inset: anchor(bottom) auto auto anchor(left);
+  min-width: max(200px, anchor-size(width));
+  max-height: min(440px, calc(100dvh - 120px));
+  overflow-y: auto;
+  padding: 6px;
+  font-size: 13px;
+}
+.lab-pages > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 7px;
+}
+.lab-pages > a:hover {
+  background-color: var(--lab-hover);
+  color: var(--lab-text);
+}
+.lab-pages > a[aria-current="page"] {
+  color: var(--lab-text);
+  font-weight: 600;
+}
+.lab-pages > a[aria-current="page"]::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 5px;
+  margin: 0 2px 3px;
+  border: solid currentColor;
+  border-width: 0 0 1.75px 1.75px;
+  transform: rotate(-45deg);
+}
+@media (pointer: coarse) {
+  .lab-pages > a {
+    min-height: 44px;
+  }
+}
+
 /* ---- segmented toggles: Groups, Hotspots, the theme switch (driven by Lab.toggle) ---- */
 
 .lab-seg {
@@ -216,30 +382,69 @@ a.lab-btn:hover {
   background-color: var(--lab-strong);
   color: var(--lab-on-strong);
 }
-/* page tabs ([data-lab-pages]: Explorations' rounds): the same pill, its options are links — the current page is
-   marked by shell/sidebar.js, which also scrolls it into view */
-.lab-seg[data-lab-pages] {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.lab-seg > a {
-  scroll-margin-inline: 40px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.lab-seg > a:hover {
-  color: var(--lab-text);
-}
-.lab-seg > a[aria-current="page"] {
-  background-color: var(--lab-strong);
-  color: var(--lab-on-strong);
-}
-.lab-seg > a:focus-visible,
 .lab-seg > button:focus-visible {
   outline: 2px solid rgb(var(--lab-accent));
   outline-offset: 1px;
+}
+/* what the page shows, beside its title (scripts/lib/pieces.mjs): Screens | Flow, links that look the same as a toggle, and
+   Phone | Desktop */
+.lab-views {
+  font-size: 13px;
+}
+.lab-views > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 13px 3px 11px;
+  border-radius: 999px;
+  line-height: 18px;
+}
+.lab-views > a:hover {
+  color: var(--lab-text);
+}
+.lab-views > a[aria-current] {
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
+}
+.lab-views > a:focus-visible {
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: 1px;
+}
+.lab-views svg {
+  width: 15px;
+  height: 15px;
+}
+/* one row wherever there can be one: the pictures say it, the words stay for a screen reader and the tooltip. The
+   longest header, High fidelity with its page menu and Mode, needs 1901 px with the words and 1754 without. Below that
+   Find and Reset all are pictures too */
+@media (width < 1920px) {
+  .lab-header [data-lab-toggle="device"] > button {
+    padding-inline: 11px;
+  }
+  .lab-header [data-lab-toggle="device"] span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px; /* its full width would stick out of the window and make the page wider than it */
+    clip-path: inset(50%);
+  }
+}
+@media (760px <= width < 1760px) {
+  .lab-header-controls > .lab-find-open,
+  .lab-header-controls > [data-reset-all] {
+    min-width: 34px;
+    padding-inline: 9px;
+    text-align: center;
+  }
+  .lab-header-controls > :is(.lab-find-open, [data-reset-all]) span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    clip-path: inset(50%);
+  }
+}
+/* a screen opened as the page itself has no device to turn */
+html:not(.lab-viewing) .lab-bar > [data-lab-toggle="device"] {
+  display: none;
 }
 /* a toggle's name sits OUTSIDE the pill as a quiet caption — only the options look clickable */
 .lab-seg-field {
@@ -283,8 +488,11 @@ a.lab-btn:hover {
     flex-direction: row;
     white-space: nowrap;
   }
-  .lab-nav > a {
-    padding-block: 12px; /* a 44px touch row */
+  .lab-nav-group {
+    display: contents; /* one row of links */
+  }
+  .lab-nav-label {
+    display: none;
   }
   .lab-theme-switch {
     flex-shrink: 0;

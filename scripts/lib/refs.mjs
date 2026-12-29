@@ -61,7 +61,7 @@ export const mapSrcset = (/** @type {string} */ set, /** @type {(url: string) =>
     return end ? gap + ref(url.slice(0, -end.length)) + end + mapSrcset(rest, ref) : gap + ref(url) + rest;
   });
 
-export const BARE = 'an <include> without a body is never expanded: give it one, `<include src="…">{}</include>`';
+export const BARE = 'only a part that is included is expanded, never a page itself';
 export const BETWEEN = 'an expression between attributes is never expanded: put it inside a value, `class="a {{ … }}"`';
 /** template code the build left in a page, one message per kind — comments, scripts and <code> / <pre> may show it */
 export const leftovers = (/** @type {string} */ html) => {

@@ -1,0 +1,6 @@
+<!-- switch-row — a setting that is on or off, at once; the whole row is pressed. Locals: label, sub (opt.), on (opt.), id (opt.: the screen writes
+     the second line). -->
+<button type="button" aria-pressed="{{ this.on ? 'true' : 'false' }}" class="group flex min-h-16 w-full items-center gap-4 py-2 text-left">
+  <span class="min-w-0 flex-1"><span class="block text-body font-semibold">{{ this.label || '' }}</span><if condition="this.sub"><span class="block text-caption text-ink-muted" data-switch="{{ this.id || '' }}">{{ this.sub ?? '' }}</span></if></span>
+  <span class="flex h-8 w-13 flex-none rounded-full bg-ink-muted p-0.5 transition-colors group-aria-pressed:bg-primary" aria-hidden="true"><span class="h-7 w-7 rounded-full bg-surface-raised sk-thumb shadow-sm group-aria-pressed:translate-x-5"></span></span>
+</button>

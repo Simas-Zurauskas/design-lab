@@ -37,6 +37,7 @@
     page: location.href,
     title: document.title,
     device: dataset.labDevice,
+    devices: dataset.labDevices,
     w: style.getPropertyValue('--lab-device-w'),
     h: style.getPropertyValue('--lab-device-h'),
   });

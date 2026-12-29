@@ -1,0 +1,11 @@
+<!-- nav — the two places of the app. On a phone a tab bar, 83 tall (49 + 34 for the home indicator), with what is behind it showing through a little; in
+     an app 1024 or wider a side bar of 240 with the name of the product. The last child of the screen's frame, which is `@container/app relative
+     h-dvh`: the part takes its form from the frame's width, not the window's. Locals: current ("today" | "places"), today / places (hrefs,
+     default "#"). -->
+<nav aria-label="Main" class="absolute inset-x-0 bottom-0 z-10 grid h-[83px] auto-cols-fr grid-flow-col border-t border-line bg-surface-raised/92 pb-[34px] text-ink backdrop-blur-xl @5xl/app:inset-y-0 @5xl/app:right-auto @5xl/app:flex @5xl/app:h-auto @5xl/app:w-60 @5xl/app:flex-col @5xl/app:gap-1 @5xl/app:border-t-0 @5xl/app:border-r @5xl/app:bg-surface-raised @5xl/app:px-4 @5xl/app:pt-9" style="view-transition-name: nav">
+  <div class="hidden @5xl/app:mb-9 @5xl/app:block @5xl/app:px-3 [&_svg]:h-7"><include src="brand/parts/lockup.html">{}</include></div>
+  <each loop="t in [{ id: 'today', label: 'Today', icon: 'waves' }, { id: 'places', label: 'Places', icon: 'map-pin' }]">
+    <if condition="this.current === t.id"><span aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-[12px] font-semibold @5xl/app:h-12 @5xl/app:flex-row @5xl/app:justify-start @5xl/app:gap-3 @5xl/app:rounded-app @5xl/app:bg-line/60 @5xl/app:px-3 @5xl/app:text-body"><i data-lucide="{{ t.icon }}" class="h-6 w-6"></i>{{ t.label }}</span></if>
+    <else><a href="{{ this[t.id] || '#' }}" class="flex flex-col items-center justify-center gap-0.5 text-[12px] font-medium text-ink-muted transition-colors hover:text-ink active:text-ink @5xl/app:h-12 @5xl/app:flex-row @5xl/app:justify-start @5xl/app:gap-3 @5xl/app:rounded-app @5xl/app:px-3 @5xl/app:text-body @5xl/app:hover:bg-line/40"><i data-lucide="{{ t.icon }}" class="h-6 w-6"></i>{{ t.label }}</a></else>
+  </each>
+</nav>

@@ -87,10 +87,14 @@ var Lab = (() => {
     'canvas:pan', // screen → canvas: a middle-drag that started on a screen
     'canvas:key', // screen → host: one of the host's shortcuts pressed while focus is inside
     'canvas:hover', // screen → canvas: the link pointed at, where it is and goes (the flow line) — no href: none
+    'frame:extent', // screen → host: how far it scrolls and where it stands ({ top, view, full }; full = view: it fits)
+    'frame:press', // screen → host: pressed — it gets the wheel
+    'frame:inside', // host → screen: the wheel is yours, or no longer ({ on })
+    'frame:to', // host → screen: scroll there ({ top }), the frame's scrollbar is dragged
     'hotspots:ask', // screen → host: what's the hotspot mode?
     'hotspots:mode', // host → screen: the hotspot mode (on load and on every change)
     'motion:state', // screen → host: what moves in the screen, and where its timeline stands
-    'motion:set', // host → screen: speed, loop, reduced motion ({ rate, loop, reduce, watch })
+    'motion:set', // host → screen: speed, loop ({ rate, loop, watch })
     'motion:do', // host → screen: play, pause, replay, seek or list the timings ({ op, value })
     'mode:set', // host → screen: the theme mode to wear, '' for the page as written
     'screen:changed', // screen → host: a control changed state — light the screen's ↺ reset
@@ -156,6 +160,12 @@ var Lab = (() => {
         pathname without `.html` / `index.html`: every spelling of one page compares equal */
     path: (u) => url(u)?.pathname.replace(/(?:(^|\/)index)?\.html$/, '$1') ?? null,
     dir: (u) => url(u)?.pathname.replace(/[^/]*$/, '') ?? null,
+    /** a page of this lab: in this section or in the one beside it. A frozen release is a lab of its own */
+    sameLab(u) {
+      const there = url(u);
+      const up = (/** @type {string} */ href) => new URL('../', href).pathname;
+      return !!there && there.origin === location.origin && up(there.href) === up(location.href);
+    },
     /** the element that scrolls the page */
     page,
     /** how this page was reached: 'navigate' | 'reload' | 'back_forward' (undefined if the browser can't say) */
@@ -165,12 +175,13 @@ var Lab = (() => {
     cameFrom: () => url((location.protocol === 'file:' ? last : document.referrer) || null),
     /** shown again by the browser itself: a reload (incl. the dev server's after an edit), Back / Forward */
     cameBack: () => ['reload', 'back_forward'].includes(Lab.navType() ?? ''),
-    /** coming back to this section page rather than opening it: the above, or from another page of its section (a
-        screen's "‹ Gallery") — it shows what it showed when it was left */
+    /** coming back to this section page rather than opening it: the above, from another page of its section, or from a
+        screen of any section ("‹ Gallery") — it shows what it showed when it was left */
     returning() {
       if (Lab.cameBack()) return true;
       const from = Lab.cameFrom();
-      return !!from && from.origin === location.origin && Lab.path(from.href) !== Lab.path(location.href) && Lab.dir(from.href) === Lab.dir(location.href);
+      if (!from || !Lab.sameLab(from.href) || Lab.path(from.href) === Lab.path(location.href)) return false;
+      return Lab.dir(from.href) === Lab.dir(location.href) || /\/screen-[^/]*$/.test(Lab.path(from.href) ?? '');
     },
 
     /** Links to a place on a section page: #<id> of anything in `root`, #<slug> of the screen in screen-<slug>.html, or
@@ -279,11 +290,13 @@ var Lab = (() => {
     /** ← → and Escape in the full-screen viewer (screen/steps.js) — not where they already mean something: in a field, on
         a control that was reached with the keyboard or moves with arrows, and Escape while a dialog or a menu is open */
     isViewerKey(e) {
-      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || Lab.editable(e)) return false;
+      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+      const on = e.composedPath()[0];
+      const inBar = on instanceof Element && !!on.closest('[data-lab-bar]');
+      if (Lab.editable(e) && !(inBar && e.key === 'Escape')) return false; // the scrubber moves with arrows, and has no use for Escape
       if (e.key === 'Escape') return !document.querySelector(CSS.supports('selector(:popover-open)') ? 'dialog[open], :popover-open' : 'dialog[open]');
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return false;
-      const on = e.composedPath()[0];
-      if (!(on instanceof Element) || on.closest('[data-lab-bar]')) return true;
+      if (!(on instanceof Element) || inBar) return true;
       return !Lab.keyboardFocused() && !on.closest('input, audio, video, [role="radio"], [role="tab"], [role="slider"], [role="option"], [role^="menuitem"]');
     },
     /** A drag must not also click (or middle-click: open in new tab) whatever it ends on. Armed for this task only:
@@ -338,7 +351,7 @@ var Lab = (() => {
       const el = document.querySelector(`[data-lab-toggle="${name}"]`);
       const all = modes || (el ? [...el.querySelectorAll('[data-mode]')].map((b) => b.getAttribute('data-mode')) : []);
       const saved = store.get(key);
-      let mode = all.includes(saved) ? saved : fallback;
+      let mode = all.includes(saved) ? saved : (fallback ?? all[0]);
       const render = () => el?.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)));
       const set = (m, remember = true) => {
         if (!all.includes(m)) return;
@@ -351,10 +364,15 @@ var Lab = (() => {
         const b = e.target instanceof Element && e.target.closest('[data-mode]');
         if (b) set(b.getAttribute('data-mode'));
       });
+      // kept for the whole lab, not for this tab: chosen in another tab, it changes here too
+      if (store === local) addEventListener('storage', (e) => e.key === key && e.newValue && set(e.newValue, false));
       render();
       onChange(mode);
       return { get: () => mode, set };
     },
+
+    /** Lab.toggle('device', …): one choice of Phone / Desktop for every page (device/device.js) and the full-screen viewer */
+    device: { store: local, key: 'lab:device' }, // a device's name, or 'both'
 
     /** light / dark for the lab UI — set by shell/theme.js on pages that theme it */
     theme: undefined,
@@ -363,6 +381,8 @@ var Lab = (() => {
     hotspots: undefined,
     /** what a reload must not drop: the state of the screens a page shows — set by core/keep.js on pages that show some */
     keepScreens: undefined,
+    /** inside a screen: what it scrolls by, when the frame around it draws that scrollbar — set by screen/extent.js */
+    framed: /** @type {Element | null} */ (null),
     /** inside a screen: what motion/screen.js hands to motion/driver.js */
     motion: undefined,
     /** a design's own script, and the values it hands from screen to screen — set by screen/script.js on screens that have one */

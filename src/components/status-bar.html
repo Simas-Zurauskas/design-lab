@@ -1,8 +1,9 @@
-<div class="flex items-center justify-between px-5 pt-3 pb-1 text-xs font-medium text-gray-700 dark:text-gray-200">
-  <span>9:41</span>
-  <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-    <i data-lucide="signal" class="h-3.5 w-3.5"></i>
-    <i data-lucide="wifi" class="h-3.5 w-3.5"></i>
-    <i data-lucide="battery-medium" class="h-4 w-4"></i>
+<!-- status-bar — the phone's own top row, 47 tall as in the wireframes, in the colour of the words around it. Not on a wide screen. Locals: time. -->
+<div class="flex h-[47px] items-end justify-between pr-6 pb-[9px] pl-8 text-[15px]/5 font-semibold tabular-nums md:hidden">
+  <span data-time>{{ this.time || '9:41' }}</span>
+  <div class="flex items-center gap-1.5">
+    <i data-lucide="signal" class="h-4 w-4"></i>
+    <i data-lucide="wifi" class="h-4 w-4"></i>
+    <i data-lucide="battery-medium" class="h-5 w-5"></i>
   </div>
 </div>

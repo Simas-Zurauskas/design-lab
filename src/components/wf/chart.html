@@ -1,0 +1,15 @@
+<!-- wf chart — a line over time (a day, a month): the shape, the stretch that matters and the chosen moment, as wide as its place and as high as its
+     locals say. A drawing: what can be dragged or pressed on it is said in the note under the frame.
+     Locals: label (what it shows, for a screen reader), values (heights 0 to 100, evenly spaced), from / to (opt.: the stretch that matters, in per
+     cent of the width), at (opt.: the chosen moment, in per cent), marks (opt. array of { at, label }: the words under it), height (opt. px; default 120). -->
+<div role="img" aria-label="{{ this.label || '' }}">
+  <div class="relative" style="height: {{ this.height || 120 }}px">
+    <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon class="fill-gray-100" points="0,100 {{ (this.values || [0, 0]).map((v, i, all) => (i / (all.length - 1) * 100).toFixed(2) + ',' + (100 - v)).join(' ') }} 100,100"></polygon>
+      <if condition="this.to"><polygon class="fill-gray-300" style="clip-path: inset(0 {{ 100 - (this.to || 0) }}% 0 {{ this.from || 0 }}%)" points="0,100 {{ (this.values || [0, 0]).map((v, i, all) => (i / (all.length - 1) * 100).toFixed(2) + ',' + (100 - v)).join(' ') }} 100,100"></polygon></if>
+      <polyline class="fill-none stroke-gray-900" stroke-width="2" vector-effect="non-scaling-stroke" points="{{ (this.values || [0, 0]).map((v, i, all) => (i / (all.length - 1) * 100).toFixed(2) + ',' + (100 - v)).join(' ') }}"></polyline>
+    </svg>
+    <if condition="this.at"><span class="wf-mark" style="left: {{ this.at || 0 }}%; --v: {{ (this.values || [0])[Math.round((this.at || 0) / 100 * ((this.values || [0]).length - 1))] }}%"></span></if>
+  </div>
+  <if condition="this.marks"><p class="relative mt-1.5 h-5 text-[13px]/5 font-semibold text-gray-600 tabular-nums" aria-hidden="true"><each loop="m in (this.marks || [])"><span class="absolute {{ m.at < 5 ? '' : m.at > 95 ? '-translate-x-full' : '-translate-x-1/2' }}" style="left: {{ m.at }}%">{{ m.label || '' }}</span></each></p></if>
+</div>

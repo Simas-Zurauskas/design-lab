@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+    .beach { view-transition-name: beach; }
+  </style>
+</head>
+<body data-page="today" class="bg-surface font-body text-ink antialiased">
+  <!-- today — when to go in, at one beach. The beach itself is the screen; dragging along the tide asks about another hour, and the sea answers. -->
+  <div class="@container/app relative h-dvh overflow-hidden">
+    <main class="absolute inset-0 overflow-y-auto pb-28 lg:left-60 lg:pb-14">
+      <section class="sk-hour sk-hour--in relative flex h-[728px] flex-col justify-between overflow-hidden pb-11 lg:h-[800px] lg:pb-14" style="--high: 14.17; --hour: 13.667" aria-label="Gull Cove now">
+        <div class="beach absolute inset-0"><include src="components/hifi/scene.html">{"wide": true, "enter": true, "at": "78% 50%"}</include></div>
+        <div class="sk-sky relative">
+          <include src="components/status-bar.html">{"time": "13:40"}</include>
+          <div class="px-5 pt-2 lg:px-12 lg:pt-9">
+            <div class="flex items-center justify-between">
+              <a href="screen-places.html" class="-ml-1 flex h-11 items-center gap-1 px-1 text-heading font-semibold">Gull Cove<i data-lucide="chevron-down" class="h-5 w-5"></i></a>
+              <button type="button" aria-pressed="false" aria-label="Tell me when it is good" class="sk-bell group -mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors aria-pressed:bg-accent aria-pressed:text-on-accent"><i data-lucide="bell" class="h-6 w-6 group-aria-pressed:hidden"></i><i data-lucide="bell-ring" class="hidden h-6 w-6 group-aria-pressed:block"></i></button>
+            </div>
+            <h1 data-say="title" class="sk-rise mt-4 font-display text-hero font-semibold tracking-tight lg:mt-6 lg:text-[5.5rem]" style="--i: 1">Go in now</h1>
+            <p data-say="why" class="sk-rise mt-2 text-heading lg:mt-4" style="--i: 2">Good until 15:40, 3.4 m deep</p>
+            <p data-say="swum" hidden class="sk-rise mt-4 w-fit items-center gap-2 rounded-full bg-surface-raised py-2 pr-4 pl-3 text-body font-medium text-ink not-[[hidden]]:flex" style="--i: 8"><i data-lucide="check" class="h-5 w-5 text-positive"></i><span></span></p>
+          </div>
+        </div>
+        <div class="relative text-on-sea">
+          <div class="h-[150px] lg:h-[170px]"><include src="components/hifi/tide.html">{"high": 14.17, "from": 12.67, "to": 15.67, "low": 0.6, "top": 3.4, "now": 820, "label": "Time to swim"}</include></div>
+          <div class="px-5 pt-5 lg:flex lg:items-end lg:justify-between lg:gap-16 lg:px-12 lg:pt-7">
+            <div class="lg:w-[460px]"><include src="components/hifi/figures.html">{"items": [{"value": "3.4", "unit": " m", "label": "Deep", "id": "depth"}, {"value": "13", "unit": "°", "label": "Water"}, {"value": "2", "unit": " m/s", "label": "Wind, west"}]}</include></div>
+            <div class="mt-5 grid lg:mt-0 lg:w-64 *:col-start-1 *:row-start-1">
+              <div data-do="plan" class="transition-opacity duration-300 inert:opacity-0"><include src="components/hifi/button.html">{"label": "Plan this swim", "href": "screen-plan.html", "kind": "sea"}</include></div>
+              <div data-do="best" class="transition-opacity duration-300 inert:opacity-0" inert><include src="components/hifi/button.html">{"label": "Show the best hour", "kind": "glass"}</include></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="relative -mt-6 rounded-t-card bg-surface px-5 pt-5 lg:px-12 lg:pt-8" aria-labelledby="next">
+        <div class="grid items-baseline gap-x-8 lg:grid-cols-[190px_1fr_150px]">
+          <h2 id="next" class="font-display text-heading font-semibold">Next days</h2>
+          <p class="mt-3 flex justify-between text-caption text-ink-muted tabular-nums lg:mt-0" aria-hidden="true"><span>08</span><span>12</span><span>16</span><span>20</span></p>
+        </div>
+        <ul class="divide-y divide-line">
+          <li><include src="components/hifi/day.html">{"day": "Tomorrow", "hours": "13:25 to 16:25", "note": "Calm, 13°", "from": 13.42, "to": 16.42, "i": 0}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Thursday", "hours": "14:15 to 17:00", "note": "Light wind, 13°", "from": 14.25, "to": 17, "i": 1}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Friday", "note": "Waves of two metres", "i": 2}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Saturday", "hours": "08:00 to 09:30", "note": "Cold and clear, 12°", "from": 8, "to": 9.5, "i": 3}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Sunday", "hours": "08:00 to 10:20", "note": "Calm, 12°", "from": 8, "to": 10.33, "i": 4}</include></li>
+        </ul>
+      </section>
+      <section class="mt-10 px-5 lg:mt-14 lg:px-12" aria-labelledby="here">
+        <h2 id="here" class="font-display text-heading font-semibold">At this beach</h2>
+        <ul class="mt-4 grid gap-5 lg:grid-cols-3 lg:gap-12">
+          <li class="flex gap-4"><i data-lucide="footprints" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">Go in from the grass side. The path is steep when it is wet.</p></li>
+          <li class="flex gap-4"><i data-lucide="mountain" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">Rocks lie just under the surface when the water is lower than a metre and a half.</p></li>
+          <li class="flex gap-4"><i data-lucide="wind" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">East wind pushes away from the shore. Stay in on those days.</p></li>
+        </ul>
+      </section>
+    </main>
+    <include src="components/hifi/nav.html">{"current": "today", "places": "screen-places.html"}</include>
+  </div>
+  <script data-lab-script src="skerry.js"></script>
+  <script data-lab-script>
+    // the sentence and the figures say what the chosen hour is like
+    const NOW = 820;
+    document.addEventListener('tide', ({ detail: { minutes, clock, depth, good } }) => {
+      const later = minutes > NOW;
+      say('[data-say="title"]', good === 'now' ? (later ? `Go in at ${clock}` : 'Go in now') : good === 'before' ? 'Too shallow' : 'Too late', good + (good === 'now' && later));
+      say('[data-say="why"]', good === 'now' ? `Good until 15:40, ${depth} m deep` : good === 'before' ? `At ${clock} the rocks are bare. Good from 12:40` : `At ${clock} the water runs out. Good until 15:40`, good);
+      say('[data-figure="depth"]', depth, 'depth');
+      document.querySelector('[data-do="plan"]').inert = good !== 'now';
+      document.querySelector('[data-do="best"]').inert = good === 'now';
+    });
+    // an hour that is not good offers the way back to high water, and the sea comes in with it
+    document.querySelector('[data-do="best"] button').addEventListener('click', () => {
+      const input = document.querySelector('.sk-drag');
+      input.closest('.sk-hour').classList.add('sk-hour--far');
+      input.value = 850;
+      input.dispatchEvent(new Event('input'));
+      input.focus({ preventScroll: true, focusVisible: false });
+    });
+    const swum = Lab.state.get('swum'); // set by "Save the swim"
+    if (swum) {
+      document.querySelector('[data-say="swum"]').hidden = false;
+      document.querySelector('[data-say="swum"] span').textContent = `You were in for ${swum} minutes today`;
+    }
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

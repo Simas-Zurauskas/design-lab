@@ -12,8 +12,10 @@ import * as esbuild from 'esbuild';
 import postcss from 'postcss';
 import { inlineIcons } from './icons.mjs';
 import { includer } from './include.mjs';
+import { elements } from '../links.mjs';
+import { isScreenPage, pieces } from './pieces.mjs';
 import { decode, EXTERNAL, leftovers, mapCss, mapRefs, namesIn, unescapeHtml } from './refs.mjs';
-import { figureDevices, holdScripts } from './screens.mjs';
+import { devicesFor, figureDevices, holdScripts, screenDevices } from './screens.mjs';
 
 /** @typedef {'css' | 'js' | 'module'} Kind a stylesheet, a classic script, a module (bundled with what it imports) */
 /**
@@ -22,6 +24,8 @@ import { figureDevices, holdScripts } from './screens.mjs';
  * @property {string} html with a mark for each stylesheet and script
  * @property {Set<string>} files what it was made of, as absolute paths
  * @property {Map<string, string>} devices the screens it shows, and what each said about its device
+ * @property {Set<string>} asked what it shows that was read from other files: counts, uses (pieces.mjs)
+ * @property {string} told the answers it was made with
  * @property {Set<string>} assets the files it names that are copied as they are
  * @property {Set<string>} pages the pages it leads to
  * @property {Set<string>} missing the files it names that are not there
@@ -75,6 +79,7 @@ const render = (/** @type {any} */ nodes) => {
 export function compiler(root, { minify = false } = {}) {
   const src = join(root, 'src');
   const parts = includer(src);
+  const facts = pieces(root);
   const at = (/** @type {string} */ path) => join(src, path);
   const from = (/** @type {string} */ file) => slashed(relative(src, file));
 
@@ -116,13 +121,43 @@ export function compiler(root, { minify = false } = {}) {
   const page = (/** @type {string} */ path) => {
     const dir = posix.dirname(path);
     /** @type {Page} */
-    const made = { path, html: '', files: new Set([at(path)]), devices: new Map(), assets: new Set(), pages: new Set(), missing: new Set(), problems: [] };
+    const made = {
+      path,
+      html: '',
+      files: new Set([at(path)]),
+      devices: new Map(),
+      asked: new Set(),
+      told: '',
+      assets: new Set(),
+      pages: new Set(),
+      missing: new Set(),
+      problems: [],
+    };
     const wrong = (/** @type {string} */ what) => made.problems.push(`${path}: ${what}`);
     const { nodes, files } = parts.expand(readFileSync(at(path), 'utf8'));
     for (const f of files) made.files.add(f);
+    for (const { node } of elements(nodes)) {
+      if (!('data-lab-flow' in (node.attrs ?? {}))) continue;
+      const list = path.replace(/-flow\.html$/, '.html'); // the page these screens are listed on
+      made.files.add(at(list));
+      if (!isScreenPage(list) || kindOf(list) !== 'file') {
+        made.missing.add(list);
+        wrong(`data-lab-flow shows the screens of ${list}, which is not there`);
+        continue;
+      }
+      const shown = parts.expand(readFileSync(at(list), 'utf8'));
+      for (const f of shown.files) made.files.add(f);
+      node.content = [facts.flow(shown.nodes)];
+    }
+    const project = facts.devices(made.asked);
+    screenDevices(nodes, devicesFor(path.split('/')[0], project));
+    made.devices = figureDevices(nodes, src, project);
+    const { asked, problems } = facts.fill(nodes, path); // after the devices: it says them
+    problems.forEach(wrong);
+    for (const what of asked) made.asked.add(what);
+    made.told = facts.told(made.asked);
     inlineIcons(nodes);
     holdScripts(nodes);
-    made.devices = figureDevices(nodes, src);
 
     // a module becomes one classic script that runs when the page is read, as a module does: from a folder (file://) a
     // browser loads no modules
@@ -190,6 +225,8 @@ export function compiler(root, { minify = false } = {}) {
       .filter((path) => kindOf(path) === 'file');
 
   const plugin = tailwind({ base: root, optimize: minify && { minify: true } });
+  /** the stylesheets made before, by this compiler */
+  const styled = new Set();
   /**
    * One stylesheet with what it imports, through Tailwind. `scans`: its classes come from the designs, so any of them
    * can change it.
@@ -197,7 +234,11 @@ export function compiler(root, { minify = false } = {}) {
    */
   const style = async (/** @type {string} */ path) => {
     const file = at(path);
-    const { css, messages } = await postcss([plugin]).process(readFileSync(file, 'utf8'), { from: file, map: false });
+    const run = async () => await postcss([plugin]).process(readFileSync(file, 'utf8'), { from: file, map: false });
+    let { css, messages } = await run();
+    // of a stylesheet it made before, Tailwind names the imports from before this edit, a removed one too: the second time those of now
+    if (styled.has(path)) ({ css, messages } = await run());
+    styled.add(path);
     const files = new Set([file, ...messages.filter((m) => m.type === 'dependency').map((m) => resolve(m.file))]);
     const gone = [...files].find((f) => !existsSync(f)); // Tailwind goes on with what it remembers of it
     if (gone) throw new Error(`it imports ${from(gone)}, which is not there`);
@@ -309,9 +350,12 @@ export function compiler(root, { minify = false } = {}) {
     style: orWhy(style),
     script: orWhy(script),
     finish,
+    /** whether what a page shows of other files is still so */
+    holds: (/** @type {Page} */ { asked, told }) => !asked.size || facts.told(asked) === told,
     /** files were added, changed or removed: what was remembered of them no longer holds */
     forget() {
       parts.forget();
+      facts.forget();
       folders.clear();
     },
   };

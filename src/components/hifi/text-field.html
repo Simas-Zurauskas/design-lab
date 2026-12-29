@@ -1,0 +1,7 @@
+<!-- text-field — a label and a field of 56 under it; an error takes the place of the hint, with an icon.
+     Locals: id, label, value (opt.), placeholder (opt.), hint (opt.), error (opt.). -->
+<div>
+  <label for="{{ this.id || 'field' }}" class="block text-body font-semibold">{{ this.label || '' }}</label>
+  <input id="{{ this.id || 'field' }}" type="text" value="{{ this.value || '' }}" placeholder="{{ this.placeholder || '' }}" aria-invalid="{{ this.error ? 'true' : 'false' }}" aria-describedby="{{ this.id || 'field' }}-says" class="mt-2 h-14 w-full rounded-app bg-surface-raised px-4 text-body text-ink ring-1 ring-inset placeholder:text-ink-muted focus:outline-2 focus:outline-offset-2 focus:outline-primary {{ this.error ? 'ring-2 ring-danger' : 'ring-ink-muted/60' }}">
+  <p id="{{ this.id || 'field' }}-says" class="mt-1.5 flex items-center gap-1.5 text-caption empty:hidden {{ this.error ? 'text-danger' : 'text-ink-muted' }}"><if condition="this.error"><i data-lucide="circle-alert" class="h-4 w-4 flex-none"></i>{{ this.error ?? '' }}</if><elseif condition="this.hint">{{ this.hint ?? '' }}</elseif></p>
+</div>

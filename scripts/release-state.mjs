@@ -697,8 +697,15 @@ export function readFrames(/** @type {string} */ dist, /** @type {string} */ pag
     if (!src || EXTERNAL.test(src)) continue;
     const caption = inside.find((n) => n.tag === 'figcaption');
     const link = caption && [...elements(caption.content)].find((e) => e.node.tag === 'a')?.node;
-    const group = ancestors.findLast((a) => classesOf(a).includes('lab-group'));
-    const heading = group && [...elements(group.content)].find((e) => classesOf(e.node).includes('lab-group-title'))?.node;
+    // a group of a canvas, or a row of a page of screens: the heading of each is its name
+    const group = ancestors.findLast((a) => classesOf(a).some((c) => c === 'lab-group' || c === 'rd-dir'));
+    const heading =
+      group &&
+      [...elements(group.content)].find((e) =>
+        classesOf(group).includes('lab-group')
+          ? classesOf(e.node).includes('lab-group-title')
+          : e.node.tag === 'h2' && e.ancestors.some((a) => classesOf(a).includes('rd-head')),
+      )?.node;
     frames.push({
       key: posix.normalize(posix.join(dir, decode(String(src)).split(/[?#]/)[0])),
       title: link ? textOf(link.content) : '',
@@ -710,14 +717,14 @@ export function readFrames(/** @type {string} */ dist, /** @type {string} */ pag
   return frames;
 }
 
-/** every page of a build that can show screens: `<section>/index.html` and `<section>/round-*.html` */
+/** every page of a build that can show screens: `<section>/index.html` and `<section>/round-*.html`, a flow after the page it is made from */
 export const canvasPages = (/** @type {string} */ dist) =>
   readdirSync(dist, { withFileTypes: true })
     .filter((d) => d.isDirectory() && d.name !== 'releases' && d.name !== 'review')
     .flatMap((d) =>
       readdirSync(join(dist, d.name))
         .filter((f) => /^(?:index|round-.*)\.html$/.test(f))
-        .sort()
+        .sort((a, b) => Number(a.endsWith('-flow.html')) - Number(b.endsWith('-flow.html')) || (a < b ? -1 : 1))
         .map((f) => `${d.name}/${f}`),
     );
 

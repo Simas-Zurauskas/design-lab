@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="website" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Website</h1>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+
+      <!-- A screen per page of the website, in rows, each with its line and states (_lab/kit/note.html). Add one: yarn new screen website <slug> "Title" -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Website</h2></div>
+              <p class="rd-now">One page. Its first screen is the app’s own answer for one beach, and it can be asked about another hour.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec rd-dir" id="pages">
+            <header class="rd-head"><h2>Pages</h2></header>
+            <div class="lab-sheet-fit rd-fit">
+              <div class="lab-row rd-row">
+                <figure class="lab-screen" id="frame-home">
+                  <figcaption><a href="screen-home.html">Landing page</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-home.html" title="Landing page" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "What it does, by doing it. Then who knows, the clock, the beaches, and what it cannot see.", "states": [["Another hour", "Drag along the water, the answer under it follows", "screen-home.html"], ["Visitor’s own beach", "The nearest one, once they allow the location", ""]]}</include>
+                </figure>
+              </div>
+            </div>
+          </section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

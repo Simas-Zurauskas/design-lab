@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan a swim</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+    .beach { view-transition-name: beach; }
+  </style>
+</head>
+<body data-page="plan" class="bg-surface font-body text-ink antialiased">
+  <!-- plan — when, how long, who with, who knows. The beach comes along from Today and shows the hour; every line that depends on it follows. On a
+       desktop it stands beside the questions. -->
+  <div class="@container/app relative h-dvh overflow-hidden">
+    <main class="absolute inset-0 overflow-y-auto pb-40 lg:right-1/2">
+      <section class="sk-hour relative h-[336px] lg:fixed lg:inset-y-0 lg:right-0 lg:left-1/2 lg:h-auto" style="--high: 14.17; --hour: 13.667" aria-label="When">
+        <div class="beach absolute inset-0"><include src="components/hifi/scene.html">{"at": "78% 42%", "shore": "56%"}</include></div>
+        <div class="sk-sky relative">
+          <include src="components/status-bar.html">{"time": "13:40"}</include>
+          <div class="px-5 lg:hidden"><include src="components/hifi/top-bar.html">{"close": "screen-today.html", "title": "Plan a swim"}</include></div>
+          <div class="px-5 pt-2 lg:px-12 lg:pt-16">
+            <p class="text-body lg:text-heading">Go in at Gull Cove at</p>
+            <p data-say="start" class="font-display text-hero font-semibold tracking-tight tabular-nums lg:text-[7.5rem]">13:40</p>
+          </div>
+        </div>
+        <div class="absolute inset-x-0 bottom-3 h-[112px] lg:bottom-12 lg:h-[190px]"><include src="components/hifi/tide.html">{"high": 14.17, "from": 12.67, "to": 15.67, "low": 0.6, "top": 3.4, "now": 820, "label": "Time to go in"}</include></div>
+      </section>
+      <div class="px-5 pt-4 lg:mx-auto lg:max-w-[600px] lg:pt-10">
+        <div class="hidden lg:mb-10 lg:block"><include src="components/hifi/top-bar.html">{"close": "screen-today.html", "title": "Plan a swim"}</include></div>
+        <p data-say="tide" class="text-body font-medium">3.4 m deep, good until 15:40</p>
+        <h2 class="mt-4 mb-2 text-body font-semibold lg:mt-10">How long</h2>
+        <include src="components/hifi/stepper.html">{"id": "minutes", "label": "Minutes in the water", "value": 12, "unit": "min", "min": 4, "max": 30, "step": 1}</include>
+        <p data-say="long" class="mt-2 text-caption text-ink-muted">Your longest at 13° was 14 minutes</p>
+        <h2 class="mt-4 mb-2 text-body font-semibold lg:mt-10">Who with</h2>
+        <include src="components/hifi/choice.html">{"label": "Who with", "options": ["On my own", "With someone"], "current": "On my own"}</include>
+        <div class="mt-2 lg:mt-8"><include src="components/hifi/switch-row.html">{"label": "Ana knows", "sub": "She gets a message if you are not out by 14:00", "on": true, "id": "ana"}</include></div>
+      </div>
+    </main>
+    <div class="absolute inset-x-0 bottom-0 z-10 border-t border-line bg-surface-raised px-5 pt-3 pb-[34px] lg:right-1/2 lg:pb-6">
+      <div class="mx-auto max-w-[560px]">
+        <p data-say="out" class="mb-3 text-center text-body tabular-nums">In at 13:40, out by 13:52</p>
+        <include src="components/hifi/button.html">{"label": "I’m going in", "href": "screen-swim.html", "kind": "you"}</include>
+      </div>
+    </div>
+  </div>
+  <script data-lab-script src="skerry.js"></script>
+  <script data-lab-script>
+    let start = 820;
+    let minutes = 12;
+    const show = () => {
+      say('[data-say="start"]', clock(start), 'start');
+      say('[data-say="out"]', `In at ${clock(start)}, out by ${clock(start + minutes)}`, 'out');
+      say('[data-say="long"]', minutes > 14 ? `${minutes - 14} min longer than ever before at 13°` : 'Your longest at 13° was 14 minutes', minutes > 14);
+      say('[data-switch="ana"]', `She gets a message if you are not out by ${clock(start + minutes + 8)}`, 'ana');
+    };
+    document.addEventListener('tide', ({ detail }) => {
+      start = detail.minutes;
+      say('[data-say="tide"]', { now: `${detail.depth} m deep, good until 15:40`, before: 'The rocks are still bare. Good from 12:40', after: 'The water runs out. Good until 15:40' }[detail.good], detail.good);
+      show();
+    });
+    document.addEventListener('stepper', ({ detail }) => {
+      minutes = detail.value;
+      show();
+    });
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

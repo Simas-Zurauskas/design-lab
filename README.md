@@ -8,22 +8,25 @@ real app ships with. The design-to-dev handoff step disappears.
 
 ## The workflow
 
-Each step is a section in the sidebar — a pan/zoom canvas, like a Figma page (Explorations and the Design System:
-pages that scroll like a document):
+Each step is a page in the sidebar. They all scroll and share one layout; Wireframes and High fidelity also have a
+**Flow** view, the same screens on a pan/zoom canvas, like a Figma page:
 
 1. **Explorations** — drastically different visual directions, a round at a time: each direction a description
-   board (a style tile) above its live screens. Tabs in the header switch rounds; keep what fits.
-2. **Design System** — the chosen look as design tokens in one file, `src/theme.css`, explained in a scrolling
-   document (principles, colour, type, layout, components, accessibility, how to build with it).
-3. **Wireframes** — grayscale flows, so feedback stays about structure, not colors: one canvas per *package* of
-   journeys, a note under each frame for the variations that share its layout, all built from a shared gray kit
-   drawn on the design system's geometry.
+   board (a style tile) above its live screens. The menu beside the title switches rounds; keep what fits.
+2. **Design System** — the rules of the chosen look: its colours, with their contrast measured, type, layout, principles and
+   accessibility. The values are design tokens in one file, `src/theme.css`, and the page reads them from there.
+3. **Wireframes** — grayscale flows, so feedback stays about structure, not colors: one page per *package* of
+   journeys, a row of screens for each, and under a screen the states it can be in, drawn or not yet. All built from a
+   shared gray kit drawn on the design system's geometry.
 4. **Components** — the building blocks, made only from those tokens.
 5. **High fidelity** — screens composed from the components; re-skinning for the next app = swapping `theme.css`.
 
-**Current state:** a blank lab. Wireframes hold the gray kit (the **Kit** tab) and one placeholder package
-(*Sample*, four frames) to copy from; the Design System document is a skeleton showing the neutral placeholder
-tokens in `theme.css`; Explorations has an empty Round 1; Components and High fidelity are empty.
+After them, in the sidebar, come the **features in the works** (a change to an app that exists: today's screens beside the
+new ones) and the pages for **brand and launch**: logo and app icon, emails, the store listing, the website.
+
+**What is in it now:** a small finished project to look at and copy from, *Skerry*, an app that tells sea swimmers when to go
+in: four screens in gray and in colour, on phone and desktop, light and dark, with the parts, the rules, a feature and the pages for
+launch around them. `yarn new project "Name"` takes it out and leaves a blank lab.
 
 ## Start a project
 
@@ -32,7 +35,9 @@ The template is a public repository, and a copy keeps pushing to it until you ch
 1. **Private remote** — in the copy: `git remote rename origin template`, then
    `git remote set-url --push template no-push`, then `git remote add origin <the project's private repository>`.
    `git remote -v` must show the private address on the `origin (push)` line.
-2. **Name** — set `name` in `package.json`.
+2. **Empty it** — `yarn new project "Name"` lists what of the sample would go and which files of yours stay; the same with `--yes` does it.
+   The rounds under Explorations stay too. The name goes in `src/theme.css` (`--project`): the lab shows it over the sidebar and
+   in the browser's tab, so several labs open at once are easy to tell apart.
 
 For client work, do the next section before the first client file goes in.
 
@@ -57,27 +62,34 @@ Needs Node 22 or later and Yarn 1.
 ```sh
 yarn            # install
 yarn dev        # http://localhost:1234 — opens into Explorations (--host: also for a phone on the same network)
-yarn new        # start a screen, a package, a round or a variant, with its place on the canvas
+yarn new        # start a project, a screen, a package, a feature, a part, a round or a page for launch, with its place in the lab
 yarn verify     # the design rules and broken links: one line per problem, nothing when all is well
 yarn links      # print what links to what, per section
-yarn uses       # where each design part is used (yarn uses button: the files and lines)
-yarn shot       # a PNG of a screen or a canvas in process/shots/, with its layout problems (yarn shot wireframes/item)
+yarn uses       # what there is to build with: every part in a line (yarn uses button: how to use it, and where it is used)
+yarn shot       # a PNG of a screen or a page in process/shots/, with its layout problems (yarn shot hifi/today)
 yarn shot --diff  # which screens changed since the last commit, before and after (--base <commit>: since that one)
 yarn export     # icons, logos, favicon, app icon and share image as files in exports/ (--screens <section>: store screenshots)
 yarn build      # dist/ — fully static, works from file:// or any host
 yarn smoke      # the workbench tested in a browser (once per machine: npx playwright-core install --only-shell chromium)
 yarn test       # + yarn typecheck, yarn smoke: the workbench's own tests. CI runs them when the workbench changed; build and verify always
-yarn release "Checkout, round 2" --scope hifi/index.html   # freeze one feature (see Releases and approval)
+yarn release "Checkout, round 2" --scope hifi/round-shop.html   # freeze one feature (see Releases and approval)
 ```
 
 ## Using it
 
-- **The canvas** — scroll to pan, pinch or ⌘/Ctrl+scroll to zoom, drag empty space (or Space+drag, or
+- **Screens | Flow** (header, on Wireframes and High fidelity) — the screens in rows to read, or all of them on the canvas to
+  see how they connect.
+- **The canvas** (Flow) — scroll to pan, pinch or ⌘/Ctrl+scroll to zoom, drag empty space (or Space+drag, or
   middle-drag anywhere) to pan. `+` / `−`, Shift+1 fit, Shift+0 real size, `?` for all shortcuts. Screens show
   at real device size at 100%; click a group's title — or its name in the **Groups** list, top-left (switch it
   Off / On in the header) — to zoom to it. It opens showing everything; one with too many screens to read their
   names, at its first group. Coming back to it shows the screen you left.
-- **Screens are live** — click through them right on the canvas; drag to scroll inside one. Chips, switches and
+- **The sidebar** — the standard pages, with how much is in each, then every feature in the works until it is in the app. A blue
+  dot: it waits for your look.
+- **A feature's page** — the step it is at, how much is drawn, today's screens beside the new ones, and its new parts.
+- **Components, and the Kit under Wireframes** — every part with its states, when to use it and the screens it is on: press *Used on*
+  for the list.
+- **Screens are live** — click through them right on the page; drag to scroll inside one. Chips, switches and
   choices really toggle, menus and dialogs really open. ↺ on a screen (or ↺ Reset all) brings it back to how it opened; it lights up once
   something changed.
 - **Find** — `/` or ⌘/Ctrl+K (or the header's button), part of a name, Enter: goes to a screen, a group or a board of this
@@ -89,21 +101,24 @@ yarn release "Checkout, round 2" --scope hifi/index.html   # freeze one feature 
 - **Hotspots** (header) — outline what can be clicked: solid goes to another screen, dotted changes the screen
   in place. Off / Hover / Always. While they show, pointing at a link draws a line to the screen it opens, like
   Figma's prototype view.
-- **Motion** (header, once a screen on the page moves) — run every animation at 0.5×, 0.25× or 0.1×, replay them, or see
-  the screens as someone who asked for reduced motion does. Full screen adds play / pause, a scrubber, Loop and Copy
+- **Motion** (header) — run every animation at 0.5×, 0.25× or 0.1×, or
+  replay them. Full screen adds play / pause, a scrubber, Loop and Copy
   timings (durations, delays, easing and keyframes as JSON). It covers CSS animations and transitions, not ones that follow scrolling and
-  not what a script draws itself; the menu says when a screen has those.
-- **Explorations rounds** — a page that scrolls like a document: scroll over a screen scrolls the page, drag to
-  scroll inside it. Screens are real size, scaled down together when the window is narrow. The round tabs next
-  to the title switch rounds; **Groups** lists the round's sections beside it.
-- **Devices** — a screen is a phone unless it is drawn for another: small and large phone, tablet, two desktop sizes, or any
-  size you name. One responsive screen can stand next to itself in two devices. Wireframes are always phones: their kit is
-  drawn for one.
+  not what a script draws itself; the menu says when a screen has those. The button is greyed out, and says why, while there is
+  nothing it could slow or replay.
+- **Scrolling** — scroll over a screen scrolls the page. A small mouse sign beside its name says a screen scrolls: click it,
+  then scroll, or drag the screen itself; a desktop also has a scrollbar.
+- **Explorations rounds** — a page that scrolls like a document. Screens are real size, scaled down together when the window is narrow. The menu next
+  to the title switches rounds; **Groups** lists the round's sections beside it.
+- **Phone, Desktop, Both** (header) — a project says once which devices it is designed for, and its wireframes and finished screens
+  are drawn for all of them. The switch shows every screen on one device, or on both beside each other; it holds for all pages and full
+  screen, where a click on one device takes the other along. Every device has the same frame. A single screen can be drawn for
+  another size: small and large phone, tablet, a small desktop, or any size you name.
 - **Theme modes** — a design with a dark mode (or any other second mode) gets a **Mode** switch in the header and in full
   screen. It turns every screen on the page; *As set* leaves each one in the mode its place on the canvas asks for.
 - **Full screen** — click a screen's name: it opens in its device's frame with ‹ Gallery, ↺ Reset, Hotspots and Motion, and
   the address bar follows you as you click through. `←` and `→` step through the screens of the page you opened it
-  from ("3 of 14"); ‹ Gallery or Escape goes back to it.
+  from ("3 of 14"), also a feature's page with screens of another section; ‹ Gallery or Escape goes back to it.
 - **Present** — in full screen: hides the lab's controls and the screen's name. Step with the arrow keys, leave with Escape.
   The address then ends in `?present`. Opened as a link, it shows that one screen, without steps, and Escape leads to the lab:
   send it to the team only. A client gets a release (see Releases and approval).
@@ -111,11 +126,11 @@ yarn release "Checkout, round 2" --scope hifi/index.html   # freeze one feature 
 
 ## Releases and approval
 
-A release is a frozen copy of one feature: the screens of one canvas, or of one group of it, kept as they were built.
+A release is a frozen copy of one feature: the screens of one page, or of one row of it, kept as they were built.
 Later work on the designs does not change it.
 
-- **Make one** — commit the designs, then `yarn release "Checkout, round 2" --scope hifi/index.html` (one group:
-  `--scope "hifi/index.html#Checkout"`; single screens: `--scope hifi/screen-cart.html,hifi/screen-pay.html`). It writes
+- **Make one** — commit the designs, then `yarn release "Checkout, round 2" --scope hifi/round-shop.html` (one row:
+  `--scope "hifi/round-shop.html#Checkout"`; single screens: `--scope hifi/screen-cart.html,hifi/screen-pay.html`). It writes
   `releases/checkout-round-2/` and tags the commit `release/checkout-round-2`. Commit the folder and push it with the tag.
 - **Show it** — to the team, on a lab that is online, send the link the Review page gives for the release. To a client, send
   `site.zip` from that folder, not a link to the live lab, where unfinished work shows. Unzipped, `index.html` opens in any browser with
@@ -166,7 +181,7 @@ The build ticket names the release and the screen: "Release *Checkout, round 2*,
 
 | Where | What |
 | --- | --- |
-| `src/explorations/` · `src/design-system/` · `src/wireframes/` · `src/components/` · `src/hifi/` | The sections: each `index.html` is its canvas (or document); screens are `screen-*.html`. Explorations has a page per round (`round-NN.html`), Wireframes a canvas per package (`round-<package>.html`) plus the Kit; each `index.html` is the overview. |
+| `src/explorations/` · `src/design-system/` · `src/wireframes/` · `src/components/` · `src/hifi/` · `src/feature-<slug>/` · `src/brand/` · `src/emails/` · `src/store/` · `src/website/` | The sections; screens are `screen-*.html`. Explorations has a page per round (`round-NN.html`), Wireframes and High fidelity a page per package (`round-<package>.html`, its flow in `round-<package>-flow.html`); their `index.html` opens the latest round or the first package. |
 | `src/theme.css` | All design tokens — the single source of truth for hi-fi. |
 | `src/components/` | Shared design parts via `<include>` with JSON props — edit once, changes everywhere (the gray wireframe kit in `components/wf/`, themed ones in `components/hifi/`). |
 | `releases/` | One folder per release: `release.json` (what was frozen), `site.zip` (the frozen pages), `answers.json` (the approvals and refusals). Written by `yarn release`, never by hand: CI fails on an edited record or a missing archive. |
