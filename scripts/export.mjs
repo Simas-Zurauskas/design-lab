@@ -5,6 +5,8 @@
 //                      "favicon"        favicon.ico (16, 32, 48), apple-touch-icon.png, icon-192.png, icon-512.png
 //                      "app-icon"       name-1024.png without transparency (the stores refuse it), name-512.png
 //                      "og"             name.png, 1200 × 630, for link previews
+//                      "store@3"        name.png, that many times the element, without transparency: a picture of a store
+//                                       listing (data-lab-picture gives it by itself)
 //                      … or several, with spaces between
 //   yarn export --screens <section> | <section>/<slug> … [--mode dark] [--device phone-large] [--scale 3]
 //                                       a PNG per screen → exports/<section>/screens/
@@ -14,46 +16,15 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { list } from './check.mjs';
 import { NoBrowser, serve, withBrowser } from './lib/browser.mjs';
+import { readArgs, Refused } from './lib/cli.mjs';
 import { build, comparePictures } from './lib/diff.mjs';
+import { planOf } from './lib/launch.mjs';
 import { canvasPages, count } from './release-state.mjs';
-import { SCAFFOLD } from './links.mjs';
-import { Refused, findPages, shoot, still } from './shot.mjs';
-
-/** @typedef {{ file: string, px?: number, scale?: number, opaque?: boolean }} Picture px: its width whatever the element's; scale: times the element's */
-/** @typedef {{ svg: boolean, ico: boolean, pictures: Picture[], size?: [number, number], square?: boolean }} Plan */
+import { atRest, findPages, NO_BARS, shoot, still } from './shot.mjs';
 
 const ICO = [16, 32, 48];
-const KINDS = ['svg', 'png@1,2,3', 'favicon', 'app-icon', 'og'];
-
-/** the files one `data-export-as` asks for */
-export function planOf(/** @type {string} */ name, /** @type {string} */ as) {
-  /** @type {Plan} */
-  const plan = { svg: false, ico: false, pictures: [] };
-  for (const kind of as.trim().split(/\s+/)) {
-    const scales = /^png(?:@(\d+(?:\.\d+)?(?:,\d+(?:\.\d+)?)*))?$/.exec(kind);
-    if (kind === 'svg') plan.svg = true;
-    else if (scales) {
-      for (const scale of (scales[1] ?? '1').split(',').map(Number)) {
-        if (!(scale > 0 && scale <= 10)) throw new Refused(`"${name}": a scale is more than 0 and at most 10, not ${scale}`);
-        plan.pictures.push({ file: `${name}${scale === 1 ? '' : `@${scale}x`}.png`, scale });
-      }
-    } else if (kind === 'favicon') {
-      plan.ico = plan.square = true;
-      plan.pictures.push({ file: 'apple-touch-icon.png', px: 180, opaque: true }, { file: 'icon-192.png', px: 192 }, { file: 'icon-512.png', px: 512 });
-    } else if (kind === 'app-icon') {
-      plan.square = true;
-      plan.pictures.push({ file: `${name}-1024.png`, px: 1024, opaque: true }, { file: `${name}-512.png`, px: 512 });
-    } else if (kind === 'og') {
-      plan.size = [1200, 630];
-      plan.pictures.push({ file: `${name}.png`, scale: 1, opaque: true });
-    } else throw new Refused(`"${name}": there is no data-export-as="${kind}" — there is ${KINDS.join(', ')}`);
-  }
-  return plan;
-}
-
 /** a Windows icon file: a directory, then each picture as a PNG (every browser of today reads PNG in it) */
 export function icoOf(/** @type {{ px: number, png: Buffer }[]} */ images) {
   const head = Buffer.alloc(6 + images.length * 16);
@@ -210,14 +181,24 @@ export async function exportAssets(browser, base, dist, out, sections = []) {
   const written = [];
   /** @type {Map<string, string>} */
   const taken = new Map();
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: 'reduce' });
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   try {
     for (const page of pages) {
       const tab = await context.newPage();
       const second = await context.newPage();
       await tab.goto(`${base}/${page}`);
-      await tab.evaluate(() => document.querySelectorAll('iframe').forEach((f) => f.remove())); // screens: nothing here needs them
+      // only the screens inside a picture are needed: a store listing shows the app in them
+      await tab.evaluate(async () => {
+        document.querySelectorAll('iframe:not([data-export] iframe)').forEach((f) => f.remove());
+        const loaded = (/** @type {HTMLIFrameElement} */ { contentDocument: d }) => !d || (d.readyState === 'complete' && d.URL !== 'about:blank'); // null: opened from disk
+        const wait = (/** @type {HTMLIFrameElement} */ f) => new Promise((done) => (f.addEventListener('load', done), (f.loading = 'eager')));
+        await Promise.all([...document.querySelectorAll('iframe')].map((f) => loaded(f) || wait(f)));
+      });
       await still(tab);
+      for (const screen of tab.frames().slice(1)) {
+        await screen.addStyleTag({ content: NO_BARS });
+        await screen.evaluate(atRest);
+      }
       await tab.addStyleTag({ content: ALONE });
       const found = await tab.evaluate(() =>
         [...document.querySelectorAll('[data-export]')].map((e) => ({
@@ -294,7 +275,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const src = join(root, 'src');
   try {
-    const { positionals, values } = parseArgs({
+    const { positionals, values } = readArgs(import.meta.url, {
       allowPositionals: true,
       options: { screens: { type: 'boolean' }, mode: { type: 'string' }, device: { type: 'string' }, scale: { type: 'string' } },
     });
@@ -320,7 +301,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
           ? readdirSync(join(src, arg))
               .filter((f) => /^screen-.*\.html$/.test(f))
               .map((f) => `${arg}/${f}`)
-              .filter((f) => f !== SCAFFOLD)
           : findPages(src, [arg]).map((s) => s.page),
       );
       const canvas = screens.find((s) => !/\/screen-[^/]*$/.test(s));
@@ -371,8 +351,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
   } catch (e) {
     if (e instanceof Error && /browser has been closed/.test(e.message)) process.exit(130); // stopped by a signal, which closed it
-    const wrongOption = e instanceof Error && 'code' in e && String(e.code).startsWith('ERR_PARSE_ARGS');
-    if (!(e instanceof Refused || e instanceof NoBrowser) && !wrongOption) throw e;
+    if (!(e instanceof Refused || e instanceof NoBrowser)) throw e;
     console.error(`✗ ${e.message}`);
     process.exitCode = 2;
   }

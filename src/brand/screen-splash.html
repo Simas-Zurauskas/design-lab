@@ -1,0 +1,35 @@
+<!doctype html>
+<html data-lab-device="phone" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splash</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+    /* 0 to 0.9 s: as the system draws it. Then the ground clears, the wave runs out and the dot goes to where Today has its buoy */
+    .splash-ground { animation: splash-out 1100ms ease-in-out 1000ms forwards; }
+    .splash-wave { transform-origin: 50% 70%; animation: splash-wave 900ms cubic-bezier(0.5, 0, 0.2, 1) 900ms forwards; }
+    .splash-x { animation: splash-x 1200ms cubic-bezier(0.5, 0, 0.15, 1) 900ms forwards; }
+    .splash-y { animation: splash-y 1200ms cubic-bezier(0.6, 0, 0.3, 1) 900ms forwards; }
+    .splash-dot { animation: splash-ring 500ms ease-out 1600ms forwards; }
+    @keyframes splash-out { to { opacity: 0; } }
+    @keyframes splash-wave { 40% { opacity: 1; } to { opacity: 0; scale: 4.2 0.7; } }
+    @keyframes splash-x { to { translate: -188px 0; } }
+    @keyframes splash-y { to { translate: 0 87px; } }
+    @keyframes splash-ring { to { border-color: var(--color-on-sea); } }
+  </style>
+</head>
+<body data-page="splash" class="bg-surface font-body text-on-sea antialiased">
+  <!-- splash — the system draws the flat sea and the mark; then the beach comes through at low water and the dot of the mark becomes the buoy, where
+       Today has it when it opens: nothing jumps when the app is ready. -->
+  <a href="../hifi/screen-today.html" aria-label="Open the app" class="relative block h-dvh overflow-hidden">
+    <span class="sk-hour absolute inset-x-0 top-0 block h-[728px]" style="--high: 14.17; --hour: 8.3"><include src="components/hifi/scene.html">{"at": "78% 50%"}</include></span>
+    <span class="absolute inset-x-0 top-[704px] bottom-0 block rounded-t-card bg-surface"></span>
+    <span class="splash-ground absolute inset-0 block bg-sea-deep"></span>
+    <span class="splash-wave absolute top-1/2 left-1/2 -mt-9 -ml-15 block h-[72px] w-[120px]"><svg viewBox="0 4 64 38.5" class="h-full w-full" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" aria-hidden="true"><path d="M5 34C13 18 23 18 32 28S51 40 59 24"></path></svg></span>
+    <span class="splash-x absolute top-[386px] left-[200px] block"><span class="splash-y block"><span class="splash-dot block h-[34px] w-[34px] rounded-full border-[3px] border-accent bg-accent"></span></span></span>
+  </a>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

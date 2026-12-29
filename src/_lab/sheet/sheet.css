@@ -65,25 +65,25 @@
 /* a block with a device wider than a phone is as wide as one desktop (1440 + the bezel), and its rows wrap: a desktop has
    a row to itself, phones and a tablet share one */
 .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
-  width: 1444px;
+  width: 1452px;
 }
 .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) .lab-row {
   flex-wrap: wrap;
   row-gap: 72px; /* room for the names */
 }
-@container lab-sheet (width < 1524px) {
+@container lab-sheet (width < 1532px) {
   .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
     --k: 0.8;
     zoom: 0.8;
   }
 }
-@container lab-sheet (width < 1236px) {
+@container lab-sheet (width < 1242px) {
   .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
     --k: 0.625;
     zoom: 0.625;
   }
 }
-@container lab-sheet (width < 984px) {
+@container lab-sheet (width < 988px) {
   .lab-sheet-fit:has([data-lab-device]:not([data-lab-device^="phone"])) {
     --k: 0.5;
     zoom: 0.5;
@@ -128,4 +128,142 @@
     --k: 0.4;
     zoom: 0.4;
   }
+}
+
+/* ---- one column for every page of the lab: the Explorations rounds have these widths (a round writes them for its own
+   device), so the left edge is the same on Design System, Wireframes, Components, High fidelity and a feature ----
+   --rd-col   the column, by the window
+   --rd-k     the zoom of a row of screens: a desktop is as wide as the column, phones stand four to a line (three, narrower)
+   --rd-w     a direction's own width before that zoom, and its board's: the board is drawn as wide as the screens */
+:where(.rd-page) .rd-sec {
+  --rd-col: 1444px;
+  --rd-phone: 0.8; /* whole-pixel zooms only, see .lab-sheet-fit */
+  --rd-k: var(--rd-phone);
+  --rd-w: calc(var(--rd-col) / var(--rd-k));
+  --rd-board: 1286px;
+}
+.rd-sec:where(:has([data-lab-device]:not([data-lab-device^="phone"]))) {
+  --rd-k: round(down, var(--rd-col) / 1452px, 1 / 1440); /* 1440 is whole pixels */
+}
+@container lab-sheet (width < 1508px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 1299.6px;
+    --rd-phone: 0.625;
+  }
+}
+@container lab-sheet (width < 1364px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 1155.2px;
+  }
+}
+@container lab-sheet (width < 1219px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 1083px;
+  }
+}
+@container lab-sheet (width < 1147px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 1010.8px;
+  }
+}
+@container lab-sheet (width < 1075px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 938.6px;
+  }
+}
+@container lab-sheet (width < 1003px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 866.4px;
+  }
+}
+@container lab-sheet (width < 930px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 794.2px;
+    --rd-phone: 0.5;
+  }
+}
+@container lab-sheet (width < 858px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 722px;
+  }
+}
+@container lab-sheet (width < 786px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 649.8px;
+  }
+}
+@container lab-sheet (width < 714px) {
+  :where(.rd-page) .rd-sec {
+    --rd-col: 577.6px;
+  }
+}
+.rd-page .rd-fit.rd-fit {
+  --k: var(--rd-k);
+
+  width: var(--rd-w);
+  zoom: var(--rd-k);
+}
+.rd-page .rd-fit.rd-fit .rd-row {
+  row-gap: calc(76px / var(--k)); /* room for the names, the same at every zoom */
+}
+/* a round writes its own numbers; a desktop with its frame (1440 + 2 × 6) is as wide as the column all the same */
+:root:not([data-lab-both]) .rd-page .rd-sec:has([data-lab-device]:not([data-lab-device^="phone"])) .rd-fit.rd-fit {
+  --rd-w: 1452px;
+  --rd-k: round(down, var(--rd-col) / 1452px, 1 / 1440); /* 1440 is whole pixels */
+}
+/* one screen of every direction side by side (a round's compare strips): phones five to a line, desktops two */
+:where(.rd-page) .rd-sec {
+  --rd-g: 0.625;
+}
+@container lab-sheet (width < 1364px) {
+  :where(.rd-page) .rd-sec {
+    --rd-g: 0.5;
+  }
+}
+@container lab-sheet (width < 1075px) {
+  :where(.rd-page) .rd-sec {
+    --rd-g: 0.4;
+  }
+}
+.rd-page .rd-sec:has([data-lab-device]:not([data-lab-device^="phone"])) .lab-sheet-grid.rd-grid {
+  --rd-g: calc(round(down, (var(--rd-col) - 28px) / 2, 1px) / 1452px);
+
+  grid-template-columns: repeat(2, 1452px);
+}
+.rd-page .rd-sec .lab-sheet-grid.rd-grid {
+  --k: var(--rd-g);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 402px);
+  justify-content: space-between;
+  gap: calc(60px / var(--k)) 0;
+  width: calc(var(--rd-col) / var(--k));
+  padding-top: calc(52px / var(--k));
+  zoom: var(--k);
+}
+/* screens go on under each other, never out of the window: as many phones to a line as fit, the first and the last on the
+   edges of the column; a device wider than a phone has a line to itself */
+.lab-sheet .rd-row {
+  flex-wrap: wrap;
+  align-items: stretch; /* the notes of one line end together */
+}
+/* Phone and Desktop beside each other: the two are as wide as the column. The zoom goes in steps of 1/30, at which 390 and
+   1440 are both whole pixels, or a screen is told it is 389 wide; the room between the two takes the rest */
+:root[data-lab-both] .rd-page .rd-sec:has(.lab-pair) {
+  --rd-k: round(down, var(--rd-col) / var(--lab-pair, 1894px), 1 / 30);
+  --rd-w: calc(var(--rd-col) / var(--rd-k));
+}
+:root[data-lab-both] .rd-page .rd-sec:has(.lab-pair) .lab-sheet-grid.rd-grid {
+  --rd-g: round(down, (var(--rd-col) - 28px) / 2 / var(--lab-pair, 1894px), 1 / 30);
+
+  grid-template-columns: repeat(2, var(--lab-pair, 1894px));
+}
+.lab-sheet .rd-row:not(:has([data-lab-device]:not([data-lab-device^="phone"]))) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 402px);
+  justify-content: space-between;
+}
+:root[data-lab-both] .rd-page .rd-row > .lab-pair {
+  width: 100%;
+  justify-content: space-between;
 }

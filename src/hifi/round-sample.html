@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>High fidelity · Skerry — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="hifi" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>High fidelity</h1>
+          <include src="hifi/parts/packages.html"></include>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+
+      <!-- The sample project: yarn new project takes it out. A package: a row of screens per journey, each with its line and states (_lab/kit/note.html). Add one: yarn new screen hifi <slug>
+           "Title" --on sample. The facts, the counts and the switch to the flow are filled in by the build -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Skerry</h2></div>
+              <p class="rd-now">Tells sea swimmers when to go in. From the question in the kitchen to a dry towel.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec rd-dir" id="a-swim">
+            <header class="rd-head"><h2>A swim</h2></header>
+            <div class="lab-sheet-fit rd-fit">
+              <div class="lab-row rd-row">
+                <figure class="lab-screen" id="frame-today">
+                  <figcaption><a href="screen-today.html">Today</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-today.html" title="Today" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "When to go in, at one beach. Drag along the water to ask about another hour.", "states": [["Good now", "The sentence, the hours, the depth", "screen-today.html"], ["Too shallow, too late", "Drag to 09:00 or 18:00", "screen-today.html"], ["No swim today", "The sentence says why, the button leads elsewhere", "screen-today-rough.html"], ["Loading", "The photograph first, then the water comes in", ""]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-places">
+                  <figcaption><a href="screen-places.html">Places</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-places.html" title="Places" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "Every beach near you with today’s water, the best one first.", "states": [["Filtered", "Only what fits all of the filters", "screen-places.html"], ["Nothing fits", "Says which filters exclude each other", "screen-places.html"], ["No location", "Asks for a town, then the same list", ""]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-plan">
+                  <figcaption><a href="screen-plan.html">Plan a swim</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-plan.html" title="Plan a swim" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "Four decisions in one glance. The hour comes from Today.", "states": [["Longer than ever", "The line under the minutes says so", "screen-plan.html"], ["Outside the good hours", "Says why, and leaves the choice", "screen-plan.html"], ["Ana has no app", "She gets a text message", ""]]}</include>
+                </figure>
+                <figure class="lab-screen" id="frame-swim">
+                  <figcaption><a href="screen-swim.html">In the water</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-swim.html" title="In the water" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "One look with wet hands: the water is the clock.", "states": [["Out", "How it was, and a note", "screen-swim.html"], ["Over the time", "The water covers the screen and the phone rings", ""], ["Phone locked", "The same clock on the lock screen", ""]]}</include>
+                </figure>
+              </div>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec rd-dir" id="other-answers">
+            <header class="rd-head"><h2>Another answer</h2></header>
+            <div class="lab-sheet-fit rd-fit">
+              <div class="lab-row rd-row">
+                <figure class="lab-screen" id="frame-today-rough">
+                  <figcaption><a href="screen-today-rough.html">Today, too rough</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+                  <div class="phone-frame"><iframe src="screen-today-rough.html" title="Today, too rough" class="phone-screen" loading="lazy"></iframe></div>
+                  <include src="_lab/kit/note.html">{"text": "The answer is no. It says why, and leads to a beach that is good."}</include>
+                </figure>
+              </div>
+            </div>
+          </section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

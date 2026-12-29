@@ -1,36 +1,28 @@
-<!-- Design System · layout: the geometry every screen sits on — frame, safe areas, bars, gutter, targets, control
-     heights, radii. The WIREFRAMES draw these same numbers in gray (the /* wireframes */ block in src/styles.css):
-     change a number here, change it there and in theme.css in the same edit. -->
-<section class="ds-section" id="layout" aria-labelledby="ds-layout-title">
-  <div class="ds-head">
-    <div>
-      <p class="ds-head-n">04 <span class="ds-kicker">Layout</span></p>
-      <h3 id="ds-layout-title">One frame, a few fixed numbers.</h3>
-    </div>
-    <p class="ds-lede">Screens are drawn at 390 × 844. Bars, the gutter and touch targets are fixed numbers, shared by the wireframes and hi-fi, so a frame drawn in gray already has its final proportions.</p>
-  </div>
-
-  <div class="ds-table-wrap" tabindex="0" role="region" aria-label="Layout numbers">
-    <table class="ds-table">
-      <thead><tr><th scope="col">What</th><th scope="col">Size</th><th scope="col">Rule</th></tr></thead>
-      <tbody>
-        <tr><td>Frame</td><td>390 × 844</td><td>The design size; content reflows from 320 wide up.</td></tr>
-        <tr><td>Status bar</td><td>47</td><td>Top safe area; nothing tappable in it.</td></tr>
-        <tr><td>Nav bar</td><td>44</td><td>Back or close on the left, title centred, up to two actions.</td></tr>
-        <tr><td>Tab bar</td><td>83 (49 + 34)</td><td>Top-level destinations only; never with a pinned bar.</td></tr>
-        <tr><td>Pinned bar</td><td>102 (16 + 52 + 34)</td><td>The screen's one act (or Cancel + the act).</td></tr>
-        <tr><td>Gutter</td><td>16</td><td>Content's side margin; rows run edge to edge of it.</td></tr>
-        <tr><td>Touch target</td><td>44 × 44 min</td><td>Every link and control, whatever it draws.</td></tr>
-        <tr><td>Button, field</td><td>52 (small 40)</td><td>Full width in the content; small hugs its label.</td></tr>
-        <tr><td>List row</td><td>60 min</td><td>Hairlines between rows, not boxes around them.</td></tr>
-        <tr><td>Spacing</td><td>4 grid</td><td>Tailwind's spacing scale (<code>--spacing</code> = 4 px).</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="ds-sub"><h4>Radii</h4><p>From theme.css.</p></div>
-  <div class="ds-stage">
-    <div><div class="h-20 w-32 rounded-app border border-line bg-surface"></div><p class="ds-cap"><code>rounded-app</code> — controls</p></div>
-    <div><div class="h-20 w-32 rounded-card border border-line bg-surface"></div><p class="ds-cap"><code>rounded-card</code> — cards, sheets</p></div>
+<!-- Design System, layout: the sizes every screen sits on. The wireframes draw the same numbers (the wireframes block in src/styles.css):
+     change one here, there and in theme.css in one edit. -->
+<section class="lab-sheet-section rd-sec" id="layout" data-lab-themed>
+  <header class="rd-head"><h2>Layout</h2></header>
+  <p class="kt-rule">Wireframes and finished screens share these sizes, so a screen drawn in gray already has its final proportions.</p>
+  <table class="kt-table">
+    <thead><tr><th scope="col">What</th><th scope="col">Phone, px</th><th scope="col">Desktop, px</th><th scope="col">Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Screen</td><td>390 × 844</td><td>1440 × 900</td><td>Content still fits at 320 wide; it changes layout at 1024</td></tr>
+      <tr><td>Content</td><td>Screen less the margins</td><td>960 at most, centred</td><td>Text no wider than 68 characters</td></tr>
+      <tr><td>Status bar</td><td>47</td><td>None</td><td>Nothing to press in it</td></tr>
+      <tr><td>Navigation bar</td><td>44</td><td>44, above the content</td><td>Back or close on the left, the title in the middle, up to two actions</td></tr>
+      <tr><td>Main places</td><td>Tab bar, 83 (49 + 34)</td><td>Side bar, 240 wide</td><td>The top places of the app only, never with a pinned bar</td></tr>
+      <tr><td>Pinned bar</td><td>106 (16 + 56 + 34)</td><td>88 (16 + 56 + 16)</td><td>The one next step of the screen; on a desktop its button stands at the right</td></tr>
+      <tr><td>Dialog</td><td>342</td><td>440</td><td>Over the screen, which stays visible</td></tr>
+      <tr><td>Side margin</td><td>20</td><td>20 or more</td><td>Rows and cards run from margin to margin</td></tr>
+      <tr><td>Touch area</td><td>44 × 44 or more</td><td>The same</td><td>Every link and control, however small it is drawn</td></tr>
+      <tr><td>Button, field</td><td>56, small 40</td><td>The same</td><td>As wide as the content on a phone, as its label needs on a desktop; a small one is always as wide as its label</td></tr>
+      <tr><td>List row</td><td>60 or more</td><td>The same</td><td>A thin line between rows, no box around them</td></tr>
+      <tr><td>Spacing</td><td>Steps of 4</td><td>The same</td><td></td></tr>
+    </tbody>
+  </table>
+  <h3 class="kt-sub">Corners</h3>
+  <div class="kt-specs">
+    <figure class="kt-spec"><div class="kt-ground"><div class="mx-auto h-20 w-32 rounded-app border border-line bg-surface-raised"></div></div><figcaption><b>Controls</b> rounded-app</figcaption></figure>
+    <figure class="kt-spec"><div class="kt-ground"><div class="mx-auto h-20 w-32 rounded-card border border-line bg-surface-raised"></div></div><figcaption><b>Cards and sheets</b> rounded-card</figcaption></figure>
   </div>
 </section>

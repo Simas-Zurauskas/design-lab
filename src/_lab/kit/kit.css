@@ -1,0 +1,606 @@
+/* ============================================================
+   LAB CHROME — kit: the pieces of the standard pages that the
+   round page (sheet/round.css) does not have: facts, part cards,
+   a part with its states, a note under a screen, a table, colours.
+   Used on every standard page but Explorations, inside .rd-sec. What of them the lab reads from the files: _lab/README.md,
+   "Standard pages". Colors: core/tokens.css only; a part itself
+   stands on its design's own ground (src/styles.css).
+   ============================================================ */
+
+/* ---- facts: a label over its value, in a row ---- */
+.kt-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  margin: 24px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--lab-line);
+  font-size: 14px;
+  line-height: 20px;
+}
+.kt-facts dt {
+  color: var(--lab-faint);
+  font-size: 13px;
+}
+.kt-facts dd {
+  margin: 0;
+  color: var(--lab-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.kt-facts dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- part cards: a small picture, the name, how many states ---- */
+.kt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 14px;
+  margin-top: 28px !important;
+  padding: 0;
+  list-style: none;
+}
+.kt-cards:empty {
+  display: none;
+}
+.kt-cards > li {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+}
+.kt-cards > li:hover {
+  border-color: var(--lab-faint);
+}
+.kt-pic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center; /* a tall part shows its top */
+  height: 116px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--lab-line);
+  pointer-events: none;
+  user-select: none;
+}
+.kt-pic > div {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 438px; /* the phone and the padding */
+  margin-inline: auto;
+  padding: 24px;
+  zoom: var(--kt-zoom, 0.5);
+}
+.kt-cards > li > p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.kt-cards > li > p a {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kt-cards > li > p a::after {
+  content: "";
+  position: absolute;
+  inset: 0; /* the whole card is the link */
+  border-radius: 12px;
+}
+.kt-cards > li > p a:focus-visible {
+  outline: none;
+}
+.kt-cards > li > p a:focus-visible::after {
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: -2px;
+}
+.kt-cards > li > p small {
+  flex: none;
+  color: var(--lab-faint);
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- a part: its rule, where it is, its states ---- */
+.lab-sheet-body:has(> [data-lab-part]),
+.rd-page:has(> .rd-sec > :is(.kt-logo, [data-lab-inbox])),
+.rd-page:not(:has(> .rd-dir)) {
+  gap: 80px; /* no rows of screens to keep apart */
+}
+.rd-sec .kt-rule {
+  max-width: 68ch;
+  margin-top: 12px;
+  color: var(--lab-muted);
+  font-size: 15px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.kt-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 28px;
+  margin-top: 8px;
+  color: var(--lab-faint);
+  font-size: 13px;
+  line-height: 20px;
+}
+.kt-line code {
+  color: var(--lab-muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.kt-used {
+  color: var(--lab-text);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--lab-line-strong);
+  text-underline-offset: 4px;
+}
+.kt-used:hover {
+  text-decoration-color: currentColor;
+}
+.kt-used:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid rgb(var(--lab-accent));
+  outline-offset: 2px;
+}
+.kt-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(238px, 100%), 1fr));
+  gap: 24px 18px;
+  margin-top: 22px;
+}
+.kt-specs:not(.kt-specs--phone):has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* four: two and two, none left on a row of its own */
+}
+/* a part as wide as the phone, less its margins: three beside each other, never wider than the phone */
+.kt-specs--phone {
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+}
+.kt-specs--phone > .kt-spec {
+  max-width: 390px;
+}
+.kt-spec {
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr); /* the grounds of a row are one height */
+  min-width: 0;
+  margin: 0;
+}
+.kt-ground {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 112px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+}
+.kt-specs--phone .kt-ground {
+  min-height: 0;
+  padding: 0;
+}
+.kt-spec figcaption {
+  padding: 8px 2px 0;
+  color: var(--lab-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.kt-spec figcaption b {
+  margin-right: 4px;
+  color: var(--lab-text);
+  font-weight: 600;
+}
+
+/* ---- a note under a screen: what it shows, and which of its states are drawn (kit/note.html). A card as wide as the frame,
+   the cards of one line of screens equally high. Sizes in em of one size that is the same at every zoom ---- */
+.lab-screen:has(> .kt-note) {
+  display: flex;
+  flex-direction: column;
+}
+.kt-note {
+  flex: 1;
+  width: calc(var(--lab-device-w) + 2 * round(down, var(--lab-bezel-w) * var(--k), 1px) / var(--k)); /* a border is drawn in whole pixels */
+  margin-top: calc(16px / var(--k));
+  padding: 1.15em 1.25em 1.25em;
+  box-sizing: border-box;
+  border: calc(1px / var(--k)) solid var(--lab-line);
+  border-radius: 1em;
+  background: var(--lab-surface);
+  color: var(--lab-text);
+  font-family: var(--lab-font);
+  font-size: calc(12px / var(--k));
+  line-height: 1.5;
+}
+.kt-note .kt-count {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.1em;
+  font-weight: 600;
+}
+.kt-count span {
+  color: var(--lab-faint);
+  font-weight: 400;
+}
+.kt-note ul {
+  display: grid;
+  gap: 0.65em;
+  margin: 0.6em 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kt-note li {
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  column-gap: 0.6em;
+}
+/* drawn: a green tick, its name a link. Not drawn: a dashed ring and a quiet name */
+.kt-note li > i {
+  display: grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.125em;
+  box-sizing: border-box;
+  border: max(0.1em, 1px / var(--k)) dashed var(--lab-faint);
+  border-radius: 50%;
+}
+.kt-note li[data-lab-state="drawn"] > i {
+  border: 0;
+  background: var(--lab-done);
+}
+.kt-note li[data-lab-state="drawn"] > i::before {
+  content: "";
+  width: 0.55em;
+  height: 0.28em;
+  border: solid var(--lab-on-done);
+  border-width: 0 0 0.14em 0.14em;
+  translate: 0 -0.06em;
+  rotate: -45deg;
+}
+.kt-note li > :is(a, b) {
+  justify-self: start;
+  font-weight: 600;
+}
+.kt-note li > b {
+  color: var(--lab-muted);
+  font-weight: 500;
+}
+.kt-note li > a {
+  text-decoration: underline;
+  text-decoration-color: var(--lab-line-strong);
+  text-underline-offset: 0.25em;
+}
+.kt-note li > a:hover {
+  text-decoration-color: currentcolor;
+}
+.kt-note li > small {
+  grid-column: 2;
+  color: var(--lab-muted);
+  font-size: 1em;
+}
+
+/* under a screen wider than a phone: the line on the left, the states beside it */
+.lab-screen[data-lab-device]:not([data-lab-device^="phone"]) > .kt-note:has(ul) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 3em;
+}
+.lab-screen[data-lab-device]:not([data-lab-device^="phone"]) > .kt-note > ul,
+.lab-screen[data-lab-device]:not([data-lab-device^="phone"]) > .kt-note > .kt-count {
+  grid-column: 2;
+}
+.lab-screen[data-lab-device]:not([data-lab-device^="phone"]) > .kt-note > .kt-count {
+  grid-row: 1;
+  margin-top: 0;
+}
+
+/* under a phone and a desktop beside each other: as wide as the two, the states in two columns */
+:root[data-lab-both] .rd-page .rd-row > .lab-pair > .lab-screen > .kt-note {
+  --own: calc(var(--lab-device-w) + 2 * var(--lab-bezel-w)); /* the first device */
+
+  width: var(--rd-w);
+  margin-top: calc(16px / var(--k) + var(--lab-taller, 0) * var(--own));
+  margin-right: calc(var(--own) - var(--rd-w)); /* it reaches under the other one, which stays where it is */
+}
+:root[data-lab-both] .rd-page .rd-row > .lab-pair > .lab-screen > .kt-note:has(ul) {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 3em;
+}
+:root[data-lab-both] .rd-page .rd-row > .lab-pair > .lab-screen > .kt-note > :is(ul, .kt-count) {
+  grid-column: 2;
+}
+:root[data-lab-both] .rd-page .rd-row > .lab-pair > .lab-screen > .kt-note > .kt-count {
+  grid-row: 1;
+  margin-top: 0;
+}
+:root[data-lab-both] .rd-page .rd-row > .lab-pair > .lab-screen > .kt-note > ul {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 3em;
+}
+
+/* ---- a table ---- */
+.kt-table {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  color: var(--lab-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.kt-table th {
+  padding: 0 16px 8px 0;
+  border-bottom: 1px solid var(--lab-line-strong);
+  color: var(--lab-faint);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.kt-table td {
+  padding: 11px 16px 11px 0;
+  border-bottom: 1px solid var(--lab-line);
+  vertical-align: top;
+}
+.kt-table td:first-child {
+  color: var(--lab-text);
+  font-weight: 600;
+}
+
+/* what is measured on the page (kit/tokens.js): a mark and words, never colour alone */
+.kt-table [data-lab-contrast] {
+  color: var(--lab-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kt-table [data-lab-contrast] small {
+  margin-left: 10px;
+  color: var(--lab-muted);
+  font-size: 13px;
+}
+.kt-table [data-lab-contrast="low"] small {
+  color: var(--lab-text);
+  font-weight: 700;
+}
+.kt-table [data-lab-contrast="low"] small::before {
+  content: "✕ ";
+}
+
+/* ---- the design's own values: a heading inside a section, colours, one block per theme mode ---- */
+.rd-sec .kt-sub {
+  margin-top: 32px;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 650;
+}
+.kt-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 14px;
+  margin-top: 12px !important;
+  padding: 0;
+  list-style: none;
+}
+.kt-colors > li {
+  overflow: hidden;
+  padding-bottom: 14px;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background: var(--lab-surface);
+  font-size: 14px;
+  line-height: 20px;
+}
+.kt-colors > li > :not(.kt-fill) {
+  display: block;
+  padding-inline: 14px;
+}
+.kt-colors b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.kt-colors code {
+  color: var(--lab-faint);
+  font-size: 12.5px;
+}
+.kt-colors p {
+  margin-top: 6px;
+  color: var(--lab-muted);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+.kt-fill {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--lab-line);
+}
+.kt-words {
+  font-size: 24px;
+  font-weight: 650;
+}
+.kt-mode + .kt-mode {
+  margin-top: 48px;
+}
+.rd-sec .kt-mode-name {
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 650;
+}
+
+/* ---- a page with nothing on it yet: what goes here, and what to ask for ---- */
+.rd-sec .kt-empty {
+  max-width: 60ch;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--lab-line);
+  color: var(--lab-muted);
+  font-size: 15px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.kt-empty q {
+  color: var(--lab-text);
+}
+
+/* ---- Brand: a drawing on its grounds and at its sizes (kit/logo.html, kit/app-icon.html), and the files it gives ---- */
+.kt-spec > .lab-specimen {
+  min-height: 256px;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  color: var(--color-ink);
+}
+.kt-spec > .lab-specimen[data-lab-ground="dark"] {
+  color: var(--lab-ground-light);
+}
+.kt-logo svg {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: var(--kt-h);
+}
+.kt-logo [data-export] {
+  width: var(--w);
+  height: var(--h);
+}
+.kt-logo [data-export] svg {
+  width: 100%;
+  height: 100%;
+}
+.kt-spec > .lab-specimen[data-one="black"] svg {
+  filter: brightness(0);
+}
+.kt-spec > .lab-specimen[data-one="white"] svg {
+  filter: brightness(0) invert(1);
+}
+.kt-specs > .kt-sizes {
+  grid-column: 1 / -1;
+}
+.kt-spec.kt-sizes > .lab-specimen {
+  flex-wrap: wrap;
+  gap: 24px 64px;
+  align-items: end;
+  min-height: 0;
+}
+.kt-sizes span {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.kt-sizes small {
+  color: var(--color-gray-500); /* the ground is light in the dark lab too */
+  font: 13px/20px var(--lab-font);
+  font-variant-numeric: tabular-nums;
+}
+.kt-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kt-mask {
+  width: var(--kt-h, 208px);
+  height: var(--kt-h, 208px);
+  overflow: hidden;
+  border-radius: 22.37%;
+}
+.kt-mask[data-mask="circle"] {
+  border-radius: 50%;
+}
+.kt-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-top: 6px !important;
+  padding: 0;
+  color: var(--lab-faint);
+  font-size: 13px;
+  line-height: 20px;
+  list-style: none;
+}
+.kt-files code {
+  color: var(--lab-muted);
+}
+
+/* ---- Store listing: each text with how much of its limit it takes, and the pictures in a row ---- */
+[data-lab-store] {
+  margin: 0;
+  color: var(--lab-text);
+  font-size: 15px;
+  line-height: 23px;
+}
+[data-lab-store] > div {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 68ch) 1fr;
+  gap: 0 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--lab-line);
+}
+[data-lab-store] dt,
+[data-lab-store] .kt-limit {
+  color: var(--lab-faint);
+  font-size: 13px;
+}
+[data-lab-store] dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+[data-lab-store] dd p + p {
+  margin-top: 12px;
+}
+[data-lab-store] .kt-none {
+  color: var(--lab-faint);
+}
+[data-lab-store] .kt-limit {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+[data-lab-over] .kt-limit {
+  color: var(--lab-text);
+  font-weight: 700;
+}
+[data-lab-over] .kt-limit::before {
+  content: "✕ ";
+}
+.kt-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 24px;
+  margin-top: 22px;
+}
+.kt-shot {
+  margin: 0;
+}
+.kt-shot .lab-artboard {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+.kt-shot figcaption {
+  padding-top: 8px;
+  color: var(--lab-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.kt-shot figcaption b {
+  display: block;
+  color: var(--lab-text);
+  font-weight: 600;
+}

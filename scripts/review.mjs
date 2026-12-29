@@ -96,10 +96,23 @@ export function markCanvas(/** @type {string} */ html, /** @type {string} */ pag
 
 // ---------------------------------------------------------------------------------------------------------- the page
 
+/** a screen as it was released; one drawn for several devices stands there on each: what is approved is never behind a switch */
 const frame = (/** @type {Release} */ release, /** @type {Screen} */ screen, /** @type {string} */ id) => {
+  const several = screen.device?.['data-lab-devices']?.split(' ');
+  return several
+    ? several.map((d) => frameOn(release, screen, `${id}-${d}`, { 'data-lab-device': d }, `, ${d.replace('-', ', ')}`)).join('')
+    : frameOn(release, screen, id, screen.device ?? {});
+};
+const frameOn = (
+  /** @type {Release} */ release,
+  /** @type {Screen} */ screen,
+  /** @type {string} */ id,
+  /** @type {Record<string, string>} */ says,
+  on = '',
+) => {
   const url = esc(`../releases/${release.id}/${encodeURI(screen.path)}`);
-  const device = Object.entries(screen.device ?? {}).map(([name, value]) => ` ${name}="${esc(value)}"`);
-  return `<figure class="lab-screen"${device.join('')}><figcaption id="${id}"><a href="${url}">${esc(release.name)}</a></figcaption><div class="phone-frame"><iframe src="${url}" title="${esc(`${screen.title}, ${release.name}`)}" class="phone-screen" loading="lazy"></iframe></div></figure>`;
+  const device = Object.entries(says).map(([name, value]) => ` ${name}="${esc(value)}"`);
+  return `<figure class="lab-screen"${device.join('')}><figcaption id="${id}"><a href="${url}">${esc(release.name)}${on}</a></figcaption><div class="phone-frame"><iframe src="${url}" title="${esc(`${screen.title}, ${release.name}${on}`)}" class="phone-screen" loading="lazy"></iframe></div></figure>`;
 };
 
 /**

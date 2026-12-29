@@ -6,7 +6,8 @@
 // After an edit only what it changed is touched: a page made of the edited file reloads — on a canvas, that one screen —
 // and a stylesheet is swapped in place. The page at the top of a tab holds the one connection and passes the news on
 // to the screens in it (lib/live.js). Every news has a number and every page the number of the last one it was made after:
-// what was still loading when a news came asks for it. Tests: test/dev.test.mjs.
+// what was still loading when a news came asks for it. An edit of the lab's own scripts starts the server again (keep). Tests: test/dev.test.mjs.
+import { fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
@@ -14,8 +15,8 @@ import { isIP } from 'node:net';
 import { hostname } from 'node:os';
 import { dirname, extname, join, posix, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { Worker } from 'node:worker_threads';
+import { readArgs } from './lib/cli.mjs';
 import { compiler, SCRIPT } from './lib/compile.mjs';
 import { decode } from './lib/refs.mjs';
 import { deviceOf } from './lib/screens.mjs';
@@ -202,7 +203,7 @@ export async function serveLab(root, { port = 1234, host = false, log = console.
     }
     for (const [path, { page }] of pages) {
       const redrawn = [...page.devices].some(([file, said]) => hit(file) && deviceChanged(path, file, said)); // of a screen it shows, a canvas has the device only
-      if (redrawn || [...page.files].some(hit) || hitIn(page.assets) || arrived(page.missing)) reload.add(path);
+      if (redrawn || [...page.files].some(hit) || hitIn(page.assets) || arrived(page.missing) || !lab.holds(page)) reload.add(path);
     }
     for (const path of failed) reload.add(path);
     for (const file of changed) if (file.endsWith('.html')) reload.add(lab.from(file)); // also one that did not exist
@@ -364,16 +365,57 @@ const findIndex = (/** @type {string} */ root) =>
   });
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const { values } = parseArgs({ options: { port: { type: 'string', short: 'p' }, host: { type: 'boolean' } } });
+  const { values } = readArgs(import.meta.url, { options: { port: { type: 'string', short: 'p' }, host: { type: 'boolean' } } });
+  if (values.port && !(/^\d+$/.test(values.port) && Number(values.port) < 65536)) {
+    console.error(`✗ --port ${values.port}: a number up to 65535`);
+    process.exit(2);
+  }
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const { url } = await serveLab(root, { ...values, port: values.port ? Number(values.port) : undefined });
-  console.log(`Design Lab: ${url}`);
-  // the workbench's own scripts are read once
-  for (const path of ['scripts', 'package.json'])
-    if (existsSync(join(root, path))) watch(join(root, path), { recursive: true }, () => again()).on('error', () => {});
-  let told = false;
-  const again = () => {
-    if (!told) console.log('The scripts of the lab changed: restart yarn dev to use them.');
-    told = true;
+  if (process.env.LAB_DEV_SERVER) {
+    // the server itself, started by the lines below
+    process.on('disconnect', () => process.exit());
+    const { url, port } = await serveLab(root, { ...values, port: values.port ? Number(values.port) : undefined });
+    process.send?.({ url, port });
+  } else keep(root, process.argv.slice(2));
+}
+
+/** The server runs in a process of its own, so that an edit of the workbench's scripts, which are read once, starts it again: at the same
+ *  address, and the open pages load again by themselves. One that does not start says why and waits for the next edit.
+ * @param {string} root @param {string[]} args */
+function keep(root, args) {
+  /** @type {import('node:child_process').ChildProcess | undefined} */
+  let server;
+  let known = '';
+  let edited = false;
+  const start = () => {
+    edited = false;
+    server = fork(fileURLToPath(import.meta.url), args, { env: { ...process.env, LAB_DEV_SERVER: '1' } });
+    server.on('message', (/** @type {{ url: string, port: number }} */ { url, port }) => {
+      console.log(known ? 'The scripts of the lab changed: started again.' : `Design Lab: ${url}`);
+      if (known !== url && known) console.log(`Design Lab: ${url}`);
+      known = url;
+      args = [...args.filter((a, i) => !/^(-p|--port)/.test(a) && !/^(-p|--port)$/.test(args[i - 1] ?? '')), '--port', String(port)];
+    });
+    server.on('exit', (code) => {
+      server = undefined;
+      if (edited) return start();
+      if (!known) process.exit(code ?? 1);
+      console.log('✗ The lab stopped. It starts again after the next edit of its scripts.');
+    });
   };
+  /** @type {NodeJS.Timeout | undefined} */
+  let soon;
+  const again = () => {
+    clearTimeout(soon);
+    soon = setTimeout(() => {
+      edited = true;
+      if (server) server.kill();
+      else start();
+    }, 300); // an editor, or an agent, changes several at once
+  };
+  watch(join(root, 'scripts'), { recursive: true }, again).on('error', () => {});
+  // by its folder: an editor saves a file by putting a new one in its place, and a watch on the file itself stays with the old one
+  watch(root, (_, name) => name === 'package.json' && again()).on('error', () => {});
+  for (const signal of /** @type {const} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) process.on(signal, () => process.exit());
+  start();
 }

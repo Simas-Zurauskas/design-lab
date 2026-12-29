@@ -29,9 +29,14 @@ test('locals, conditions, loops and parts in parts', (t) => {
   assert.deepEqual([...parts.expand(put('list')).files], [join(src, 'components/list.html')]);
 });
 
-test('a part without a body goes in as written; every copy is one of its own', (t) => {
-  const { say, parts } = lab(t, { raw: '<p>{{ this.x }}</p>', plain: '<p class="a">1</p>' });
-  assert.equal(say(put('raw', '')), '<p>{{ this.x }}</p>');
+test('a part without a body has no locals, its fallbacks hold; every copy is one of its own', (t) => {
+  const { say, parts } = lab(t, {
+    raw: "<p>{{ this.x || 'none' }}</p>",
+    shown: '<!-- {{ this.x }} --><script>a = "{{ b }}"</script>',
+    plain: '<p class="a">1</p>',
+  });
+  assert.equal(say(put('raw', '')), '<p>none</p>');
+  assert.equal(say(put('shown', '')), '<!-- {{ this.x }} --><script>a = "{{ b }}"</script>');
   for (let i = 0; i < 4; i++) {
     const { nodes } = parts.expand(put('plain'));
     assert.equal(nodes[0].attrs.class, 'a');

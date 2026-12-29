@@ -44,6 +44,8 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn prettier --check scripts test src/_lab
       - run: yarn typecheck
       - run: yarn test
       - run: yarn build # smoke reads dist/

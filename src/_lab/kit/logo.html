@@ -1,0 +1,11 @@
+<!-- lab logo — one drawing tried everywhere it has to work: on light, on dark, in one colour, and small. On the Brand page, in a section with a
+     .rd-head. The first is the one `yarn export brand` writes: <name>.svg and .png at three sizes.
+     Locals: file (the drawing, a part with one <svg>, from src/), name (of its files), height (of the drawing here, default 88),
+     mono (opt. another drawing for one colour, when the shapes run into each other), sizes (heights in px, default 64, 32, 24, 16). -->
+<div class="kt-specs kt-logo" style="--kt-h: {{ this.height || 88 }}px">
+  <figure class="kt-spec"><div class="lab-specimen"><div data-lab-logo="{{ this.height || 88 }}" data-export="{{ this.name || 'logo' }}" data-export-as="svg png@1,2,3"><include src="{{ this.file }}">{}</include></div></div><figcaption><b>On light</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen" data-lab-ground="dark" data-theme="dark"><include src="{{ this.file }}">{}</include></div><figcaption><b>On dark</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen" data-one="black"><include src="{{ this.mono || this.file }}">{}</include></div><figcaption><b>One colour</b></figcaption></figure>
+  <figure class="kt-spec"><div class="lab-specimen" data-one="white" data-lab-ground="dark"><include src="{{ this.mono || this.file }}">{}</include></div><figcaption><b>One colour, reversed</b></figcaption></figure>
+  <figure class="kt-spec kt-sizes"><div class="lab-specimen"><each loop="s in (this.sizes || [64, 32, 24, 16])"><span style="--kt-h: {{ s }}px"><include src="{{ this.file }}">{}</include><small>{{ s }}</small></span></each></div></figure>
+</div>

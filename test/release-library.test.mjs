@@ -89,8 +89,8 @@ function library(/** @type {string} */ name, /** @type {(lab: string) => void} *
   }
   const styles = join(lab, 'src', 'styles.css');
   const css = readFileSync(styles, 'utf8');
-  const after = '@import "./design-system/system.css";';
-  assert.ok(css.includes(after), 'styles.css imports the design system');
+  const after = '@import "./_lab/lab.css";';
+  assert.ok(css.includes(after), 'styles.css imports the lab');
   writeFileSync(styles, css.replace(after, `${after}\n@import "./components/hifi/css/app.css";`));
   change(lab);
   return lab;

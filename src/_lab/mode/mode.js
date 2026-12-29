@@ -7,7 +7,7 @@
    core/lab.js). A frame's mode is the Mode switch's, else that of
    the nearest data-lab-mode around it (its figure, its group),
    else none: the page as written. The boards of the Components
-   canvas turn the same way. The switch is built here, on a page
+   canvas, the themed parts of a standard page and the pictures of a store listing turn the same way. The switch is built here, on a page
    that shows screens or such boards in a design with two modes or
    more, and remembered per page for the tab. A screen opened from a page opens in the mode its frame
    had there.
@@ -15,7 +15,7 @@
    those its stylesheet names, .r1-v01 { --theme-modes: day night },
    read from its board and from the body of its screens.
    Wireframes are gray and have none.
-   In the Design System document a block marked data-lab-each-mode
+   On the Design System page a block marked data-lab-each-mode
    is shown once per mode.
    Loaded by shell/controls.html and, on a screen opened on its
    own only, by screen/chrome.html. The lab's Light / Dark is
@@ -40,7 +40,11 @@
   let modes = [];
   let chosen = AS_SET;
   const frames = () => [...document.querySelectorAll('iframe')];
-  const boards = () => /** @type {HTMLElement[]} */ (section === 'components' ? [...document.querySelectorAll('[data-canvas] .lab-board')] : []);
+  const boards = () =>
+    /** @type {HTMLElement[]} */ ([
+      ...(section === 'components' ? document.querySelectorAll('[data-canvas] .lab-board') : []),
+      ...document.querySelectorAll('[data-lab-themed] .kt-ground, .kt-shot .lab-artboard'),
+    ]);
   const modeOf = (shown) => (chosen === AS_SET ? (shown.closest('[data-lab-mode]')?.getAttribute('data-lab-mode') ?? '') : chosen);
   const send = (frame) => {
     const mode = modeOf(frame);
@@ -74,10 +78,10 @@
     for (const block of document.querySelectorAll('[data-lab-each-mode]')) {
       const shown = modes.map((mode) => {
         const box = document.createElement('div');
-        box.className = 'ds-mode';
+        box.className = 'kt-mode';
         box.dataset.theme = mode;
         const name = document.createElement('p');
-        name.className = 'ds-label';
+        name.className = 'kt-mode-name';
         name.textContent = label(mode);
         box.append(name, block.cloneNode(true));
         return box;

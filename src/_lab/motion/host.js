@@ -1,12 +1,13 @@
 /* ============================================================
    LAB CHROME — motion, on the page that shows screens: the Motion
    control. In a section header (shell/controls.html): one button,
-   its options in a menu — speed, Full / Reduced, Replay — for
+   its options in a menu — speed, Replay — for
    every screen of the page at once. In the full-screen view
    (loaded by motion/screen.js): the transport, right in the row of
    the lab bar — play / pause, replay, a scrubber — with the same
    menu, plus Loop and Copy timings. All of it is built here, so no
-   screen carries it. Hidden until a screen says something moves.
+   screen carries it. While nothing moves that it can slow or replay,
+   the button is greyed out and says so; it wakes when something does.
    Speed and the rest are remembered per page for the tab; a section's
    full-screen views share theirs.
    <body data-lab-replay> replays each screen's opening when it comes
@@ -31,26 +32,26 @@
 
   field.className = 'lab-motion';
   field.dataset.labMotion = '';
-  field.hidden = true;
+  field.hidden = false;
+  field.toggleAttribute('data-nothing-timed', full);
   field.innerHTML =
     (full
       ? `<div class="lab-motion-transport" role="group" aria-label="Motion">
           <button type="button" class="lab-motion-icon" data-motion="toggle">
             ${icon('<g data-pause><path d="M9 6v12M15 6v12"/></g><path data-play d="M8 5.5v13l10.5-6.5z"/>')}</button>
           <button type="button" class="lab-motion-icon" data-motion="replay" aria-label="Replay" title="Replay what moved last">${REPLAY}</button>
-          <input type="range" min="0" max="0" step="10" value="0" aria-label="Time"><output></output><span data-untimed></span>
+          <input type="range" min="0" max="0" step="10" value="0" aria-label="Time"><output></output>
         </div>`
       : '') +
-    `<button type="button" class="lab-btn lab-motion-button" popovertarget="lab-motion-menu"><span>Motion</span>${icon('<path d="m6 9 6 6 6-6"/>')}</button>
-    <div id="lab-motion-menu" class="lab-motion-menu" popover role="group" aria-label="Motion">
+    `<button type="button" class="lab-btn lab-motion-button" popovertarget="lab-motion-menu" disabled><span>Motion</span>${icon('<path d="m6 9 6 6 6-6"/>')}</button>
+    <div id="lab-motion-menu" class="lab-menu lab-motion-menu" popover role="group" aria-label="Motion">
       ${options('motion-rate', 'Speed', { 1: '1×', 0.5: '0.5×', 0.25: '0.25×', 0.1: '0.1×' })}
       ${full ? options('motion-loop', 'At the end', { off: 'Stop', on: 'Loop' }) : ''}
-      ${options('motion-reduce', 'Motion', { off: 'Full', on: 'Reduced' })}
       <div class="lab-motion-notes" role="status"></div>
       <button type="button" class="lab-btn" data-motion="${full ? 'timings' : 'replay'}">${full ? 'Copy timings' : `${REPLAY}Replay all screens`}</button>
     </div>`;
   const $ = (/** @type {string} */ q) => /** @type {HTMLElement | null} */ (field.querySelector(q));
-  const button = $('.lab-motion-button');
+  const button = /** @type {HTMLButtonElement} */ ($('.lab-motion-button'));
   const notes = $('.lab-motion-notes');
 
   /* ---- the screens ---- */
@@ -65,8 +66,8 @@
 
   /* ---- settings ---- */
 
-  const set = { rate: 1, loop: false, reduce: false, watch: full };
-  const isDefault = () => set.rate === 1 && !set.reduce && !full;
+  const set = { rate: 1, loop: false, watch: full };
+  const isDefault = () => set.rate === 1 && !full;
   const share = (to = frames()) => {
     for (const f of to) Lab.post(f.contentWindow, 'motion:set', set);
   };
@@ -84,33 +85,47 @@
   const count = (/** @type {string} */ flag) => [...said.values()].filter((s) => s[flag]).length;
   const screens = (/** @type {number} */ n) => (full ? 'This screen' : n === 1 ? '1 screen' : `${n} screens`);
   const render = () => {
-    if (['moves', 'follows', 'scripted'].some(count) || !(set.rate === 1 && !set.reduce)) show();
-    button.firstElementChild.textContent = ['Motion', set.rate === 1 ? '' : `${set.rate}×`, set.reduce ? 'Reduced' : ''].filter(Boolean).join(' · ');
-    const [follows, scripted] = [count('follows'), count('scripted')];
+    const [moves, follows, scripted] = ['moves', 'follows', 'scripted'].map(count);
+    if (moves) name(set.rate === 1 ? 'Motion' : `Motion · ${set.rate}×`);
+    else {
+      clearTimeout(quiet);
+      if (opened) quiet = setTimeout(still, WAIT);
+    }
     const lines = [
       follows && `${screens(follows)} ${follows > 1 ? 'have' : 'has'} animations that follow scrolling. They are not slowed.`,
       scripted &&
         `${screens(scripted)} ${scripted > 1 ? 'are' : 'is'} moved by a script of ${scripted > 1 ? 'their' : 'its'} own. That motion is not slowed or replayed.`,
-      count('partial') &&
-        'Opened as a file, the lab can’t read its stylesheets. Classes with motion-reduce: and motion-safe: follow Reduced; prefers-reduced-motion rules in a stylesheet don’t. Open the lab from a server to see them.',
-      matchMedia('(prefers-reduced-motion: reduce)').matches && 'This device asks for reduced motion, so Full is reduced too.',
     ].filter(Boolean);
     if (notes.textContent !== lines.join('')) notes.replaceChildren(...lines.map((text) => Object.assign(document.createElement('p'), { textContent: text })));
   };
-  const show = () => {
-    if (!field.hidden) return;
-    field.hidden = false;
-    dispatchEvent(new Event('resize')); // a narrow full-screen window makes room for the transport (screen/viewer.js)
+  const WAIT = 600; // ms a screen has to start moving before the button says it does not
+  let quiet = 0;
+  let opened = false;
+  const name = (/** @type {string} */ says, why = '') => {
+    clearTimeout(quiet);
+    button.firstElementChild.textContent = says;
+    button.title = why;
+    button.disabled = !!why;
+    if (why && $('#lab-motion-menu').matches(':popover-open')) $('#lab-motion-menu').hidePopover();
   };
+  const still = () => {
+    if (count('moves')) return;
+    if (count('scripted')) name('Moved by a script', 'A script of its own moves it: there is nothing to slow or replay');
+    else if (count('follows')) name('Follows scrolling', 'What moves here follows scrolling: there is nothing to slow or replay');
+    else name('No motion', full ? 'Nothing moves on this screen' : 'Nothing moves on these screens');
+  };
+  addEventListener('load', () => {
+    opened = true;
+    render();
+  });
   setting('motion-rate', '1', (mode) => (set.rate = Number(mode)));
   if (full) setting('motion-loop', 'off', (mode) => (set.loop = mode === 'on'));
-  setting('motion-reduce', 'off', (mode) => (set.reduce = mode === 'on'));
 
   // every screen says hello when it opens (screen/bridge.js); one that has nothing to follow isn't answered
   Lab.on('canvas:hello', (d, e) => {
     const frame = frameOf(e.source);
     if (!frame) return;
-    said.delete(frame);
+    if (said.delete(frame)) render();
     if (!isDefault()) share([frame]);
   });
   Lab.on('motion:state', (d, e) => {
@@ -118,7 +133,7 @@
     if (!frame) return;
     const was = said.get(frame);
     said.set(frame, d);
-    if (!was || ['moves', 'follows', 'scripted', 'partial'].some((flag) => !was[flag] !== !d[flag])) render();
+    if (!was || ['moves', 'follows', 'scripted'].some((flag) => !was[flag] !== !d[flag])) render();
     if (full && 'total' in d) time(d);
     if (d.timings) copy(d.timings);
   });
@@ -135,17 +150,31 @@
   const scrubber = /** @type {HTMLInputElement | null} */ ($('input'));
   let scrubbing = false;
   const seconds = (/** @type {number} */ ms) => (ms / 1000).toFixed(2);
-  const time = (/** @type {{ time: number, total: number, playing: boolean, follows: boolean, scripted: boolean }} */ s) => {
+  const time = (/** @type {{ time: number, total: number, playing: boolean }} */ s) => {
     if (scrubber.max !== String(Math.ceil(s.total / 10) * 10)) scrubber.max = String(Math.ceil(s.total / 10) * 10);
     if (!scrubbing) scrubber.value = String(s.time);
     $('output').textContent = `${seconds(s.time)} / ${seconds(s.total)} s`;
-    $('[data-untimed]').textContent = s.scripted ? 'Moved by a script' : 'Follows scrolling';
     field.toggleAttribute('data-nothing-timed', !s.total);
     field.toggleAttribute('data-playing', s.playing);
     const label = s.playing ? 'Pause' : 'Play';
     const toggle = $('[data-motion="toggle"]');
     if (toggle.title !== label) toggle.setAttribute('aria-label', (toggle.title = label));
   };
+  // how long the bar is depends on the screen (steps, Mode, its devices), so whether there is room beside it is measured
+  const BUTTON = 136; // px of "Motion · 0.25×": choosing a speed must not move the menu away from the pointer
+  const place = () => {
+    const width = field.offsetWidth + Math.max(0, BUTTON - button.offsetWidth);
+    const end = Math.max(0, ...[...bar.children].filter((e) => e !== field).map((e) => e.getBoundingClientRect().right));
+    const under = end + 16 + width + 16 > innerWidth;
+    if (field.hasAttribute('data-lab-under') === under) return;
+    field.toggleAttribute('data-lab-under', under);
+    dispatchEvent(new Event('resize')); // the device makes room for it, or takes it back (screen/viewer.js)
+  };
+  if (full) {
+    addEventListener('resize', place);
+    const sizes = new ResizeObserver(place);
+    for (const e of [bar, field]) sizes.observe(e);
+  }
   scrubber?.addEventListener('input', () => ask('seek', Number(scrubber.value)));
   scrubber?.addEventListener('pointerdown', () => (scrubbing = true));
   for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => (scrubbing = false));

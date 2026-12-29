@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>In the water</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+  </style>
+</head>
+<body data-page="swim" class="bg-sea-deep font-body text-on-sea antialiased">
+  <!-- swim — one glance with wet hands: how long, how long is left, and one large button. The sea on the screen is the clock. -->
+  <div class="relative h-dvh overflow-hidden">
+    <main class="absolute inset-0">
+      <include src="components/hifi/clock.html">{"from": 504, "to": 720, "top": 190, "turn": "Halfway, 6 min"}</include>
+      <div class="relative text-ink dark:text-on-sea"><include src="components/status-bar.html">{"time": "13:48"}</include></div>
+      <div class="relative px-5 pt-4 text-center text-ink lg:pt-10 dark:text-on-sea">
+        <h1 data-say="out" class="font-display text-title font-semibold tracking-tight">Out by 13:52</h1>
+        <p class="mt-1 text-body">Gull Cove, 13°. Ana knows.</p>
+      </div>
+      <div class="absolute inset-x-0 bottom-0 px-5 pb-[50px] lg:pb-12"><div class="mx-auto max-w-[440px]"><include src="components/hifi/button.html">{"label": "I’m out", "kind": "you", "big": true, "opens": "out"}</include></div></div>
+    </main>
+  </div>
+  <dialog id="out" aria-labelledby="out-title" class="sk-sheet m-0 mt-auto w-full max-w-none rounded-t-card bg-surface p-6 pb-[42px] font-body text-ink lg:m-auto lg:w-[480px] lg:rounded-card lg:p-8">
+    <h2 id="out-title" class="font-display text-title font-semibold tracking-tight">9 minutes in 13°</h2>
+    <p class="mt-2 text-body text-ink-muted">Ana has your message. Get dry first, then warm.</p>
+    <h3 class="mt-7 mb-2.5 text-body font-semibold">How was it</h3>
+    <include src="components/hifi/choice.html">{"label": "How was it", "options": ["Too cold", "Good", "Too short"], "current": "Good"}</include>
+    <div class="mt-6"><include src="components/hifi/text-field.html">{"id": "note", "label": "A note for next time", "placeholder": "Bring the gloves"}</include></div>
+    <div class="mt-7"><include src="components/hifi/button.html">{"label": "Save the swim", "href": "screen-today.html"}</include></div>
+    <button type="button" commandfor="out" command="close" class="mt-2 -mb-3 h-12 w-full rounded-app text-body font-medium text-ink-muted hover:text-ink">I’m still in</button>
+  </dialog>
+  <script data-lab-script src="skerry.js"></script>
+  <script data-lab-script>
+    // the swim that was planned: its end, and the clock's length. Without a plan: in at 13:40 for 12 minutes
+    const minutes = Lab.state.get('minutes') ?? 12;
+    const start = Lab.state.get('start') ?? 820;
+    const put = (name, text) => (document.querySelector(name).textContent = text);
+    const passed = Math.min(504, minutes * 42); // where the picture of the swim stands: 8:24 of 12:00
+    const swum = Math.ceil(passed / 60);
+    addEventListener('DOMContentLoaded', () => {
+      const water = document.querySelector('.sk-clock');
+      water.style.setProperty('--to', String(minutes * 60));
+      water.style.setProperty('--from', String(passed));
+      put('[data-say="out"]', `Out by ${clock(start + minutes)}`);
+      put('[data-time]', clock(start + Math.floor(passed / 60)));
+      put('[data-turn]', `Halfway, ${minutes / 2} min`);
+      put('#out-title', `${swum} minutes in 13°`);
+      document.querySelector('#out a').addEventListener('click', () => Lab.state.set('swum', swum));
+    });
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // SYSTEM — `yarn verify`: the design rules of AGENTS.md and the problems of `yarn links`, one line each, nothing when all
 // is well:
 //   src/hifi/screen-02.html:14  token  text-red-500 is not a theme token — theme.css has primary, ink, …
-// `yarn verify <file> …` looks at those files only (a run without files also finds what an edit broke elsewhere), `--json`
+// `yarn verify <file or folder> …` looks at those files only (a run without files also finds what an edit broke elsewhere), `--json`
 // prints the problems as data. It is not called `yarn check`: Yarn has a command of that name, and it always passes.
 // Tailwind itself says what a class compiles to, through the stylesheet the build uses, so a colour from outside
 // theme.css is found in whatever utility it sits. That call (__unstable__loadDesignSystem) can change in any release:
@@ -12,17 +12,23 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import postcss from 'postcss';
 import { parser } from 'posthtml-parser';
+import { readArgs } from './lib/cli.mjs';
+import { FILLER } from './lib/filler.mjs';
 import { inlineIcons } from './lib/icons.mjs';
 import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
-import { BARE, BETWEEN } from './lib/refs.mjs';
-import { analyze, elements } from './links.mjs';
+import { BARE, BETWEEN, mapSrcset } from './lib/refs.mjs';
+import { analyze, devicesProblem, elements } from './links.mjs';
+import { isLaunch, mailOf, storeTexts } from './lib/launch.mjs';
+import { isFeature, isGray, isScreenPage, PART_PAGES, SCREEN_PAGES, STEPS } from './lib/pieces.mjs';
 
 const require = createRequire(import.meta.url);
 
 /** @typedef {{ file: string, line: number, rule: string, what: string }} Problem — `line` 0: the file as a whole */
 
 const read = (/** @type {string} */ path) => readFileSync(path, 'utf8');
+const ROUND = '`yarn new round` and `yarn new variant` write this layout: start from them, or copy a section of another round';
 const lineAt = (/** @type {string} */ text, /** @type {number} */ index) => {
   let line = 1;
   for (let i = text.indexOf('\n'); i >= 0 && i < index; i = text.indexOf('\n', i + 1)) line++;
@@ -177,6 +183,8 @@ export async function check(root, { only = null } = {}) {
   /** @type {Set<string>} */
   const tokens = new Set();
   const tailwind = dirname(require.resolve('tailwindcss/package.json'));
+  /** @type {string[]} */
+  const sheets = [];
   const sheet = (/** @type {string} */ id, /** @type {string} */ base) => {
     if (/^(https?:)?\/\//.test(id)) return { path: id, base, content: '' };
     const path = id === 'tailwindcss' ? join(tailwind, 'index.css') : id.startsWith('.') ? resolve(base, id) : require.resolve(id);
@@ -185,18 +193,46 @@ export async function check(root, { only = null } = {}) {
       return { path, base, content: '' };
     }
     const content = read(path);
-    if (!path.startsWith(tailwind)) for (const [, name] of content.matchAll(/--color-([\w-]+)\s*:/g)) tokens.add(name);
+    if (!path.startsWith(tailwind)) {
+      sheets.push(path);
+      for (const [, name] of content.matchAll(/--color-([\w-]+)\s*:/g)) tokens.add(name);
+    }
     return { path, base: dirname(path), content };
   };
   const entry = join(src, 'styles.css');
-  const design = await loadDesignSystem(sheet(entry, src).content, {
-    base: src,
-    loadStylesheet: async (id, base) => sheet(id, base),
-    loadModule: async (id, base) => {
-      const path = id.startsWith('.') ? resolve(base, id) : require.resolve(id);
-      return { path, base: dirname(path), module: (await import(pathToFileURL(path).href)).default };
-    },
-  });
+  let design;
+  try {
+    design = await loadDesignSystem(sheet(entry, src).content, {
+      base: src,
+      loadStylesheet: async (id, base) => sheet(id, base),
+      loadModule: async (id, base) => {
+        const path = id.startsWith('.') ? resolve(base, id) : require.resolve(id);
+        return { path, base: dirname(path), module: (await import(pathToFileURL(path).href)).default };
+      },
+    });
+  } catch (e) {
+    // one stylesheet that cannot be read, and no class can be judged: that is the one problem to say. Tailwind does not name the file
+    const [why] = (e instanceof Error ? e.message : String(e)).split('\n');
+    for (const path of sheets) {
+      try {
+        postcss.parse(read(path));
+      } catch (x) {
+        const { line = 0, reason = why } = /** @type {import('postcss').CssSyntaxError} */ (x);
+        report(path, line, 'css', `${reason} — no page has a style until this is mended`);
+      }
+    }
+    if (!problems.length) {
+      const name = why.match(/[`']([^`']+)[`']/)?.[1] ?? '';
+      const path = sheets.find((p) => name && read(p).includes(name)) ?? entry;
+      report(
+        path,
+        name && read(path).includes(name) ? lineAt(read(path), read(path).indexOf(name)) : 0,
+        'css',
+        `${why} — no page has a style until this is mended`,
+      );
+    }
+    return problems;
+  }
   /** @type {Map<string, string | null>} */
   const compiled = new Map();
   const cssOf = (/** @type {string} */ name) => {
@@ -218,7 +254,10 @@ export async function check(root, { only = null } = {}) {
   // ---- which colours a file may use: hi-fi reads tokens, a wireframe is gray, the rest (rounds, the design system) is free
   const mediumOf = (/** @type {string} */ path) => {
     const p = rel(path);
+    if (isFeature(p)) return isGray(p) ? 'gray' : /\/screen-|\/parts\/|\.css$/.test(p) ? 'token' : null;
     if (/^components\/hifi\/|^components\/index\.html$|^hifi\/(screen-[^/]*\.html$|.*\.css$)/.test(p)) return 'token';
+    // a round of logos or splashes has colours of its own, as Explorations (logo-studio, splash-studio write them)
+    if (/^(brand|emails|store|website)\/(?!(.*\/)?(round|splash|branding)\b|screen-s\d)/.test(p)) return 'token';
     if (/^components\/wf\/|^wireframes\/(screen-[^/]*\.html$|.*\.css$)/.test(p)) return 'gray';
     return null;
   };
@@ -306,11 +345,7 @@ export async function check(root, { only = null } = {}) {
     if (tag) return void report(path, at(part), 'include', `a <${tag}> in the locals of ${part}: they are text only`);
     if (!localsRead.has(part)) localsRead.set(part, expressionsIn(read(join(src, part))));
     const code = localsRead.get(part) ?? '';
-    if (!body) {
-      if (!code) return;
-      unexpanded.add(path);
-      return void report(path, at(part), 'template', `raw template code in the page — ${BARE}`);
-    }
+    if (!body) return;
     let locals;
     try {
       locals = JSON.parse(body.replace(/\n/g, ''));
@@ -348,6 +383,9 @@ export async function check(root, { only = null } = {}) {
   for (const path of files.filter((p) => p.endsWith('.css'))) {
     const text = read(path);
     // styles.css holds the wireframe kit's recipes and, around them, the rules of the content on the theme
+    const devices = rel(path) === 'theme.css' && text.replace(/\/\*[\s\S]*?\*\//g, (m) => ' '.repeat(m.length)).match(/--devices\s*:([^;}]*)/);
+    const off = devices && devicesProblem(devices[1]);
+    if (off) report(path, lineAt(text, devices.index ?? 0), 'device', `--devices: ${off}`);
     const kit = path === entry ? [text.indexOf('/* ==== wireframes'), text.indexOf('/* ==== end wireframes')] : [0, 0];
     checkCss(path, text, 1, (i) => (path === entry ? (i > kit[0] && i < kit[1] ? 'gray' : 'token') : mediumOf(path)));
   }
@@ -356,7 +394,7 @@ export async function check(root, { only = null } = {}) {
     const medium = mediumOf(path);
     const starts = [0];
     for (const m of text.matchAll(/\n/g)) starts.push(m.index + 1);
-    const isKit = /^(wireframes|components\/wf)\//.test(rel(path));
+    const isKit = /^wireframes\//.test(rel(path)) || medium === 'gray';
     if (/<html[\s>]/i.test(text) && !built.some((entry) => entry.test(rel(path))))
       report(path, 0, 'build', 'never built — a page is index.html, round-*.html or screen-*.html');
 
@@ -447,6 +485,26 @@ export async function check(root, { only = null } = {}) {
     }
     return iconErrors.get(name);
   };
+  /** the pictures, videos and sounds a tag loads from the lab */
+  const picturesOf = (/** @type {any} */ node) => {
+    if (!/^(img|source|video|audio)$/.test(node.tag ?? '')) return [];
+    /** @type {string[]} */
+    const urls = [];
+    const keep = (/** @type {string} */ url) => (urls.push(url.trim()), url);
+    for (const url of [node.attrs?.src, node.attrs?.poster]) if (url) keep(url);
+    if (node.attrs?.srcset) mapSrcset(node.attrs.srcset, keep);
+    return urls.filter((url) => url && !/^([a-z][\w+.-]*:|\/\/|#)|\{\{/i.test(url));
+  };
+  const isThere = (/** @type {string} */ page, /** @type {string} */ url) => {
+    const [file] = url.split(/[?#]/);
+    let name = file;
+    try {
+      name = decodeURI(file);
+    } catch {
+      // a stray %: the name as written
+    }
+    return existsSync(name.startsWith('/') ? join(src, name) : join(dirname(page), name));
+  };
   /** template code that would ship as text */
   const leftover = (/** @type {string} */ path, /** @type {any} */ node) => {
     const own = [
@@ -459,9 +517,77 @@ export async function check(root, { only = null } = {}) {
     if (!code && !tag) return;
     const needle = tag ? `<${node.tag}` : (code.match(/\{\{.*/)?.[0] ?? '{{');
     const between = Object.keys(node.attrs ?? {}).some((k) => k.includes('{{'));
-    const { file } = locate(path, needle);
-    const why = between ? BETWEEN : file === path ? 'only a part included with a body is expanded, never a page itself' : BARE;
+    const why = between ? BETWEEN : BARE;
     reportAt(path, needle, 'template', `raw template code in the page — ${why}`);
+  };
+
+  /** a page that only opens another one */
+  const sendsOn = (/** @type {{ node: any }[]} */ all) => all.some(({ node }) => node.attrs?.['http-equiv']?.toLowerCase() === 'refresh');
+  const hasClass = (/** @type {any} */ node, /** @type {string} */ name) => (node.attrs?.class ?? '').split(/\s+/).includes(name);
+  /** @typedef {{ node: any, ancestors: any[] }[]} All */
+  const holds = (/** @type {All} */ all, /** @type {any} */ block, /** @type {string} */ name) =>
+    all.some(({ node, ancestors }) => hasClass(node, name) && ancestors.includes(block));
+  /** every standard page but Explorations has the shared layout: a first card, then sections with a head @returns {boolean} */
+  const sharedLayout = (/** @type {string} */ path, /** @type {All} */ all) => {
+    const START = '`yarn new package`, `yarn new feature` and `yarn new component` write this layout';
+    const body = all.find(({ node }) => hasClass(node, 'lab-sheet-body'))?.node;
+    if (!body || !hasClass(body, 'rd-page')) {
+      report(path, 0, 'layout', `not on the shared layout, .lab-sheet-body.rd-page — ${START}`);
+      return false;
+    }
+    const blocks = all.filter(({ node, ancestors }) => hasClass(node, 'lab-sheet-section') && ancestors.includes(body)).map(({ node }) => node);
+    if (!blocks[0] || !holds(all, blocks[0], 'rd-over'))
+      reportAt(path, 'lab-sheet-section', 'layout', `the first section says what the page is, .rd-over — ${START}`);
+    for (const block of blocks)
+      if (holds(all, block, 'lab-screen') && !(hasClass(block, 'rd-dir') && holds(all, block, 'rd-head')))
+        reportAt(path, block.attrs.id ? `id="${block.attrs.id}"` : 'lab-sheet-section', 'layout', `a row of screens is a .rd-dir with a .rd-head — ${START}`);
+    return true;
+  };
+  /** Components, the wireframe Kit and a feature's page: a section for every part of its folder */
+  const partsPage = (/** @type {string} */ path, /** @type {All} */ all, /** @type {string} */ folder) => {
+    const under = (/** @type {any} */ block, /** @type {string} */ name) => holds(all, block, name);
+    const shown = new Set();
+    for (const { node } of all) {
+      const part = node.attrs?.['data-lab-part'];
+      if (part === undefined) continue;
+      shown.add(part);
+      if (!isPart(part)) reportAt(path, `"${part}"`, 'part', `${part}: no such file — the path starts at src/`);
+      if (!under(node, 'kt-rule')) reportAt(path, `"${part}"`, 'part', `${part} has no rule — <p class="kt-rule">, when to use it, in one line`);
+      if (!under(node, 'kt-spec')) reportAt(path, `"${part}"`, 'part', `${part} shows no state — a figure.kt-spec for each`);
+    }
+    const there = existsSync(join(src, folder)) ? readdirSync(join(src, folder)).filter((f) => f.endsWith('.html')) : [];
+    for (const f of there)
+      if (!shown.has(`${folder}/${f}`))
+        report(path, 0, 'part', `${folder}/${f} is not shown — add its <section data-lab-part>; yarn new component writes both`);
+    if (!isFeature(rel(path))) return;
+    const steps = all.find(({ node }) => 'data-lab-steps' in (node.attrs ?? {}))?.node.attrs['data-lab-steps'];
+    if (!STEPS.includes(steps))
+      reportAt(path, 'data-lab-steps', 'step', `${steps === undefined ? 'no step' : `"${steps}" is no step`} — data-lab-steps is one of ${STEPS.join(', ')}`);
+  };
+
+  /** a round page has the one layout (_lab/sheet/round.css): the overview, then each direction with its head */
+  const roundLayout = (/** @type {string} */ path, /** @type {All} */ all) => {
+    const has = hasClass;
+    const body = all.find(({ node }) => has(node, 'lab-sheet-body'))?.node;
+    if (!body) return;
+    if (!has(body, 'rd-page')) reportAt(path, 'lab-sheet-body', 'round', `without class rd-page the round is not laid out — ${ROUND}`);
+    const blocks = all.filter(({ node, ancestors }) => has(node, 'lab-sheet-section') && ancestors.includes(body)).map(({ node }) => node);
+    blocks.forEach((block, i) => {
+      const near = block.attrs.id ? `id="${block.attrs.id}"` : 'lab-sheet-section';
+      const shows = (/** @type {string} */ name) => holds(all, block, name);
+      if (i === 0 && !shows('rd-over')) reportAt(path, near, 'round', `the first section is the overview, .rd-over — ${ROUND}`);
+      if (!has(block, 'rd-sec')) reportAt(path, near, 'round', `a section of a round is .lab-sheet-section.rd-sec — ${ROUND}`);
+      else if (shows('lab-screen') && !shows('rd-grid') && !shows('rd-head'))
+        reportAt(path, near, 'round', `a direction starts with its number and name, .rd-head — ${ROUND}`);
+    });
+    for (const { node, ancestors } of all)
+      if (node.tag === 'style' && !ancestors.includes(body) && /position\s*:\s*(sticky|fixed)/.test((node.content ?? []).join('')))
+        reportAt(
+          path,
+          (node.content ?? []).join('').match(/position\s*:\s*(sticky|fixed)/)?.[0],
+          'round',
+          'nothing on a round page stays on top while it scrolls',
+        );
   };
 
   const sections = analyze(src, {
@@ -473,6 +599,30 @@ export async function check(root, { only = null } = {}) {
         const icon = node.attrs?.['data-lucide'];
         const wrong = icon && !icon.includes('{{') && iconError(icon);
         if (wrong) reportAt(path, icon, 'icon', wrong);
+        for (const file of picturesOf(node)) if (!isThere(path, file)) reportAt(path, file, 'file', `${file}: no such picture`);
+      }
+      if (/^explorations\/round-\d+\.html$/.test(rel(path))) roundLayout(path, all);
+      const parts =
+        isFeature(rel(path)) && /\/index\.html$/.test(rel(path)) ? `${rel(path).split('/')[0]}/parts` : PART_PAGES.find((p) => p.page === rel(path))?.folder;
+      const [section, name] = rel(path).split('/');
+      const front = name === 'index.html' && ([...SCREEN_PAGES, 'design-system'].includes(section) || isLaunch(section)) && !sendsOn(all);
+      if (front && SCREEN_PAGES.includes(section) && all.some(({ node }) => hasClass(node, 'lab-screen')))
+        report(path, 0, 'layout', 'screens are on a package page, round-<package>.html — `yarn new package` makes it');
+      else if ((parts || front || isScreenPage(rel(path))) && sharedLayout(path, all) && parts) partsPage(path, all, parts);
+      if (rel(path) === 'store/index.html')
+        for (const p of storeTexts(all.slice(0, 1).map((e) => e.node)).problems) reportAt(path, p.match(/^[\w-]+="[^"]*"/)?.[0], 'store', p);
+      if (/^emails\/screen-/.test(rel(path))) {
+        const mail = mailOf(read(path));
+        const missing = ['sender', 'subject', 'preview'].filter((name) => !mail?.[name]?.trim());
+        if (!mail)
+          report(
+            path,
+            0,
+            'mail',
+            'no mail window — first in <body> goes <include src="_lab/kit/mail.html">{"sender": …}</include>, the mail in the <main> after it',
+          );
+        else if (missing.length)
+          reportAt(path, '_lab/kit/mail.html', 'mail', `the mail has no ${missing.join(', no ')} — the inbox shows ${missing.length > 1 ? 'them' : 'it'}`);
       }
       if (!/^screen-/.test(rel(path).split('/')[1])) return; // boards repeat a part, and its ids, on purpose
       /** @type {Map<string, number>} */
@@ -491,7 +641,7 @@ export async function check(root, { only = null } = {}) {
         if (a.role === 'button' && node.tag !== 'button')
           reportAt(path, 'role="button"', 'control', `<${node.tag} role="button"> — use <button> or <a href> (rule 3)`);
       }
-      if (all.some(({ node }) => node.attrs?.['http-equiv']?.toLowerCase() === 'refresh')) return; // sends on to another page
+      if (sendsOn(all)) return;
       if (![...sources(path)].some((f) => read(f).includes('src="_lab/screen/chrome.html"')))
         report(path, 0, 'lab-line', `no lab line — the last thing in <body> is ${SCAFFOLD_LINE}`);
       if (!all.some(({ node }) => node.tag === 'title' && node.content?.join('').trim()))
@@ -502,7 +652,7 @@ export async function check(root, { only = null } = {}) {
     // a link or a name made of unexpanded {{ }} is the template problem again
     for (const p of section.problems.filter((x) => !x.what.includes('{{'))) reportAt(join(src, p.file), p.near, 'links', p.what);
     for (const s of section.unframed)
-      report(join(src, section.name, s.file), 0, 'canvas', 'on no canvas or round page — add its figure.lab-screen, or delete the file');
+      report(join(src, section.name, s.file), 0, 'canvas', 'on no page — add its figure.lab-screen (yarn new screen writes both), or delete the file');
   }
 
   for (const guide of [join(root, 'AGENTS.md'), join(root, 'CLAUDE.md')])
@@ -531,18 +681,36 @@ function changedSystemFiles(/** @type {string} */ root) {
     : []; // no git here: nothing to compare with
 }
 
+/** the places that still have the words `yarn new` wrote: no fault, and not finished */
+function notFilledIn(/** @type {string} */ root) {
+  const src = join(root, 'src');
+  return readdirSync(src, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.html'))
+    .map((e) => join(e.parentPath, e.name))
+    .flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .flatMap((line, i) => (Object.values(FILLER).some((words) => line.includes(words)) ? `${relative(root, file).split(sep).join('/')}:${i + 1}` : [])),
+    );
+}
+
 const AT_MOST = 50; // lines: past that a list is not read
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const args = process.argv.slice(2);
-  const only = args.filter((a) => !a.startsWith('--')).map((a) => resolve(a));
-  const wrong = args.find((a) => a.startsWith('--') && a !== '--json') ?? only.find((p) => !existsSync(p));
+  const { positionals, values } = readArgs(import.meta.url, { allowPositionals: true, options: { json: { type: 'boolean' } } });
+  const only = positionals.map((a) => resolve(a));
+  const wrong = only.find((p) => !existsSync(p));
   if (wrong) {
-    console.error(`✗ ${wrong}: no such ${wrong.startsWith('--') ? 'option' : 'file'} — yarn verify [file …] [--json]`);
+    console.error(`✗ ${wrong}: no such file — yarn verify [file or folder …] [--json]`);
     process.exit(2);
   }
-  const problems = await check(root, { only: only.length ? only : null });
-  if (args.includes('--json')) console.log(JSON.stringify(problems, null, 1));
+  const files = only.flatMap((p) => {
+    if (!statSync(p).isDirectory()) return p;
+    const inside = readdirSync(p, { withFileTypes: true, recursive: true }).filter((e) => e.isFile());
+    return inside.map((e) => join(e.parentPath, e.name));
+  });
+  const problems = await check(root, { only: only.length ? files : null });
+  if (values.json) console.log(JSON.stringify(problems, null, 1));
   else {
     for (const p of problems.slice(0, AT_MOST)) console.log(format(p));
     if (problems.length > AT_MOST) console.log(`… ${problems.length - AT_MOST} more: yarn verify <file> for one file, --json for all`);
@@ -552,5 +720,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.error(
       `Note: workbench files changed since the last commit: ${system.slice(0, 6).join(', ')}${system.length > 6 ? ` and ${system.length - 6} more` : ''}`,
     );
+  const open = only.length ? [] : notFilledIn(root);
+  if (open.length)
+    console.error(`Note: still the words of yarn new, write your own: ${open.slice(0, 6).join(', ')}${open.length > 6 ? ` and ${open.length - 6} more` : ''}`);
   if (problems.length) process.exitCode = 1;
 }

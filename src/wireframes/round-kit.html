@@ -18,153 +18,159 @@
         <include src="_lab/shell/controls.html"></include>
       </header>
 
-      <!-- LAB CHROME canvas: [data-canvas], [data-canvas-world] and every lab-* class are workbench components (_lab/canvas/).
-           The CONTENT here is the kit: a group per family, a board per part and state, each board captioned with the locals
-           it was given. -->
-      <div data-canvas class="lab-canvas" role="region" aria-label="Wireframe kit canvas">
-        <div data-canvas-world class="lab-canvas-world">
-        <div class="lab-row">
-          <div class="lab-board wf-board w-[820px]">
-            <h2>Kit</h2>
-            <p>The grayscale wireframe parts, <code>src/components/wf/*.html</code> — one part per file, its locals listed in its header comment — with their recipes in the <code>/* wireframes */</code> block of <code>src/styles.css</code>. Geometry and hierarchy follow the Design System's Layout part, in gray only.</p>
-            <p>Screens are built from these parts; a layout that repeats becomes a part (project parts are named for what they are, package-specific ones prefixed with their package). Each board: the part, then the locals it was given.</p>
-            <p><a href="index.html">← Overview</a></p>
-          </div>
+      <!-- The gray parts every wireframe is built from: a section per file of components/wf/, a figure per state. The cards, the
+           counts, "Used on" and the file line are filled in by the build. A new part: yarn new component <slug> "Name" --kit -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="kit">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Kit</h2></div>
+              <p class="rd-now">The gray parts every wireframe is built from. Screens include these files, so a change here shows on every one of them.</p>
+              <ul class="kt-cards" data-lab-parts></ul>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="button" data-lab-part="components/wf/button.html">
+            <header class="rd-head"><h2>Button</h2></header>
+            <p class="kt-rule">One primary button on a screen. A danger button never acts at once: it opens a question first.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/button.html">{"label": "Continue", "href": "#", "variant": "primary"}</include></div><figcaption><b>Primary</b> the one next step</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/button.html">{"label": "Not now", "href": "#"}</include></div><figcaption><b>Secondary</b> the way out</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/button.html">{"label": "Delete", "href": "#", "variant": "danger"}</include></div><figcaption><b>Danger</b> carries an icon and its verb</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/button.html">{"label": "Following", "toggle": true, "on": true, "small": true, "icon": "check"}</include></div><figcaption><b>Small, on</b> a choice that stays</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="text-field" data-lab-part="components/wf/text-field.html">
+            <header class="rd-head"><h2>Text field</h2></header>
+            <p class="kt-rule">The label stays in sight. An error says what to do, in words, in the place of the helper.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/text-field.html">{"label": "Email", "placeholder": "you@example.com", "helper": "We send a code there"}</include></div><figcaption><b>Empty</b> an example in gray and a helper</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/text-field.html">{"label": "Email", "value": "you@example", "error": "That is not an email address"}</include></div><figcaption><b>Error</b> a heavy edge and an icon</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="stepper" data-lab-part="components/wf/stepper.html">
+            <header class="rd-head"><h2>Stepper</h2></header>
+            <p class="kt-rule">A small number changed by a few presses. More than ten presses away, use a field.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><div class=""><include src="components/wf/stepper.html">{"label": "Minutes", "value": "12 min"}</include></div></div><figcaption><b>Always</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="chips" data-lab-part="components/wf/chips.html">
+            <header class="rd-head"><h2>Chips</h2></header>
+            <p class="kt-rule">Filters that switch on and off in place. They wrap, they do not scroll.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/chips.html">{"label": "Filter", "items": [{"label": "All", "on": true}, {"label": "Saved"}, {"label": "Recent"}]}</include></div></div><figcaption><b>One on</b> the others stay outlined</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="segmented" data-lab-part="components/wf/segmented.html">
+            <header class="rd-head"><h2>Segmented</h2></header>
+            <p class="kt-rule">One of two to four short options, all in sight.</p>
+            <div class="kt-specs">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/segmented.html">{"label": "Size", "options": ["Small", "Medium", "Large"], "current": "Medium"}</include></div><figcaption><b>Second chosen</b> changes the page in place</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="list-row" data-lab-part="components/wf/list-row.html">
+            <header class="rd-head"><h2>List row</h2></header>
+            <p class="kt-rule">The whole row is the target. The arrow is there only when it opens something.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/list-row.html">{"href": "#", "thumb": true, "title": "First item", "sub": "A line about it"}</include></div></div><figcaption><b>With a picture</b> opens the item</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/list-row.html">{"href": "#", "initials": "AB", "title": "Alex Brown", "value": "Admin"}</include></div></div><figcaption><b>Person</b> initials and a value</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/list-row.html">{"href": "#", "icon": "life-buoy", "title": "Help centre", "external": true}</include></div></div><figcaption><b>Leaves the app</b> another arrow</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/list-row.html">{"title": "Version", "value": "1.0"}</include></div></div><figcaption><b>Read only</b> no arrow, nothing to press</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="card" data-lab-part="components/wf/card.html">
+            <header class="rd-head"><h2>Card</h2></header>
+            <p class="kt-rule">For things chosen by their picture. By their name: a list row. The first of a list may be large.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/card.html">{"title": "First place", "value": "2 km", "state": "Open until 18:00", "sub": "A quiet line about it", "big": true}</include></div></div><figcaption><b>Large</b> the first of the list</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/card.html">{"title": "Second place", "value": "4 km", "state": "Closed today", "off": true, "sub": "A quiet line about it"}</include></div></div><figcaption><b>Cannot be chosen now</b> the line says why</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="toggle-row" data-lab-part="components/wf/toggle-row.html">
+            <header class="rd-head"><h2>Toggle row</h2></header>
+            <p class="kt-rule">A setting that takes effect at once. The row switches, not only the switch.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/toggle-row.html">{"label": "Notify me", "sub": "When it changes"}</include></div></div><figcaption><b>Off</b> with a second line</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5"><include src="components/wf/toggle-row.html">{"label": "Notify me", "on": true}</include></div></div><figcaption><b>On</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="figures" data-lab-part="components/wf/figures.html">
+            <header class="rd-head"><h2>Figures</h2></header>
+            <p class="kt-rule">Two to four numbers a person decides by. The name is under the number.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/figures.html">{"items": [{"value": "12", "label": "Open"}, {"value": "3", "label": "Late"}, {"value": "48", "label": "Done"}]}</include></div></div><figcaption><b>Three</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="chart" data-lab-part="components/wf/chart.html">
+            <header class="rd-head"><h2>Chart</h2></header>
+            <p class="kt-rule">A line over time, the stretch that matters, the chosen moment. What can be dragged is said in the note under the frame.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/chart.html">{"label": "A day", "values": [10, 14, 22, 34, 50, 66, 78, 84, 82, 72, 58, 42, 30], "marks": [{"at": 0, "label": "08:00"}, {"at": 100, "label": "20:00"}]}</include></div></div><figcaption><b>Shape</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="p-5"><include src="components/wf/chart.html">{"label": "A day", "values": [10, 14, 22, 34, 50, 66, 78, 84, 82, 72, 58, 42, 30], "from": 35, "to": 70, "at": 50, "marks": [{"at": 0, "label": "08:00"}, {"at": 35, "label": "12:10"}, {"at": 70, "label": "16:20"}]}</include></div></div><figcaption><b>Chosen</b> the stretch and the handle</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="section-header" data-lab-part="components/wf/section-header.html">
+            <header class="rd-head"><h2>Section header</h2></header>
+            <p class="kt-rule">Names a group in a long screen. At most one text action beside it.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="px-5 py-2"><include src="components/wf/section-header.html">{"title": "Items", "action": {"label": "See all", "href": "#"}}</include></div></div><figcaption><b>With an action</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="root-header" data-lab-part="components/wf/root-header.html">
+            <header class="rd-head"><h2>Root header</h2></header>
+            <p class="kt-rule">The large title of a screen a tab opens. Up to two icon actions.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/root-header.html">{"title": "Home", "actions": [{"icon": "plus", "label": "New item", "href": "#"}]}</include></div><figcaption><b>With an action</b></figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="nav-bar" data-lab-part="components/wf/nav-bar.html">
+            <header class="rd-head"><h2>Navigation bar</h2></header>
+            <p class="kt-rule">The top row of every other screen: back on a pushed one, close on a modal. 44 tall.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/nav-bar.html">{"back": "#", "title": "Settings", "actions": [{"icon": "share", "label": "Share", "href": "#"}]}</include></div><figcaption><b>Pushed</b> back, title, action</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/nav-bar.html">{"close": "#", "title": "New item"}</include></div><figcaption><b>Modal</b> close in the place of back</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="tabbar" data-lab-part="components/wf/tabbar.html">
+            <header class="rd-head"><h2>Tab bar</h2></header>
+            <p class="kt-rule">The top places of the app. 83 tall, at the bottom. Never together with a pinned bar.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="relative overflow-hidden" style="height:83px"><include src="components/wf/tabbar.html">{}</include></div></div><figcaption><b>First tab</b> the current one is no link</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="pinbar" data-lab-part="components/wf/pinbar.html">
+            <header class="rd-head"><h2>Pinned bar</h2></header>
+            <p class="kt-rule">Holds the next step on a long screen. When it cannot be pressed, it says why. 106 tall.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="relative overflow-hidden" style="height:106px"><include src="components/wf/pinbar.html">{"label": "Continue", "href": "#"}</include></div></div><figcaption><b>Ready</b></figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="relative overflow-hidden" style="height:138px"><include src="components/wf/pinbar.html">{"label": "Continue", "disabled": true, "helper": "Pick a size first"}</include></div></div><figcaption><b>Not yet</b> says what is missing</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><div class="relative overflow-hidden" style="height:106px"><include src="components/wf/pinbar.html">{"label": "Delete", "href": "#", "cancel": "#", "variant": "danger"}</include></div></div><figcaption><b>Paired</b> danger beside the way back</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="dialog" data-lab-part="components/wf/dialog.html">
+            <header class="rd-head"><h2>Dialog</h2></header>
+            <p class="kt-rule">A question before something is lost. The safe answer is always there.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><div class="relative overflow-hidden" style="height:360px"><include src="components/wf/dialog.html">{"title": "Remove this item?", "body": "You cannot undo this.", "label": "Remove", "href": "#", "cancel": "#", "danger": true}</include></div></div><figcaption><b>Danger</b> over the page</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="empty" data-lab-part="components/wf/empty.html">
+            <header class="rd-head"><h2>Empty state</h2></header>
+            <p class="kt-rule">Says how the place fills up and gives the one action that starts it. Also for done, gone and error.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground" style="--kt-zoom: 0.36"><include src="components/wf/empty.html">{"icon": "inbox", "title": "Nothing here yet", "body": "A line on how this fills up.", "action": "New item", "href": "#"}</include></div><figcaption><b>Empty</b> one action</figcaption></figure>
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/empty.html">{"icon": "wifi-off", "title": "You are offline", "body": "Check the connection and try again.", "action": "Try again", "href": "#", "secondary": {"label": "Go back", "href": "#"}, "big": true}</include></div><figcaption><b>Whole screen</b> with a second way out</figcaption></figure>
+            </div>
+          </section>
+          <section class="lab-sheet-section rd-sec" id="status" data-lab-part="components/wf/status.html">
+            <header class="rd-head"><h2>Status bar</h2></header>
+            <p class="kt-rule">The phone’s own bar, 47 tall. First on every screen.</p>
+            <div class="kt-specs kt-specs--phone">
+              <figure class="kt-spec"><div class="kt-ground"><include src="components/wf/status.html">{}</include></div><figcaption><b>Always</b></figcaption></figure>
+            </div>
+          </section>
         </div>
-        <div class="lab-row">
-        <section class="lab-group">
-          <h2 class="lab-group-title">Frame and bars</h2>
-          <div class="flex w-[1700px] flex-wrap items-start gap-10">
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">status — 47</p>
-              <div class=""><include src="components/wf/status.html"></include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">root-header — title + action</p>
-              <div class=""><include src="components/wf/root-header.html">{"title": "Home", "actions": [{"icon": "plus", "label": "New item", "href": "#"}]}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">nav-bar — back + title + action</p>
-              <div class=""><include src="components/wf/nav-bar.html">{"back": "#", "title": "Settings", "actions": [{"icon": "share", "label": "Share", "href": "#"}]}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">nav-bar — close (a modal)</p>
-              <div class=""><include src="components/wf/nav-bar.html">{"close": "#", "title": "New item"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">tabbar — 83, absolute bottom</p>
-              <div class=""><div class="relative overflow-hidden" style="height:83px"><include src="components/wf/tabbar.html">{"current": "home"}</include></div></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">pinbar — 102, absolute bottom</p>
-              <div class=""><div class="relative overflow-hidden" style="height:102px"><include src="components/wf/pinbar.html">{"label": "Continue", "href": "#"}</include></div></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">pinbar — disabled + helper</p>
-              <div class=""><div class="relative overflow-hidden" style="height:138px"><include src="components/wf/pinbar.html">{"label": "Continue", "disabled": true, "helper": "Pick a size first"}</include></div></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">pinbar — paired, danger</p>
-              <div class=""><div class="relative overflow-hidden" style="height:102px"><include src="components/wf/pinbar.html">{"label": "Delete", "href": "#", "cancel": "#", "variant": "danger"}</include></div></div>
-            </div>
-          </div>
-        </section>
-        <section class="lab-group">
-          <h2 class="lab-group-title">Rows and controls</h2>
-          <div class="flex w-[1700px] flex-wrap items-start gap-10">
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">section-header + action</p>
-              <div class="px-4 pb-2"><include src="components/wf/section-header.html">{"title": "Items", "action": {"label": "See all", "href": "#"}}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">list-row — thumb, link</p>
-              <div class="px-4"><include src="components/wf/list-row.html">{"href": "#", "thumb": true, "title": "First item", "sub": "A line about it"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">list-row — avatar + value</p>
-              <div class="px-4"><include src="components/wf/list-row.html">{"href": "#", "initials": "AB", "title": "Alex Brown", "value": "Admin"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">list-row — icon, external</p>
-              <div class="px-4"><include src="components/wf/list-row.html">{"href": "#", "icon": "life-buoy", "title": "Help centre", "external": true}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">list-row — read-only</p>
-              <div class="px-4"><include src="components/wf/list-row.html">{"title": "Version", "value": "1.0"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">toggle-row — off</p>
-              <div class="px-4"><include src="components/wf/toggle-row.html">{"label": "Notify me", "sub": "When it changes"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">toggle-row — on</p>
-              <div class="px-4"><include src="components/wf/toggle-row.html">{"label": "Notify me", "on": true}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">segmented</p>
-              <div class="p-4"><include src="components/wf/segmented.html">{"label": "Size", "options": ["Small", "Medium", "Large"], "current": "Medium"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">chips</p>
-              <div class="p-4"><include src="components/wf/chips.html">{"label": "Filter", "items": [{"label": "All", "on": true}, {"label": "Saved"}, {"label": "Recent"}]}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">button — primary</p>
-              <div class="p-4"><include src="components/wf/button.html">{"label": "Continue", "href": "#", "variant": "primary"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">button — secondary</p>
-              <div class="p-4"><include src="components/wf/button.html">{"label": "Not now", "href": "#"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">button — danger</p>
-              <div class="p-4"><include src="components/wf/button.html">{"label": "Delete", "href": "#", "variant": "danger"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">button — small toggle, on</p>
-              <div class="p-4"><include src="components/wf/button.html">{"label": "Following", "toggle": true, "on": true, "small": true, "icon": "check"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">text-field — placeholder + helper</p>
-              <div class="p-4"><include src="components/wf/text-field.html">{"label": "Email", "placeholder": "you@example.com", "helper": "We send a code there"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">text-field — error</p>
-              <div class="p-4"><include src="components/wf/text-field.html">{"label": "Email", "value": "you@example", "error": "That is not an email address"}</include></div>
-            </div>
-          </div>
-        </section>
-        </div>
-        <div class="lab-row">
-        <section class="lab-group">
-          <h2 class="lab-group-title">States and layers</h2>
-          <div class="flex w-[1700px] flex-wrap items-start gap-10">
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">empty</p>
-              <div class=""><include src="components/wf/empty.html">{"icon": "inbox", "title": "Nothing here yet", "body": "A line on how this fills up.", "action": "New item", "href": "#"}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">empty — big, with a second way out</p>
-              <div class=""><include src="components/wf/empty.html">{"icon": "wifi-off", "title": "You are offline", "body": "Check the connection and try again.", "action": "Try again", "href": "#", "secondary": {"label": "Go back", "href": "#"}, "big": true}</include></div>
-            </div>
-            <div class="lab-board w-[390px] bg-white font-sans text-gray-900">
-              <p class="border-b border-gray-200 px-4 py-2 font-mono text-[12px] text-gray-500">dialog — danger, over a page</p>
-              <div class=""><div class="relative overflow-hidden" style="height:360px"><include src="components/wf/dialog.html">{"title": "Remove this item?", "body": "You cannot undo this.", "label": "Remove", "href": "#", "cancel": "#", "danger": true}</include></div></div>
-            </div>
-          </div>
-        </section>
-        <section class="lab-group">
-          <h2 class="lab-group-title">Canvas</h2>
-          <div class="flex w-[1700px] flex-wrap items-start gap-10">
-            <div class="lab-board w-[440px] bg-gray-100 p-5">
-              <p class="mb-2 font-mono text-[12px] text-gray-600">note — under a frame on a package canvas</p>
-              <include src="components/wf/note.html">{"slug": "item", "text": "One line of what the frame shows.", "items": ["A skipped step, a handoff or an open question."], "rows": [["A variation", "What differs from the frame"], ["Another one", "What differs"]]}</include>
-            </div>
-          </div>
-        </section>
-        </div>
-        </div>
-        <include src="_lab/canvas/canvas.html"></include>
+        <include src="_lab/sheet/sheet.html"></include>
       </div>
     </main>
   </div>

@@ -17,29 +17,28 @@
         <include src="_lab/shell/controls.html"></include>
       </header>
 
-      <!-- LAB CHROME sheet: [data-lab-sheet] and the lab-* classes are workbench components (_lab/sheet/).
-           The CONTENT is the design-system document: a cover, a nav, then one <section class="ds-section"> per part in
-           design-system/parts/, styled by design-system/system.css (.ds-*, tokens only). Token values live only in
-           theme.css. Add a section: its part file, its <include> below, its link in the nav. -->
-      <div data-lab-sheet class="lab-sheet" role="region" aria-label="The design system">
-        <article class="ds-doc">
-          <include src="design-system/parts/overview.html"></include>
-
-          <nav class="ds-nav" aria-label="Design system">
-            <a href="#principles">Principles</a><a href="#color">Colour</a><a href="#type">Type</a><a href="#layout">Layout</a><a href="#components">Components</a><a href="#inclusive">Accessibility</a><a href="#implementation">Build</a>
-          </nav>
-
-          <include src="design-system/parts/principles.html"></include>
+      <!-- The rules of the look: one section.rd-sec per file of design-system/parts/, made of the shared pieces (_lab/kit/). Values live in
+           theme.css only and are read from there. The parts themselves are on Components. Add a section: its file and its include below. -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Design System</h2></div>
+              <p class="rd-now">The beach is the screen. Everything else is one line, one dot and a few words.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
           <include src="design-system/parts/color.html"></include>
           <include src="design-system/parts/type.html"></include>
           <include src="design-system/parts/layout.html"></include>
-          <include src="design-system/parts/components.html"></include>
+          <include src="design-system/parts/motion.html"></include>
+          <include src="design-system/parts/principles.html"></include>
           <include src="design-system/parts/accessibility.html"></include>
-          <include src="design-system/parts/implementation.html"></include>
-        </article>
+        </div>
         <include src="_lab/sheet/sheet.html"></include>
       </div>
     </main>
   </div>
+  <include src="_lab/kit/tokens.html"></include>
 </body>
 </html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design System — Design Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="design-system" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div>
+          <h1>Design System</h1>
+        </div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+
+      <!-- The rules of the look: one section.rd-sec per file of design-system/parts/, made of the shared pieces (_lab/kit/). Values live in
+           theme.css only and are read from there. The parts themselves are on Components. Add a section: its file and its include below. -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="overview">
+            <div class="rd-over">
+              <div class="rd-top"><h2>Design System</h2></div>
+              <p class="rd-now">Neutral stand-in values. The real ones come with the direction chosen in Explorations.</p>
+              <dl class="kt-facts" data-lab-facts></dl>
+            </div>
+          </section>
+          <include src="design-system/parts/color.html"></include>
+          <include src="design-system/parts/type.html"></include>
+          <include src="design-system/parts/layout.html"></include>
+          <include src="design-system/parts/principles.html"></include>
+          <include src="design-system/parts/accessibility.html"></include>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+  <include src="_lab/kit/tokens.html"></include>
+</body>
+</html>

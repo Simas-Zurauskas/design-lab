@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who comes along</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="wf-invite" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- invite — somebody is chosen by when they can be there; the time follows the choice. -->
+  <div class="wf-frame wf-frame--pinned">
+    <main class="wf-main">
+      <div class="wf-top">
+        <include src="components/wf/status.html">{"time": "13:36"}</include>
+        <include src="components/wf/nav-bar.html">{"back": "../hifi/screen-plan.html", "title": "Who comes along"}</include>
+      </div>
+      <div class="px-5">
+        <p class="mt-4 text-[17px]/6 text-gray-600">With Jonas at</p>
+        <p class="text-[44px]/[48px] font-bold tracking-tight tabular-nums">14:10</p>
+        <div class="mt-6"><include src="components/wf/chart.html">{"label": "The tide today, with the hours you both have", "values": [8, 10, 14, 20, 28, 38, 49, 59, 69, 78, 85, 90, 92, 91, 88, 83, 75, 66, 56, 45, 35, 26, 18, 12, 9], "from": 51.4, "to": 63.9, "at": 51.4, "height": 104, "marks": [{"at": 0, "label": "08:00"}, {"at": 47, "label": "14:10"}, {"at": 68, "label": "15:40"}, {"at": 100, "label": "20:00"}]}</include></div>
+        <div class="wf-rule mt-7">
+          <include src="components/wf/list-row.html">{"title": "Jonas", "sub": "From 14:10, by bike", "initials": "Jo", "value": "Chosen"}</include>
+          <include src="components/wf/list-row.html">{"title": "Rūta", "sub": "From 15:00, after work", "initials": "Rū"}</include>
+          <include src="components/wf/list-row.html">{"title": "Tom", "sub": "Not in town today", "initials": "To"}</include>
+          <include src="components/wf/list-row.html">{"title": "Send somebody a link", "icon": "link", "href": "#"}</include>
+        </div>
+      </div>
+    </main>
+    <include src="components/wf/pinbar.html">{"label": "Ask Jonas to come", "href": "screen-wf-together.html", "helper": "90 good minutes together"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

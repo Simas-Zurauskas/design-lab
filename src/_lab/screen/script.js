@@ -32,7 +32,11 @@
     get: (name) => Lab.memory.get('state')?.[name],
     set(name, value) {
       Lab.memory.set('state', { ...Lab.memory.get('state'), [name]: value });
-      if (Lab.hosted && used) Lab.post(window.parent, 'screen:changed');
+      if (!used) return;
+      Lab.memory.set('changed', true);
+      if (Lab.hosted) Lab.post(window.parent, 'screen:changed');
     },
   };
+  // back on the first screen of a flow with a value of the user's still kept: not how it opened
+  if (Lab.hosted && Lab.memory.get('changed')) addEventListener('load', () => setTimeout(() => Lab.post(window.parent, 'screen:changed')));
 })();

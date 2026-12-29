@@ -1,0 +1,9 @@
+<!-- wf tabbar — the app's top-level destinations, 83 tall (49 + 34 home indicator); last child of a .wf-frame--tabs.
+     The tabs are the PROJECT's: write them in the list below, once, and every screen follows. The current tab does nothing (aria-current); the
+     others are links. Locals: current ("home" | "search" | "profile"; default the first), and a href for each of the others by its id ("search": "screen-search.html"). -->
+<nav aria-label="Tabs" class="wf-tabbar">
+  <each loop="t, i in [{ id: 'home', label: 'Home', icon: 'house' }, { id: 'search', label: 'Search', icon: 'search' }, { id: 'profile', label: 'Profile', icon: 'circle-user-round' }]">
+    <if condition="this.current ? this.current === t.id : i === 0"><span aria-current="page" class="wf-tab"><i data-lucide="{{ t.icon }}" class="h-6 w-6"></i>{{ t.label }}</span></if>
+    <else><a href="{{ this[t.id] || '#' }}" class="wf-tab"><i data-lucide="{{ t.icon }}" class="h-6 w-6"></i>{{ t.label }}</a></else>
+  </each>
+</nav>

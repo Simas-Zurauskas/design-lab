@@ -1,0 +1,7 @@
+<!-- photo — a beach as it is: whole, edge to edge of its place, by day in the light mode. With `dusk`, the same view after sunset takes its place in
+     the dark mode; without one the photo is only dimmed. Locals: name (hifi/img/<name>.webp), dusk (opt.), alt (what is seen; none = decoration),
+     at (opt.: the part that stays in view, a CSS position). -->
+<div class="absolute inset-0 overflow-hidden">
+  <img src="../hifi/img/{{ this.name || 'cove' }}.webp" alt="{{ this.alt || '' }}" class="absolute inset-0 h-full w-full object-cover {{ this.dusk ? '' : 'dark:brightness-[0.62]' }}" style="object-position: {{ this.at || '50% 50%' }}">
+  <if condition="this.dusk"><img src="../hifi/img/{{ this.dusk ?? '' }}.webp" alt="" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 dark:opacity-100" style="object-position: {{ this.at || '50% 50%' }}"></if>
+</div>

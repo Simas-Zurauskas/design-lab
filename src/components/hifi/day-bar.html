@@ -1,0 +1,4 @@
+<!-- day-bar — the good hours of one day as a stretch of a bar, 8 to 20 o'clock; 8 tall, as wide as its place. Bars under each other share one scale, so
+     the days compare by themselves. The words beside it say the hours. Locals: from, to (none = no good hour), now (opt.: the hour it is, a tick),
+     i (opt.: its place in a list; it grows a moment after the one before). -->
+<span class="sk-bar" style="--i: {{ this.i || 0 }}" aria-hidden="true"><if condition="this.from"><span style="left: {{ (((this.from || 8) - 8) / 12 * 100).toFixed(2) }}%; right: {{ ((20 - (this.to || 20)) / 12 * 100).toFixed(2) }}%"></span></if><if condition="this.now"><i style="left: {{ (((this.now || 8) - 8) / 12 * 100).toFixed(2) }}%"></i></if></span>

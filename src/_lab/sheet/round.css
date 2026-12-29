@@ -1,0 +1,464 @@
+/* ============================================================
+   LAB CHROME — sheet: the layout of a round page (Explorations):
+   the overview, each direction's head, its board, its screens and
+   the compare strips, all in one column. One file for every round:
+   the lab loads it from sheet/round.css, a standalone round has it
+   written into the page. A page adds only its own sizes (--rd-w,
+   --rd-col, the zoom steps). Colors: the workbench's, never a
+   direction's.
+   ============================================================ */
+.rd-sec {
+  --rd-bg: var(--lab-bg, var(--mb-bg));
+  --rd-surface: var(--lab-surface, var(--mb-surface));
+  --rd-line: var(--lab-line, var(--mb-line));
+  --rd-line-strong: var(--lab-line-strong, var(--mb-line-strong));
+  --rd-text: var(--lab-text, var(--mb-text));
+  --rd-muted: var(--lab-muted, var(--mb-muted));
+  --rd-faint: var(--lab-faint, var(--mb-faint));
+  --rd-strong: var(--lab-strong, var(--mb-strong));
+  --rd-font: var(--lab-font, var(--mb-font));
+  --rd-accent: var(--mb-accent, rgb(var(--lab-accent)));
+}
+.rd-page.rd-page {
+  padding-inline: 32px;
+  overflow-x: clip;
+}
+.rd-sec {
+  width: var(--rd-col);
+  color: var(--rd-text);
+  font-family: var(--rd-font);
+}
+/* not in a part that is shown: it keeps its own */
+.rd-sec :is(h2, h3, p, ol, ul):where(:not(.kt-ground *, .kt-pic *)) {
+  margin: 0;
+}
+.rd-sec :is(.rd-over, .rd-head, figcaption) a {
+  color: inherit;
+}
+.rd-code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- overview: what is happening, then every direction ---- */
+.rd-over {
+  padding: clamp(18px, 3.2vw, 32px);
+  border-radius: 16px;
+  background: var(--rd-surface);
+  box-sizing: border-box;
+  container: rd-over / inline-size;
+}
+.rd-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+.rd-top h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.rd-top time {
+  flex: none;
+  color: var(--rd-faint);
+  font-size: 13px;
+  line-height: 20px;
+}
+.rd-sec .rd-now {
+  max-width: 64ch;
+  margin-top: 6px;
+  color: var(--rd-muted);
+  font-size: 17px;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+.rd-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 28px !important;
+  padding: 0;
+  list-style: none;
+}
+.rd-steps li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  background: linear-gradient(var(--rd-line), var(--rd-line)) 0 0 / 100% 4px no-repeat;
+  color: var(--rd-faint);
+}
+.rd-steps small {
+  display: block;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--rd-faint);
+}
+.rd-steps [data-step="done"] {
+  background-image: linear-gradient(var(--rd-strong), var(--rd-strong));
+  color: var(--rd-text);
+}
+.rd-steps [data-step="now"] {
+  background-image: linear-gradient(90deg, var(--rd-accent) 55%, var(--rd-line) 55%);
+  color: var(--rd-text);
+  font-weight: 700;
+}
+.rd-steps [data-step="now"] small {
+  color: var(--rd-text);
+  font-weight: 500;
+}
+.rd-list {
+  margin-top: 32px !important;
+  padding: 0;
+  list-style: none;
+}
+.rd-list > li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rd-line);
+}
+.rd-list .rd-n {
+  grid-row: span 3;
+  color: var(--rd-faint);
+  font-size: 14px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.rd-list h3 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 650;
+}
+.rd-list h3 a {
+  text-decoration: none;
+}
+.rd-list h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* a direction's own first screen, small, so its name can be put to a look */
+.rd-list > li:has(> .rd-pic) {
+  grid-template-columns: 32px auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  column-gap: 20px;
+}
+.rd-list > li:has(> .rd-pic) .rd-n {
+  margin-right: -8px;
+}
+.rd-pic {
+  grid-row: span 3;
+  grid-column: 2;
+  display: block;
+  width: 224px;
+  aspect-ratio: var(--rd-shape);
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--rd-line-strong);
+}
+.rd-pic[data-tall] {
+  width: 96px;
+  aspect-ratio: 3 / 4;
+}
+.rd-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.rd-live {
+  position: relative;
+  pointer-events: none;
+}
+.rd-live iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  border: 0;
+  transform-origin: 0 0;
+}
+.rd-list > li:has(> .rd-pic) :is(.rd-idea, .rd-links) {
+  grid-column: 3 / -1;
+}
+/* one that has no picture yet keeps the place for it, so every name stands on one line */
+@container rd-over (width >= 620px) {
+  .rd-list:has(.rd-pic) > li:not(:has(> .rd-pic)) {
+    grid-template-columns: 32px 224px minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+  .rd-list:has(.rd-pic[data-tall]) > li:not(:has(> .rd-pic)) {
+    grid-template-columns: 32px 96px minmax(0, 1fr) auto;
+  }
+  .rd-list:has(.rd-pic) > li:not(:has(> .rd-pic)) :is(h3, .rd-idea) {
+    grid-column-start: 3;
+  }
+}
+.rd-state {
+  justify-self: end;
+  color: var(--rd-muted);
+  font-size: 13px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.rd-state::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--rd-strong);
+}
+.rd-state[data-state="making"]::before {
+  background: var(--rd-accent);
+}
+.rd-state[data-state="waiting"]::before {
+  box-sizing: border-box;
+  border: 1.5px solid var(--rd-faint);
+  background: none;
+}
+.rd-list .rd-idea {
+  grid-column: 2 / -1;
+  max-width: 68ch;
+  color: var(--rd-muted);
+  font-size: 14px;
+  line-height: 21px;
+  text-wrap: pretty;
+}
+.rd-cost {
+  display: block;
+}
+.rd-cost b {
+  font-weight: 600;
+}
+.rd-list .rd-links {
+  grid-column: 2 / -1;
+  margin-top: 6px !important;
+}
+.rd-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 500;
+}
+.rd-links a {
+  text-decoration: underline;
+  text-decoration-color: var(--rd-line-strong);
+  text-underline-offset: 4px;
+}
+.rd-links a:hover {
+  text-decoration-color: currentColor;
+}
+.rd-links span {
+  color: var(--rd-faint);
+  font-weight: 400;
+}
+.rd-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rd-line);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--rd-muted);
+}
+.rd-foot h3 {
+  margin-bottom: 6px;
+  color: var(--rd-text);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 650;
+}
+.rd-foot ul {
+  padding: 0;
+  list-style: none;
+}
+.rd-foot li + li {
+  margin-top: 6px;
+}
+.rd-foot b {
+  color: var(--rd-text);
+  font-weight: 600;
+}
+@container rd-over (width < 620px) {
+  .rd-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rd-list .rd-n {
+    display: none;
+  }
+  .rd-list > li:has(> .rd-pic) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+  }
+  .rd-list .rd-pic {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .rd-list .rd-pic[data-tall] {
+    width: 96px;
+  }
+  .rd-list > li :is(.rd-idea, .rd-links).rd-idea,
+  .rd-list > li:has(> .rd-pic) :is(.rd-idea, .rd-links),
+  .rd-list > li > .rd-links {
+    grid-column: 1 / -1;
+  }
+  .rd-foot {
+    grid-template-columns: 1fr;
+  }
+  .rd-steps {
+    flex-direction: column;
+    gap: 0;
+  }
+  .rd-steps li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0 6px 16px;
+    background-size: 4px calc(100% - 4px);
+  }
+  .rd-steps [data-step="now"] {
+    background-image: linear-gradient(var(--rd-accent), var(--rd-accent));
+  }
+}
+
+/* ---- a direction: its head, then its board and screens. The head scrolls away with them: nothing on this page sticks ---- */
+.rd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rd-line-strong);
+}
+.rd-head h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rd-head h2 .rd-n {
+  margin-right: 6px;
+  color: var(--rd-faint);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* a small word, so a draft is never taken for the finished thing */
+.rd-tag {
+  color: var(--rd-muted);
+  font-size: 13px;
+  line-height: 32px;
+}
+.rd-head .rd-links {
+  margin-left: auto;
+  line-height: 32px;
+}
+.rd-dir > .rd-idea {
+  max-width: 68ch;
+  margin-top: 12px;
+  color: var(--rd-muted);
+  font-size: 15px;
+  line-height: 23px;
+  text-wrap: pretty;
+}
+.rd-dir > .rd-themes {
+  margin-top: 16px;
+}
+.rd-dir .rd-fit {
+  width: var(--rd-w);
+  margin-top: calc(28px / var(--k));
+  align-items: stretch;
+  gap: calc(76px / var(--k));
+}
+.rd-dir .rd-row {
+  gap: calc(76px / var(--k)) 40px;
+}
+.rd-dir :is(.rd-board, .rd-row figure) {
+  scroll-margin-top: calc((var(--rd-top, 0px) + 56px) / var(--k));
+}
+.rd-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--rd-muted);
+  zoom: calc(1 / var(--k));
+}
+.rd-label b {
+  color: var(--rd-text);
+  font-size: 15px;
+  font-weight: 650;
+}
+.rd-art {
+  zoom: calc(var(--rd-w) / var(--rd-board));
+}
+.rd-art > * {
+  border-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--rd-line-strong) !important;
+}
+.rd-dir figcaption {
+  gap: 10px !important;
+}
+.rd-dir figcaption a {
+  color: var(--rd-text);
+  font-size: 15px;
+  font-weight: 650;
+}
+.rd-kind {
+  flex: none;
+  color: var(--rd-muted);
+}
+
+/* no board above it: room for the first screen's name */
+.rd-fit > .rd-row:first-child {
+  margin-top: calc(36px / var(--k));
+}
+
+/* ---- compare: one screen, every direction, as wide as the rest ---- */
+.rd-sec .rd-lede {
+  max-width: 68ch;
+  margin: 6px 0 0;
+  color: var(--rd-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+.rd-cmp > h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.rd-cmp .rd-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+}
+.rd-cmp figcaption a::before {
+  content: attr(data-name);
+  color: var(--rd-text);
+  font-size: 14px;
+  font-weight: 600;
+}

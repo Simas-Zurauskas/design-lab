@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { mkdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveLab } from '../scripts/dev.mjs';
@@ -104,6 +105,15 @@ test('an edit reloads the pages made of the file and no other', async (t) => {
   assert.match((await get(url)).text, /later/);
   await seen;
   assert.ok(root);
+});
+
+test('a new screen reloads the open pages whose counts it changes, not every open page', async (t) => {
+  const nav = '<nav data-lab-nav></nav>';
+  const { get, edit } = await dev(t, { 'src/wireframes/index.html': page('W', nav), 'src/hifi/screen-c.html': page('C', '<p>c</p>') });
+  assert.match((await get('wireframes/index.html')).text, /title="3 screens"/);
+  await get('hifi/screen-c.html');
+  assert.deepEqual((await edit('hifi/screen-d.html', page('D', 'd'))).pages.sort(), ['hifi/screen-d.html', 'wireframes/index.html']);
+  assert.match((await get('wireframes/index.html')).text, /title="4 screens"/);
 });
 
 test('a token or a new class changes the stylesheet in place; the picture of a stylesheet reloads all', async (t) => {
@@ -247,7 +257,59 @@ test('a folder of parts that is renamed, and a stylesheet whose import is delete
   assert.ok(first.pages.includes('hifi/screen-c.html') || (await get('hifi/screen-c.html')).status === 500);
 });
 
+test('a stylesheet and its @import removed in one step: no later edit has to mend it', async (t) => {
+  const { get, edit, root, log } = await dev(t, {
+    'src/hifi/screen-c.html': page('C', '').replace('../styles', 'own'),
+    'src/hifi/own.css': '@import "./more.css";\n@import "./two.css";',
+    'src/hifi/more.css': '.more{color:red}',
+    'src/hifi/two.css': '.two{color:red}',
+  });
+  await get('hifi/screen-c.html');
+  await get(`hifi/${/own\.css\?v=\w+/.exec((await get('hifi/screen-c.html')).text)?.[0]}`);
+  rmSync(join(root, 'src/hifi/more.css'));
+  const { styles } = await edit('hifi/own.css', '@import "./two.css";');
+  const { text } = await get(`hifi/own.css?v=${styles['hifi/own.css']}`);
+  assert.match(text, /\.two/);
+  assert.doesNotMatch(text, /\.more|is not there/);
+  assert.doesNotMatch(log.join('\n'), /is not there/);
+});
+
 test('a picture or font with ?v= in its address is what it is', async (t) => {
   const { get } = await dev(t, {});
   assert.match((await get('hifi/img/b.png?v=2')).headers.get('content-type') ?? '', /image\/png/);
+});
+
+test('an edit of the lab’s own scripts starts the server again at the same address, and one that is broken waits for the next edit', async (t) => {
+  // `yarn dev` as it is run, on a copy of the scripts
+  const root = smallLab(t, { 'src/index.html': '<!doctype html><title>Lab</title><p>hello</p>' });
+  const here = join(dirname(fileURLToPath(import.meta.url)), '..');
+  for (const part of ['scripts', 'src/_lab']) cpSync(join(here, part), join(root, part), { recursive: true });
+  symlinkSync(join(here, 'node_modules'), join(root, 'node_modules'));
+  const dev = spawn(process.execPath, [join(root, 'scripts/dev.mjs'), '--port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '';
+  for (const stream of [dev.stdout, dev.stderr]) stream.on('data', (d) => (out += d));
+  t.after(() => dev.kill());
+  const heard = async (/** @type {RegExp} */ what) => {
+    for (const end = Date.now() + 8000; Date.now() < end; await new Promise((r) => setTimeout(r, 40))) if (what.test(out)) return out.match(what) ?? [];
+    throw new Error(`never said ${what}:\n${out}`);
+  };
+  const [, url] = await heard(/Design Lab: (\S+)/);
+  const types = join(root, 'scripts/lib/types.mjs');
+  const good = readFileSync(types, 'utf8');
+  writeFileSync(types, `${good}\n// edited\n`);
+  await heard(/started again/);
+  assert.match(await (await fetch(url)).text(), /hello/);
+  writeFileSync(types, 'const broken = ;');
+  await heard(/The lab stopped/);
+  out = '';
+  writeFileSync(types, good);
+  await heard(/started again/);
+  assert.match(await (await fetch(url)).text(), /hello/);
+  // package.json saved as an editor saves it, a new file in its place, and more than once
+  for (let i = 0; i < 2; i++) {
+    out = '';
+    writeFileSync(join(root, 'package.json.tmp'), readFileSync(join(here, 'package.json')));
+    renameSync(join(root, 'package.json.tmp'), join(root, 'package.json'));
+    await heard(/started again/);
+  }
 });

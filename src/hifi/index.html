@@ -2,32 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- High fidelity opens on its first package. The packages are round-<package>.html; their menu, parts/packages.html. -->
+  <meta http-equiv="refresh" content="0; url=round-sample.html">
   <title>High fidelity — Design Lab</title>
-  <link rel="stylesheet" href="../styles.css">
 </head>
-<body data-section="hifi" class="lab-page">
-  <div class="lab-shell">
-    <include src="_lab/shell/sidebar.html"></include>
-    <main class="lab-main">
-      <header class="lab-header">
-        <div>
-          <h1>High fidelity</h1>
-        </div>
-        <include src="_lab/shell/controls.html"></include>
-      </header>
-
-      <!-- LAB CHROME canvas: [data-canvas], [data-canvas-world] and every lab-* class are workbench
-           components (_lab/canvas/). The CONTENT here is only the arrangement — groups (a journey
-           each) → rows → screens. Add a screen = copy screen-01.html (the scaffold, not shown here)
-           and add a figure.lab-screen to a row. -->
-      <div data-canvas class="lab-canvas" role="region" aria-label="High fidelity canvas">
-        <div data-canvas-world class="lab-canvas-world">
-        </div>
-        <p class="lab-canvas-empty">Finished screens go here, in the design system’s colours and type. Ask an agent to draw wireframes in high fidelity, and name the screens.</p>
-        <include src="_lab/canvas/canvas.html"></include>
-      </div>
-    </main>
-  </div>
+<body>
+  <a href="round-sample.html">High fidelity — Skerry</a>
 </body>
 </html>

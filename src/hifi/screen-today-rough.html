@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today, too rough</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+    .beach { view-transition-name: beach; }
+  </style>
+</head>
+<body data-page="today-rough" class="bg-surface font-body text-ink antialiased">
+  <!-- today-rough — the same place on a day nobody should go in: the sentence says why, no hour is marked, nothing invites, and the next good day comes first. -->
+  <div class="@container/app relative h-dvh overflow-hidden">
+    <main class="absolute inset-0 overflow-y-auto pb-28 lg:left-60 lg:pb-14">
+      <section class="sk-hour sk-hour--in relative flex h-[728px] flex-col justify-between overflow-hidden pb-11 lg:h-[800px] lg:pb-14" style="--high: 14.17; --hour: 13.667" aria-label="Gull Cove, too rough today">
+        <div class="beach absolute inset-0"><include src="components/hifi/scene.html">{"rough": true, "wide": true, "enter": true, "at": "78% 50%", "alt": "Gull Cove in a storm: waves breaking over the low island"}</include></div>
+        <div class="sk-sky relative">
+          <include src="components/status-bar.html">{"time": "13:40"}</include>
+          <div class="px-5 pt-2 lg:px-12 lg:pt-9">
+            <div class="flex items-center justify-between">
+              <a href="screen-places.html" class="-ml-1 flex h-11 items-center gap-1 px-1 text-heading font-semibold">Gull Cove<i data-lucide="chevron-down" class="h-5 w-5"></i></a>
+              <button type="button" aria-pressed="false" aria-label="Tell me when it is good" class="sk-bell group -mr-2 flex h-11 w-11 items-center justify-center rounded-full transition-colors aria-pressed:bg-accent aria-pressed:text-on-accent"><i data-lucide="bell" class="h-6 w-6 group-aria-pressed:hidden"></i><i data-lucide="bell-ring" class="hidden h-6 w-6 group-aria-pressed:block"></i></button>
+            </div>
+            <h1 data-say="title" class="sk-rise mt-4 font-display text-hero font-semibold tracking-tight lg:mt-6 lg:text-[5.5rem]" style="--i: 1">Not today</h1>
+            <p data-say="why" class="sk-rise mt-2 text-heading lg:mt-4" style="--i: 2">Waves of two metres. Good again on Thursday</p>
+          </div>
+        </div>
+        <div class="relative text-on-sea">
+          <div class="h-[150px] lg:h-[170px]"><include src="components/hifi/tide.html">{"high": 14.17, "low": 0.8, "top": 3.1}</include></div>
+          <div class="px-5 pt-5 lg:flex lg:items-end lg:justify-between lg:gap-16 lg:px-12 lg:pt-7">
+            <div class="lg:w-[460px]"><include src="components/hifi/figures.html">{"items": [{"value": "2.1", "unit": " m", "label": "Waves"}, {"value": "13", "unit": "°", "label": "Water"}, {"value": "14", "unit": " m/s", "label": "Wind, west"}]}</include></div>
+            <div class="mt-5 lg:mt-0 lg:w-64"><include src="components/hifi/button.html">{"label": "See beaches that are good", "href": "screen-places.html", "kind": "sea"}</include></div>
+          </div>
+        </div>
+      </section>
+      <section class="relative -mt-6 rounded-t-card bg-surface px-5 pt-5 lg:px-12 lg:pt-8" aria-labelledby="next">
+        <div class="grid items-baseline gap-x-8 lg:grid-cols-[190px_1fr_150px]">
+          <h2 id="next" class="font-display text-heading font-semibold">Next days</h2>
+          <p class="mt-3 flex justify-between text-caption text-ink-muted tabular-nums lg:mt-0" aria-hidden="true"><span>08</span><span>12</span><span>16</span><span>20</span></p>
+        </div>
+        <ul class="divide-y divide-line">
+          <li><include src="components/hifi/day.html">{"day": "Tomorrow", "note": "Still rough", "i": 0}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Thursday", "hours": "13:10 to 14:40", "note": "Light wind, 13°", "from": 13.17, "to": 14.67, "i": 1}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Friday", "note": "Waves of two metres", "i": 2}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Saturday", "hours": "15:00 to 16:30", "note": "Cold and clear, 12°", "from": 15, "to": 16.5, "i": 3}</include></li>
+          <li><include src="components/hifi/day.html">{"day": "Sunday", "hours": "08:00 to 09:20", "note": "Calm, 12°", "from": 8, "to": 9.33, "i": 4}</include></li>
+        </ul>
+      </section>
+      <section class="mt-10 px-5 lg:mt-14 lg:px-12" aria-labelledby="here">
+        <h2 id="here" class="font-display text-heading font-semibold">At this beach</h2>
+        <ul class="mt-4 grid gap-5 lg:grid-cols-3 lg:gap-12">
+          <li class="flex gap-4"><i data-lucide="footprints" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">Go in from the grass side. The path is steep when it is wet.</p></li>
+          <li class="flex gap-4"><i data-lucide="mountain" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">Rocks lie just under the surface when the water is lower than a metre and a half.</p></li>
+          <li class="flex gap-4"><i data-lucide="wind" class="mt-0.5 h-6 w-6 flex-none text-ink-muted"></i><p class="text-body">East wind pushes away from the shore. Stay in on those days.</p></li>
+        </ul>
+      </section>
+    </main>
+    <include src="components/hifi/nav.html">{"current": "today", "places": "screen-places.html"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

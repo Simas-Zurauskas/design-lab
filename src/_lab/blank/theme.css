@@ -1,0 +1,74 @@
+/* ============================================================
+   THEME — single source of truth for all high-fidelity styling.
+   Swap this file (or its values) per project; the Design System
+   document and every hi-fi screen re-skin automatically.
+   `static` forces ALL tokens into the CSS output so the document
+   can read them even before a utility uses them.
+
+   Project: PROJECT_NAME. Neutral placeholder values: replace them
+   below with the project's real palette and type; keep the token
+   NAMES (screens and the Design System document reference them).
+   Name tokens for their job (primary, ink, line), never their hue.
+   The Design System page shows every colour here by itself: the
+   comment above a group is its heading, the one beside a colour
+   its job.
+   When the system outgrows one flat block, split it into tiers,
+   top to bottom: primitives (--<prefix>-<name>, raw values no
+   component reads) → roles (--color-<role>, what a theme sets) →
+   derived roles (color-mix of those: pressed, washes) → a part's
+   own (--<prefix>-<part>-*). Never reset Tailwind's defaults here
+   (--color-*: initial, --spacing, --font-sans …): the wireframes
+   and the Explorations rounds use them.
+
+   A second theme mode (dark, or any name): name them all below the
+   block, the one the block holds first, and give each other one
+   its values —
+     :root { --theme-modes: light dark; }
+     [data-theme="dark"] { color-scheme: dark; --color-surface: …; }
+   Every role in the block that differs, and every token computed
+   from one (color-mix), is written again. The lab then has a Mode
+   switch, and a figure or a group with data-lab-mode="dark" shows
+   its screens in that mode.
+
+   Its name: --project, below the block. The lab shows it over the
+   sidebar and in the browser's tab.
+   What it is designed for: --devices, beside it. One name
+   or several (src/_lab/core/tokens.css has them), the main one
+   first. A screen is one file that adapts; the lab shows it on
+   each, with a Phone | Desktop switch.
+   ============================================================ */
+@theme static {
+  /* brand */
+  --color-primary: #3b5bdb; /* The main action and what is selected */
+  --color-primary-strong: #2f49ae; /* Primary, pressed */
+  --color-on-primary: #ffffff; /* Words and icons on primary */
+  --color-accent: #64748b; /* A second voice, used sparingly */
+  --color-on-accent: #ffffff; /* Words and icons on accent */
+
+  /* surfaces */
+  --color-surface: #f7f7f8; /* The background of the app */
+  --color-surface-raised: #ffffff; /* Cards, sheets and fields */
+  --color-line: #e3e3e7; /* Dividers and outlines, never the only cue */
+
+  /* text */
+  --color-ink: #1a1a1c; /* Text and icons */
+  --color-ink-muted: #6b6b73; /* Secondary text and captions */
+
+  /* states */
+  --color-positive: #2e7d4f; /* Saved or done, always with words or an icon */
+  --color-danger: #c23a2b; /* Destructive or wrong, always with words and an icon */
+
+  /* typography — neutral system stacks; swap for the project's
+     real display / body faces */
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* shape */
+  --radius-app: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+:root {
+  --project: "PROJECT_NAME";
+  --devices: phone desktop;
+}

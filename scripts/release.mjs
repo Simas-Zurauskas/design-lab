@@ -17,6 +17,7 @@ import { dirname, extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { buildSite } from './build.mjs';
+import { help, wrongOption } from './lib/cli.mjs';
 import { mapCss, mapRefs, namesIn } from './lib/refs.mjs';
 import { zip } from './lib/zip.mjs';
 import {
@@ -590,6 +591,8 @@ export async function main(/** @type {string[]} */ argv, /** @type {string} */ r
     return releases.some((r) => r.damage) ? 1 : 0;
   }
   if (first === 'approve' || first === 'refuse') {
+    // the first word alone may be another release, and a refusal is recorded without a code that would tell
+    if (positionals.length > 2) stop(`One name, in quotes: yarn release ${first} "${positionals.slice(1).join(' ')}" …`);
     const { release, entry, notes } = recordAnswer({ root, answer: first === 'approve' ? 'approved' : 'refused', name: second, ...values });
     const titles = entry.except.map((k) => release.record?.screens.find((/** @type {any} */ s) => s.path === k).title);
     print(
@@ -646,12 +649,12 @@ export async function main(/** @type {string[]} */ argv, /** @type {string} */ r
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  help(import.meta.url);
   try {
     process.exit(await main(process.argv.slice(2), join(dirname(fileURLToPath(import.meta.url)), '..')));
   } catch (e) {
-    const wrongOption = e instanceof Error && 'code' in e && String(e.code).startsWith('ERR_PARSE_ARGS');
-    if (!(e instanceof Stop) && !wrongOption) throw e;
-    console.error(`✗ ${e.message}${wrongOption ? '\n  The commands: README.md, "Releases and approval"' : ''}`);
+    if (!(e instanceof Stop) && !wrongOption(e)) throw e;
+    console.error(`✗ ${/** @type {Error} */ (e).message}${wrongOption(e) ? '\n  The commands: README.md, "Releases and approval"' : ''}`);
     process.exit(1);
   }
 }

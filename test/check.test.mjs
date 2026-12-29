@@ -1,16 +1,23 @@
 // scripts/check.mjs — `yarn verify`: one case per rule, on small labs.
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { cpSync, rmSync, symlinkSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { check, classesIn } from '../scripts/check.mjs';
 import { LAB_LINE, smallLab } from './support/small-lab.mjs';
 
+const project = join(dirname(fileURLToPath(import.meta.url)), '..');
 const said = async (root, options) => (await check(root, options)).map((p) => `${p.file}${p.line ? `:${p.line}` : ''}  ${p.rule}  ${p.what}`);
-/** a hi-fi screen with this body, on its canvas */
+const FIRST = '<section class="lab-sheet-section rd-sec"><div class="rd-over"></div></section>';
+/** a section's front, on the shared layout and with nothing to report */
+const FRONT = `<div class="lab-sheet-body rd-page">${FIRST}</div>`;
+const FRAME = '<figure class="lab-screen"><figcaption><a href="screen-a.html">A</a></figcaption><iframe src="screen-a.html" title="A"></iframe></figure>';
+/** a hi-fi screen with this body, on the page of its package */
 const hifi = (body, more = {}) => ({
-  'src/hifi/index.html':
-    '<figure class="lab-screen"><figcaption><a href="screen-a.html">A</a></figcaption><iframe src="screen-a.html" title="A"></iframe></figure>',
+  'src/hifi/index.html': FRONT,
+  'src/hifi/round-one.html': `<div class="lab-sheet-body rd-page">${FIRST}<section class="lab-sheet-section rd-sec rd-dir"><header class="rd-head"></header>${FRAME}</section></div>`,
   'src/hifi/screen-a.html': `<title>A</title>\n${body}\n${LAB_LINE}`,
   ...more,
 });
@@ -60,6 +67,67 @@ test('a round may use any colour', async (t) => {
   assert.deepEqual(await said(smallLab(t, { 'src/explorations/index.html': '<b class="bg-red-500" style="color: #123456">x</b>' })), []);
 });
 
+test('a round page without the one layout fails, wherever it leaves it; with it, and for a compare strip, it passes', async (t) => {
+  const over = '<section class="lab-sheet-section rd-sec" id="over"><div class="rd-over"></div></section>';
+  const frame = '<div class="lab-screen"></div>';
+  const round = (sections, body = 'lab-sheet-body rd-page', head = '') => ({
+    'src/explorations/round-01.html': `${head}\n<div class="${body}">\n${sections}</div>`,
+  });
+  const dir = (inner, cls = 'rd-sec') => `${over}\n<section class="lab-sheet-section ${cls}" id="v01">${inner}</section>`;
+  const at = /^src\/explorations\/round-01\.html:/;
+  assert.match(await only(t, round(over, 'lab-sheet-body')), /round-01\.html:2 {2}round {2}without class rd-page/);
+  assert.match(await only(t, round('<section class="lab-sheet-section rd-sec" id="v01"></section>')), /:3 {2}round {2}the first section is the overview/);
+  assert.match(await only(t, round(dir(frame, ''))), /:4 {2}round {2}a section of a round/);
+  assert.match(await only(t, round(dir(frame))), /:4 {2}round {2}a direction starts with/);
+  const sticky = await only(t, round(over, undefined, '<style>.rd-head { position: sticky }</style>'));
+  assert.match(sticky, at);
+  assert.match(sticky, /round {2}nothing on a round page stays on top/);
+  assert.deepEqual(await said(smallLab(t, round(dir(`<header class="rd-head"></header>${frame}`)))), []);
+  assert.deepEqual(await said(smallLab(t, round(dir(`<div class="rd-grid">${frame}</div>`)))), []);
+});
+
+test('a page of parts keeps the shared layout and shows every part of its folder; a feature says its step', async (t) => {
+  const over = (inner = '') => `<section class="lab-sheet-section rd-sec"><div class="rd-over">${inner}</div></section>`;
+  const lay = (inner) => `<title>P</title><div class="lab-sheet-body rd-page">${inner}</div>`;
+  const shows = (part, rule = '<p class="kt-rule">When.</p>') => `<section data-lab-part="${part}">${rule}<figure class="kt-spec"></figure></section>`;
+  const part = 'components/hifi/x.html';
+  const page = (html) => ({ 'src/components/index.html': html, [`src/${part}`]: '<b>x</b>' });
+  assert.deepEqual(await said(smallLab(t, page(lay(over() + shows(part))))), []);
+  assert.match(await only(t, page(lay(shows(part)))), /layout {2}the first section says what the page is/);
+  assert.match(await only(t, page(lay(over()))), /part {2}components\/hifi\/x\.html is not shown/);
+  assert.match(await only(t, page(lay(over() + shows(part, '')))), /part {2}components\/hifi\/x\.html has no rule/);
+  assert.match(await only(t, page(lay(over() + shows(part) + shows('components/hifi/y.html')))), /part {2}components\/hifi\/y\.html: no such file/);
+  assert.match(await only(t, page('<title>P</title>')), /layout {2}not on the shared layout/);
+  const feature = (step) => ({ 'src/feature-x/index.html': lay(over(`<ol data-lab-steps="${step}"></ol>`)) });
+  assert.deepEqual(await said(smallLab(t, feature('Design'))), []);
+  assert.match(await only(t, feature('Doing')), /step {2}"Doing" is no step/);
+  const file = (name) => ({ [`src/feature-x/parts/${name}.html`]: '<b class="bg-gray-100">x</b>' });
+  assert.deepEqual(await said(smallLab(t, file('wf-a'))), []);
+  assert.match(await only(t, file('a')), /token {2}bg-gray-100 /);
+});
+
+test('a page of screens keeps the shared layout, and the front of its section only opens it', async (t) => {
+  const over = FIRST;
+  const lay = (inner) => `<title>P</title><div class="lab-sheet-body rd-page">\n${inner}</div>`;
+  const row = (cls, head = '<header class="rd-head"></header>') => `<section class="lab-sheet-section rd-sec ${cls}" id="one">${head}${FRAME}</section>`;
+  const at = (path, html) => ({
+    [`src/${path.split('/')[0]}/index.html`]: FRONT,
+    [`src/${path.split('/')[0]}/screen-a.html`]: `<title>A</title>${LAB_LINE}`,
+    [`src/${path}`]: html,
+  });
+  for (const path of ['wireframes/round-shop.html', 'hifi/round-shop.html']) {
+    assert.deepEqual(await said(smallLab(t, at(path, lay(over + row('rd-dir'))))), []);
+    assert.match(await only(t, at(path, lay(row('rd-dir')))), /layout {2}the first section says what the page is/);
+    assert.match(await only(t, at(path, lay(over + row('')))), /layout {2}a row of screens is a \.rd-dir/);
+    assert.match(await only(t, at(path, lay(over + row('rd-dir', '')))), /layout {2}a row of screens is a \.rd-dir/);
+    assert.match(await only(t, at(path, `<title>P</title>${FRAME}`)), /layout {2}not on the shared layout/);
+  }
+  assert.match(await only(t, { 'src/design-system/index.html': '<title>P</title>' }), /layout {2}not on the shared layout/);
+  assert.match(await only(t, at('hifi/index.html', lay(over + row('rd-dir')))), /layout {2}screens are on a package page/);
+  assert.deepEqual(await said(smallLab(t, { 'src/hifi/index.html': lay(over) })), []);
+  assert.deepEqual(await said(smallLab(t, { 'src/hifi/index.html': '<meta http-equiv="refresh" content="0; url=#">' })), []);
+});
+
 test('a renamed token or local fails where the old name is still used', async (t) => {
   const token = await only(
     t,
@@ -78,6 +146,12 @@ test('a renamed token or local fails where the old name is still used', async (t
   assert.equal(local, 'src/hifi/screen-a.html:3  include  components/hifi/button.html has no local "variant" — it reads kind, label');
 });
 
+test('a device the lab does not know is named in theme.css, with the line', async (t) => {
+  const theme = (devices) => ({ 'src/theme.css': `@theme static {\n  --color-ink: #1a1a1c;\n}\n:root {\n  --devices: ${devices};\n}` });
+  assert.deepEqual(await said(smallLab(t, theme('phone desktop'))), []);
+  assert.match(await only(t, theme('phone destkop')), /^src\/theme\.css:5 {2}device {2}.*destkop/);
+});
+
 test('a misspelled class names the token that was meant; a variant on a class of the project does nothing', async (t) => {
   assert.match(await only(t, hifi('<b class="bg-primry">x</b>')), /did you mean bg-primary\?$/);
   assert.match(
@@ -86,17 +160,35 @@ test('a misspelled class names the token that was meant; a variant on a class of
   );
 });
 
+test('a picture that is not there fails, in a part too; one from elsewhere is left alone', async (t) => {
+  assert.match(await only(t, hifi('<img src="img/a.webp" alt="">')), /^src\/hifi\/screen-a\.html:2 {2}file {2}img\/a\.webp: no such picture/);
+  assert.match(
+    await only(
+      t,
+      hifi('<include src="components/hifi/x.html">{"n": "b"}</include>', {
+        'src/components/hifi/x.html': `<img srcset="../hifi/img/{{ this.n || 'a' }}.webp 2x" alt="">`,
+      }),
+    ),
+    /img\/b\.webp: no such picture/,
+  );
+  assert.deepEqual(
+    await said(smallLab(t, hifi('<img src="img/50%25.png" alt=""><img src="data:image/gif;base64,R0lGOD" alt="">', { 'src/hifi/img/50%.png': 'x' }))),
+    [],
+  );
+});
+
 test('a script needs its marker, and a wireframe has none at all', async (t) => {
   assert.match(await only(t, hifi('<script>x()</script>')), /^src\/hifi\/screen-a\.html:2 {2}script {2}.*data-lab-script/);
   assert.match(await only(t, hifi('<b onclick="x()">x</b>')), /script {2}onclick=/);
   assert.deepEqual(await said(smallLab(t, hifi('<script data-lab-script>x()</script>'))), []);
-  for (const path of ['src/components/wf/x.html', 'src/wireframes/index.html'])
+  for (const path of ['src/components/wf/x.html', 'src/wireframes/parts/x.html'])
     assert.match(await only(t, { [path]: '<script data-lab-script>x()</script>' }), /script {2}a wireframe holds no <script>/);
 });
 
 test('template code that would ship as text fails, with the cause', async (t) => {
   const part = { 'src/components/hifi/x.html': `<p>\n{{ this.a || '' }}</p>` };
-  assert.match(await only(t, hifi('<include src="components/hifi/x.html"></include>', part)), /^src\/hifi\/screen-a\.html:2 {2}template {2}.*without a body/);
+  assert.deepEqual(await said(smallLab(t, hifi('<include src="components/hifi/x.html"></include>', part))), []);
+  assert.match(await only(t, hifi('<p>{{ this.a }}</p>')), /^src\/hifi\/screen-a\.html:2 {2}template {2}.*never a page itself/);
   assert.match(await only(t, hifi('<include src="components/hifi/x.html">{"a": "<b>1</b>"}</include>', part)), /a <b> in the locals/);
   assert.match(await only(t, hifi('<include src="components/hifi/x.html">{"a": 1,}</include>', part)), /^src\/hifi\/screen-a\.html:2 {2}include {2}.*not JSON/);
   assert.match(await only(t, hifi('<p>{{ name }}</p>')), /^src\/hifi\/screen-a\.html:2 {2}template {2}.*never a page itself/);
@@ -117,7 +209,7 @@ test('animation next to animation-timeline fails, in a stylesheet and in a <styl
 });
 
 test('a viewport breakpoint inside a board fails, on the board and below it; a container query passes', async (t) => {
-  const board = (cls, inner) => ({ 'src/hifi/index.html': `<div class="lab-board ${cls}"><p class="${inner}">x</p></div>` });
+  const board = (cls, inner) => ({ 'src/hifi/index.html': `${FRONT}<div class="lab-board ${cls}"><p class="${inner}">x</p></div>` });
   assert.match(await only(t, board('w-[390px] md:p-4', '')), /board {2}md:p-4/);
   assert.match(await only(t, board('w-[390px]', 'max-lg:hidden')), /board {2}max-lg:hidden/);
   assert.deepEqual(await said(smallLab(t, board('w-[390px]', '@md:p-4'))), []);
@@ -134,7 +226,7 @@ test('a screen needs the lab line, a title and unique ids that its labels reach'
 });
 
 test('a screen on no canvas fails the whole run, not a run on one file', async (t) => {
-  const root = smallLab(t, { 'src/hifi/index.html': '', 'src/hifi/screen-a.html': `<title>A</title>${LAB_LINE}` });
+  const root = smallLab(t, { 'src/hifi/index.html': FRONT, 'src/hifi/screen-a.html': `<title>A</title>${LAB_LINE}` });
   assert.match((await said(root)).join(), /^src\/hifi\/screen-a\.html {2}canvas/);
   assert.deepEqual(await said(root, { only: [join(root, 'src/hifi/screen-a.html')] }), []);
 });
@@ -148,13 +240,32 @@ test('the problems of yarn links come with a line, in the part that has them', a
   assert.match(await only(t, hifi('<a href="screen-b.html">B</a>')), /^src\/hifi\/screen-a\.html:2 {2}links {2}"B" links to screen-b\.html — no such page/);
 });
 
+test('a stylesheet that cannot be read is one problem, with its file and line, not a crash', async (t) => {
+  const css = (/** @type {Record<string, string>} */ files) => only(t, hifi('<p class="text-nothing">x</p>', files));
+  const styles = '@import "tailwindcss" source(none);\n@import "./theme.css";\n';
+  assert.match(await css({ 'src/theme.css': '@theme static {\n  --color-ink: #111;\n}\n}\n' }), /^src\/theme\.css:4 {2}css {2}Unexpected }/);
+  assert.match(await css({ 'src/styles.css': `${styles}.a { color: red` }), /^src\/styles\.css:3 {2}css {2}Unclosed block/);
+  assert.match(await css({ 'src/styles.css': `${styles}.a { @apply nope-1; }` }), /^src\/styles\.css:3 {2}css {2}.*`nope-1`/);
+  assert.match(await css({ 'src/styles.css': styles.replace('./', '') }), /^src\/styles\.css:2 {2}css {2}Cannot find module 'theme\.css' —/);
+  assert.match(await only(t, { 'src/store/index.html': '' }), /^src\/store\/index\.html {2}layout/); // nor an empty page
+});
+
+test('a folder means every file in it', (t) => {
+  const root = smallLab(t, { ...hifi('<p class="text-red-500">x</p>'), 'package.json': '{ "source": ["src/*/*.html"] }' });
+  for (const part of ['scripts', 'src/_lab']) cpSync(join(project, part), join(root, part), { recursive: true });
+  symlinkSync(join(project, 'node_modules'), join(root, 'node_modules'), 'junction');
+  const { status, stdout } = spawnSync(process.execPath, ['scripts/check.mjs', 'src/hifi'], { cwd: root, encoding: 'utf8' });
+  assert.match(stdout, /^src\/hifi\/screen-a\.html:2 {2}token {2}text-red-500/);
+  assert.equal(status, 1);
+});
+
 test('an unknown icon, a missing part, a stray radio, a page the build skips and a long AGENTS.md or CLAUDE.md fail', async (t) => {
   assert.match(await only(t, hifi('<i data-lucide="hose"></i>')), /:2 {2}icon {2}Unknown Lucide icon "hose"/);
   assert.match(await only(t, hifi('<include src="components/x.html"></include>')), /:2 {2}include {2}components\/x\.html: no such file/);
   assert.match(await only(t, hifi('<button role="radio" aria-checked="true">A</button>')), /control {2}role="radio" outside/);
   assert.match(await only(t, hifi('', { 'src/hifi/settings-v2.html': '<html></html>' })), /^src\/hifi\/settings-v2\.html {2}build/);
   for (const guide of ['AGENTS.md', 'CLAUDE.md'])
-    assert.match(await only(t, { 'src/hifi/index.html': '', [guide]: 'x'.repeat(20 * 1024 + 1) }), new RegExp(`^${guide} {2}size`));
+    assert.match(await only(t, { 'src/hifi/index.html': FRONT, [guide]: 'x'.repeat(20 * 1024 + 1) }), new RegExp(`^${guide} {2}size`));
 });
 
 test('classes are read out of an expression: its branches, not what it compares or what a word is glued to', () => {
@@ -187,4 +298,22 @@ test('a word in a class string of a part is not one of its locals', async (t) =>
   const part = { 'src/components/hifi/x.html': `<b class="{{ this.big ? 'text-lg' : '' }}">{{ this['label'] || '' }}</b>` };
   assert.match(await only(t, hifi('<include src="components/hifi/x.html">{"text": "Go"}</include>', part)), /has no local "text"/);
   assert.deepEqual(await said(smallLab(t, hifi('<include src="components/hifi/x.html">{"label": "Go", "big": true}</include>', part))), []);
+});
+
+test('the launch pages: theme colours in a mail, a mail that says who it is from, a store text within its limit', async (t) => {
+  const listing = (text) => ({ 'src/store/index.html': FRONT.replace('</div></section>', `</div></section><dl data-lab-store="App Store">\n${text}</dl>`) });
+  assert.deepEqual(await said(smallLab(t, listing('<div data-lab-text="name">Tern</div>'))), []);
+  assert.match(await only(t, listing(`<div data-lab-text="name">${'x'.repeat(31)}</div>`)), /^src\/store\/index\.html:2 {2}store {2}.*1 too many/);
+
+  const window = (locals) => `<include src="_lab/kit/mail.html">${JSON.stringify(locals)}</include>`;
+  const mail = (body) => ({
+    'src/_lab/kit/mail.html': "<!-- Locals: sender, subject, preview --><p>{{ this.sender || '' }}{{ this.subject || '' }}{{ this.preview || '' }}</p>",
+    'src/emails/index.html': `<div class="lab-sheet-body rd-page">${FIRST}<section class="lab-sheet-section rd-sec rd-dir"><header class="rd-head"></header>${FRAME}</section></div>`,
+    'src/emails/screen-a.html': `<title>A</title>\n${body}\n${LAB_LINE}`,
+  });
+  const whole = { sender: 'Tern', subject: 'Hello', preview: 'Hi' };
+  assert.deepEqual(await said(smallLab(t, mail(window(whole)))), []);
+  assert.match(await only(t, mail('<p>x</p>')), /mail {2}/);
+  assert.match(await only(t, mail(window({ ...whole, subject: undefined }))), /mail {2}.*no subject/);
+  assert.match(await only(t, mail(`${window(whole)}<p class="bg-orange-500">x</p>`)), /token {2}bg-orange-500/);
 });

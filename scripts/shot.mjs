@@ -2,31 +2,33 @@
 // wrong in it that a picture hides.
 //   yarn shot <section>/<slug> … [--full]             screens at their device size; --full: as long as they scroll
 //   … --mode dark                                     screens in a theme mode of theme.css
-//   yarn shot <section>/<page> ["Group title"]        a canvas, or one group of it zoomed in
+//   … --device desktop                                on this device only; without it a screen drawn for several is
+//                                                     pictured on each, and a page on its first
+//   yarn shot <section>/<page> ["Group title"]        a page of screens or its flow (wireframes/sample-flow), or one group of it (components/index "Button": one part)
 //   yarn shot --diff [<section> | <section>/<page>] … which screens changed since the last commit (--base <commit>: since
 //                                                     that one), before and after: scripts/lib/diff.mjs
 // Builds dist/ first, writes PNGs to process/shots/ and prints their paths, each followed by its page errors, missing
 // files, sideways overflow, broken images and targets under 24px. Tests: test/shot.test.mjs, and the checks named "shot" in scripts/smoke.mjs.
-/* global document, getComputedStyle, innerWidth, innerHeight -- inside tab.evaluate, which runs in the page */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+/* global document, DocumentTimeline, getComputedStyle, innerWidth, innerHeight -- inside tab.evaluate, which runs in the page */
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
 import { list } from './check.mjs';
 import { NoBrowser, serve, withBrowser } from './lib/browser.mjs';
+import { readArgs, Refused } from './lib/cli.mjs';
 import { build, checkOut, compare, comparePictures, name, page as diffPage, percent } from './lib/diff.mjs';
 import { inspect } from './lib/inspect.mjs';
+import { deviceOf } from './lib/screens.mjs';
+import { DEVICES } from './links.mjs';
 import { count, readFrames } from './release-state.mjs';
 
 /** @typedef {{ page: string, group?: string }} Shot page: its file under src/ */
 
-/** a wrong argument: the message says what would be right */
-export class Refused extends Error {}
 const isScreen = (/** @type {string} */ page) => /\/screen-[^/]*$/.test(page);
 
 /**
- * The pages meant by `args`: `wireframes/item` is a screen, `wireframes/round-sample` or `wireframes/sample` a canvas,
- * `hifi` that section's index; a text after a canvas is a group on it.
+ * The pages meant by `args`: `wireframes/item` is a screen, `wireframes/round-sample` or `wireframes/sample` a page
+ * of screens, `hifi` that section's index; a text after a page is a group on it.
  * @param {string} src @param {string[]} args @returns {Shot[]}
  */
 export function findPages(src, args) {
@@ -39,7 +41,7 @@ export function findPages(src, args) {
   for (const arg of args) {
     const [section, name = 'index'] = arg
       .replace(/^(\.\/)?src\//, '')
-      .replace(/\.html$/, '')
+      .replace(/\.html$|\/$/, '')
       .split('/');
     const page = [name, `screen-${name}`, `round-${name}`].map((f) => `${section}/${f}.html`).find((p) => all.includes(p));
     const last = shots.at(-1);
@@ -53,6 +55,10 @@ export function findPages(src, args) {
   }
   return shots;
 }
+
+/** the devices a built screen is drawn for, when there are several @returns {string[]} */
+const devicesOf = (/** @type {string} */ dist, /** @type {string} */ page) =>
+  /** @type {Record<string, string>} */ (deviceOf(readFileSync(join(dist, page), 'utf8')) || {})['data-lab-devices']?.split(' ') ?? [];
 
 /** the title among `names` that `group` means: itself, or the first that contains it */
 function findGroup(/** @type {string[]} */ names, /** @type {string} */ group, /** @type {string} */ page) {
@@ -74,9 +80,9 @@ export async function shoot(browser, base, { page, group }, { path, full, mode, 
   const context = await browser.newContext({
     viewport: screen ? { width: 390, height: 844 } : { width: 1600, height: 1000 },
     deviceScaleFactor: scale,
-    reducedMotion: 'reduce',
   });
   try {
+    if (device && !screen) await context.addInitScript((d) => localStorage.setItem('lab:device', d), device); // what the switch in the header keeps (device/device.js)
     const tab = await context.newPage();
     tab.setDefaultTimeout(15000);
     /** @type {Set<string>} */
@@ -122,13 +128,16 @@ export async function shoot(browser, base, { page, group }, { path, full, mode, 
         }, mode);
         if (!modes.includes(mode)) throw new Refused(`no theme mode "${mode}" on ${page} — ${modes.length ? `there is ${modes.join(', ')}` : 'it has none'}`);
       }
-      // ?bare still shows the lab's bar, and its scroll indicators flash when a page opens
-      await tab.addStyleTag({ content: '.lab-scroll-layer { display: none !important }' });
+      await tab.addStyleTag({ content: NO_BARS });
     } else if (group) {
-      const titles = tab.locator('.lab-group-title');
+      const titles = tab.locator('.lab-group-title, .rd-sec > .rd-head h2');
       const names = (await titles.allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
       const at = names.indexOf(findGroup(names, group, page));
-      await titles.nth(at).evaluate((t) => /** @type {HTMLElement} */ (t).click()); // it may lie outside the view, where a real click cannot reach
+      await titles.nth(at).evaluate((t) => {
+        const row = t.closest('.rd-sec'); // on a sheet: scrolled to. On a canvas a press zooms to it, and it may lie where a real click cannot reach
+        if (row) row.scrollIntoView({ block: 'start', behavior: 'instant' });
+        else /** @type {HTMLElement} */ (t).click();
+      });
     }
     if (full) {
       const more = await tab.evaluate(() =>
@@ -142,11 +151,25 @@ export async function shoot(browser, base, { page, group }, { path, full, mode, 
       await tab.setViewportSize({ width: size.width, height: Math.min(size.height + more, 8000) }); // a browser's picture has a largest size
     }
     await still(tab);
+    // what is measured is what the picture shows (animations: 'disabled' below): the end of what moves, a loop at rest
+    if (screen) await tab.evaluate(atRest);
     if (screen) for (const line of await tab.evaluate(inspect)) problems.add(line);
     const png = await tab.screenshot({ path, animations: 'disabled' });
     return { png, problems: [...problems] };
   } finally {
     await context.close();
+  }
+}
+
+/** ?bare still shows the lab's bar, and a screen's scroll indicators flash when it opens */
+export const NO_BARS = '.lab-scroll-layer { display: none !important }';
+
+/** in the page: every animation at its end, a loop at rest */
+export function atRest() {
+  for (const a of document.getAnimations()) {
+    if (!(a.timeline instanceof DocumentTimeline) || a.playState === 'paused') continue;
+    if (a.effect?.getComputedTiming().endTime === Infinity) a.cancel();
+    else a.finish();
   }
 }
 
@@ -194,24 +217,28 @@ export async function shootDiff(before, after, out, { base, wanted, mode }) {
   rmSync(out, { recursive: true, force: true });
   /** @type {(import('./lib/diff.mjs').Pictured)[]} */
   const pictured = [];
+  const drawn = changed.flatMap((c) => {
+    const on = devicesOf(join(after, 'dist'), c.key);
+    return on.length ? on.map((device) => ({ ...c, title: `${c.title}, ${device}`, device })) : [{ ...c, device: undefined }];
+  });
   if (changed.length) {
     mkdirSync(out, { recursive: true });
     const [then, now] = await Promise.all([before, after].map((lab) => serve(join(lab, 'dist'))));
     try {
       await withBrowser(async (browser) => {
-        const queue = changed.map((c, at) => ({ ...c, at }));
+        const queue = drawn.map((c, at) => ({ ...c, at }));
         const worker = async () => {
           const tab = await browser.newPage();
           for (let c = queue.shift(); c; c = queue.shift()) {
-            const id = fileName({ page: c.key });
+            const id = fileName({ page: c.key, group: c.device });
             const [a, b] = await Promise.all(
               [then, now].map((side, i) =>
-                shoot(browser, side.url, { page: c.key }, { path: join(out, `${id}-${i ? 'after' : 'before'}.png`), full: true, mode }),
+                shoot(browser, side.url, { page: c.key }, { path: join(out, `${id}-${i ? 'after' : 'before'}.png`), full: true, mode, device: c.device }),
               ),
             );
             const { share, png } = await comparePictures(tab, a.png, b.png);
             writeFileSync(join(out, `${id}-where.png`), png);
-            pictured[c.at] = { key: c.key, title: c.title, why: c.why, id, share };
+            pictured[c.at] = { key: c.key, title: c.title, why: c.why, device: c.device, id, share };
           }
         };
         await Promise.all([worker(), worker(), worker()]);
@@ -221,7 +248,9 @@ export async function shootDiff(before, after, out, { base, wanted, mode }) {
       now.close();
     }
   }
-  const found = { shown: pictured.filter((c) => c.share), same: pictured.filter((c) => !c.share), ...rest };
+  const shown = pictured.filter((c) => c.share);
+  const same = pictured.filter((c, i) => !shown.some((s) => s.key === c.key) && pictured.findIndex((p) => p.key === c.key) === i);
+  const found = { shown, same, ...rest };
   if (changed.length) writeFileSync(join(out, 'index.html'), diffPage(base, found));
   return found;
 }
@@ -252,8 +281,9 @@ async function diff(/** @type {string} */ root, /** @type {string[]} */ args, /*
   const base = `${rev} (${earlier.commit})`;
   const { shown, same, added, removed, total } = await shootDiff(earlier.lab, root, out, { base, wanted, mode });
   rmSync(earlier.lab, { recursive: true, force: true });
-  console.log(`${shown.length} of ${count(total, 'screen')} changed since ${base}`);
-  for (const c of shown) console.log([`${name(c.key)}  ${percent(c.share)} of the picture`, ...c.why.map((w) => `  ${w}`)].join('\n'));
+  console.log(`${new Set(shown.map((c) => c.key)).size} of ${count(total, 'screen')} changed since ${base}`);
+  for (const c of shown)
+    console.log([`${name(c.key)}${c.device ? ` (${c.device})` : ''}  ${percent(c.share)} of the picture`, ...c.why.map((w) => `  ${w}`)].join('\n'));
   for (const [says, list] of /** @type {const} */ ([
     ['New', added],
     ['Removed', removed],
@@ -266,14 +296,18 @@ async function diff(/** @type {string} */ root, /** @type {string[]} */ args, /*
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   try {
-    const { positionals, values } = parseArgs({
+    const { positionals, values } = readArgs(import.meta.url, {
       allowPositionals: true,
-      options: { full: { type: 'boolean' }, mode: { type: 'string' }, diff: { type: 'boolean' }, base: { type: 'string' } },
+      options: { full: { type: 'boolean' }, mode: { type: 'string' }, device: { type: 'string' }, diff: { type: 'boolean' }, base: { type: 'string' } },
     });
     if (values.diff || values.base) {
+      if (values.device) throw new Refused('--device does not go with --diff: a screen drawn for several devices is compared on each');
       await diff(root, positionals, values.base ?? 'HEAD', values.mode);
       process.exit();
     }
+    const { device } = values;
+    const names = DEVICES.filter((d) => d !== 'free');
+    if (device && !names.includes(device)) throw new Refused(`no device "${device}" — there is ${names.join(', ')}`);
     const shots = findPages(join(root, 'src'), positionals);
     if (!shots.length) throw new Refused('which page? yarn shot <section>/<slug> …, or yarn shot <section>/<page> "Group title"');
     const failed = await build(root);
@@ -287,9 +321,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     try {
       await withBrowser(async (browser) => {
         for (const shot of shots) {
-          const path = join(out, `${fileName(shot)}${values.mode ? `-${values.mode}` : ''}.png`);
-          const { problems } = await shoot(browser, url, shot, { path, full: values.full, mode: values.mode });
-          console.log([relative(root, path), ...problems.map((p) => `  ${p}`)].join('\n'));
+          const several = device || !isScreen(shot.page) ? [] : devicesOf(join(root, 'dist'), shot.page);
+          for (const on of several.length ? several : [device]) {
+            const path = join(out, `${[fileName(shot), on, values.mode, values.full && 'full'].filter(Boolean).join('-')}.png`);
+            const { problems } = await shoot(browser, url, shot, { path, full: values.full, mode: values.mode, device: on });
+            console.log([relative(root, path), ...problems.map((p) => `  ${p}`)].join('\n'));
+          }
         }
       });
     } finally {
@@ -297,8 +334,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     }
   } catch (e) {
     if (e instanceof Error && /browser has been closed/.test(e.message)) process.exit(130); // stopped by a signal, which closed it
-    const wrongOption = e instanceof Error && 'code' in e && String(e.code).startsWith('ERR_PARSE_ARGS');
-    if (!(e instanceof Refused || e instanceof NoBrowser) && !wrongOption) throw e;
+    if (!(e instanceof Refused || e instanceof NoBrowser)) throw e;
     console.error(`✗ ${e.message}`);
     process.exitCode = 2;
   }

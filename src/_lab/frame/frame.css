@@ -1,0 +1,125 @@
+/* ============================================================
+   LAB CHROME — frame: the device a screen stands in. One for the
+   whole lab: Explorations, Wireframes, High fidelity, a feature,
+   the flow, a review and the full-screen view draw the same phone
+   and the same browser window, and a screen that scrolls has the
+   same sign beside its name, and its device's own scrollbar (frame.js).
+   Sizes: core/tokens.css, by the device's name. Colors: the same
+   file only.
+   ============================================================ */
+
+/* the bezel (.phone-frame) around the live screen (.phone-screen): one edge for every device, a band of the same width and
+   color between two thin lines. A desktop's is a browser window: its top bar (--lab-window) is cut from the same band */
+.phone-frame {
+  position: relative;
+  box-sizing: content-box; /* the device size inside is the screen; the bezel is extra */
+  width: var(--lab-device-w);
+  height: var(--lab-device-h);
+  padding-top: var(--lab-window);
+  overflow: hidden;
+  border: var(--lab-bezel-w) solid var(--lab-bezel);
+  border-radius: var(--lab-bezel-r);
+  background-color: var(--lab-bezel);
+  box-shadow:
+    0 0 0 calc(1px / var(--k-rest, 1)) var(--lab-bezel-line),
+    var(--lab-lift, 0 24px 48px -16px var(--lab-shadow));
+}
+.phone-screen {
+  display: block;
+  width: var(--lab-device-w);
+  height: var(--lab-device-h);
+  border: 0;
+  border-radius: calc(var(--lab-bezel-r) - var(--lab-bezel-w));
+  background-color: #fff; /* under the screen while it loads */
+  box-shadow: 0 0 0 calc(1px / var(--k-rest, 1)) var(--lab-bezel-line);
+}
+[data-lab-device^="desktop"] .phone-frame {
+  background-image:
+    radial-gradient(circle at 16px 13px, var(--lab-bezel-dot) 5px, transparent 5.5px),
+    radial-gradient(circle at 34px 13px, var(--lab-bezel-dot) 5px, transparent 5.5px),
+    radial-gradient(circle at 52px 13px, var(--lab-bezel-dot) 5px, transparent 5.5px);
+}
+
+/* ---- the same screen on each of its devices (device/device.js): beside each other, under one name ---- */
+.lab-pair {
+  display: contents;
+}
+:root[data-lab-both] .lab-pair {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 40px;
+}
+/* the second one has no sign of its own: a desktop that scrolls shows its scrollbar */
+:root:not([data-lab-both]) [data-lab-twin],
+[data-lab-twin] > figcaption > a,
+[data-lab-twin^="desktop"] > figcaption > .lab-extent {
+  display: none;
+}
+
+/* ---- which screens scroll (frame.js): a mouse in a chip beside the name, and on a desktop a scrollbar that stays ---- */
+.lab-extent {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 20px;
+  border: 1px solid var(--lab-line-strong);
+  border-radius: 999px;
+  background-color: var(--lab-surface);
+  color: var(--lab-muted);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.lab-extent svg {
+  width: 18px;
+  height: 14px;
+}
+/* lit while the screen has the wheel */
+.lab-screen[data-lab-inside] > figcaption > .lab-extent {
+  border-color: var(--lab-strong);
+  background-color: var(--lab-strong);
+  color: var(--lab-on-strong);
+}
+/* a reset takes room only when there is something to reset; "Reset all" in the header is always there */
+.lab-screen > figcaption > [data-reset]:not(.lab-btn-alert) {
+  display: none;
+}
+/* the phone's thumb (screen/scroll-indicators.js), a little wider and always there; the room around it is for the pointer */
+.lab-rail {
+  position: absolute;
+  top: calc(var(--lab-window) + 6px / var(--k));
+  right: 0;
+  bottom: calc(6px / var(--k));
+  width: calc(14px / var(--k));
+  cursor: pointer;
+  touch-action: none;
+}
+.lab-rail > i {
+  position: absolute;
+  right: calc(3px / var(--k));
+  width: calc(4px / var(--k));
+  border-radius: 999px;
+  background-color: rgb(0 0 0 / 0.35);
+  box-shadow: 0 0 0 calc(1px / var(--k)) rgb(255 255 255 / 0.3); /* stays visible on dark designs */
+  transition: width 0.15s;
+}
+.lab-rail:is(:hover, :active) > i {
+  width: calc(7px / var(--k));
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+:is(.lab-screen, .lab-viewer-device):not([data-lab-extent="scrolls"]) :is(.lab-extent, .lab-rail),
+.lab-canvas[data-zoom="far"] .lab-rail {
+  display: none;
+}
+/* a scrollbar that stays is a computer's. A phone and a tablet have the thin one that shows while they scroll, drawn in the
+   screen itself (screen/scroll-indicators.js) */
+:is(.lab-screen, .lab-viewer-device):not([data-lab-device^="desktop"], [data-lab-device="free"]) .lab-rail {
+  display: none;
+}
+.lab-screen[data-lab-inside] > .phone-frame {
+  outline: calc(1px / var(--k)) solid var(--lab-faint);
+}

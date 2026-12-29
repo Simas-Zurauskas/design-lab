@@ -1,0 +1,212 @@
+/* ============================================================
+   LAB CHROME — mail: the window a mail is read in (kit/mail.html)
+   and a line of an inbox (.kt-inbox), in that window and on the
+   Emails page, where the build makes it. Colors: core/tokens.css;
+   in a screen the window follows the design's theme mode, on the
+   page the workbench's.
+   ============================================================ */
+
+/* ---- a line of an inbox: who, when, the subject, the first words; each cut where a phone and a desktop cut it ---- */
+.kt-inbox {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--lab-text);
+  font-family: var(--lab-font);
+  font-size: 15px;
+  line-height: 20px;
+  list-style: none;
+}
+.kt-inbox li {
+  display: grid;
+  grid-template: auto auto auto / 40px minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 12px 16px;
+}
+.kt-inbox li + li {
+  border-top: 1px solid var(--lab-line);
+}
+.kt-inbox i,
+.lab-mail-from i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lab-line);
+  color: var(--lab-muted);
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 600;
+}
+.kt-inbox i {
+  grid-row: 1 / 4;
+}
+.kt-inbox b,
+.kt-inbox span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kt-inbox b {
+  font-weight: 650;
+}
+.kt-inbox time {
+  color: var(--lab-faint);
+  font-size: 14px;
+}
+.kt-inbox span,
+.kt-inbox small {
+  grid-column: 2 / -1;
+}
+.kt-inbox small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--lab-faint);
+  font-size: 15px;
+}
+.kt-inbox[data-on="desktop"] li {
+  grid-template: auto / 40px 168px fit-content(420px) minmax(0, 1fr) auto;
+  align-items: center;
+}
+.kt-inbox[data-on="desktop"] :is(i, b, span, small, time) {
+  grid-column: auto;
+  grid-row: 1;
+}
+.kt-inbox[data-on="desktop"] small {
+  -webkit-line-clamp: 1;
+}
+.kt-inbox[data-on="desktop"] time {
+  order: 1;
+}
+
+/* on the Emails page: the phone's at a phone's width, the desktop's as wide as the rest */
+[data-lab-inbox] {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 22px;
+}
+[data-lab-inbox] .kt-inbox {
+  border: 1px solid var(--lab-line);
+  border-radius: 12px;
+  background: var(--lab-surface);
+}
+
+/* ---- the window ---- */
+body:has(> .lab-mail-head) {
+  background: var(--lab-mail-ground);
+}
+.lab-mail-list,
+.lab-mail-head {
+  --lab-text: var(--lab-mail-text);
+  --lab-muted: var(--lab-mail-muted);
+  --lab-faint: var(--lab-mail-muted);
+  --lab-line: var(--lab-mail-line);
+  background: var(--lab-mail-ground);
+  color: var(--lab-mail-text);
+  font-family: var(--lab-font);
+}
+.lab-mail-list {
+  display: none;
+}
+.lab-mail-tools {
+  display: flex;
+  gap: 26px;
+  padding: 14px 20px;
+  color: var(--lab-mail-muted);
+}
+.lab-mail-tools svg {
+  width: 22px;
+  height: 22px;
+}
+.lab-mail-tools svg:first-child {
+  margin-right: auto;
+}
+.lab-mail-subject {
+  padding: 6px 20px 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.lab-mail-from {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 20px 18px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lab-mail-from p {
+  flex: 1;
+  min-width: 0;
+}
+.lab-mail-from b {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+}
+.lab-mail-from :is(span, time) {
+  color: var(--lab-mail-muted);
+}
+@media (width >= 1024px) {
+  body:has(> .lab-mail-head) {
+    display: grid;
+    grid-template: auto 1fr / 360px minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+  .lab-mail-list {
+    position: sticky;
+    top: 0;
+    display: block;
+    grid-row: 1 / 3;
+    box-sizing: border-box;
+    height: 100dvh;
+    border-right: 1px solid var(--lab-mail-line);
+  }
+  .lab-mail-list > p {
+    padding: 20px 20px 14px;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .lab-mail-list .kt-inbox {
+    background: var(--lab-mail-line);
+  }
+  .lab-mail-list .kt-inbox i {
+    background: var(--lab-mail-ground);
+  }
+  /* other people's mail */
+  .lab-mail-list > s {
+    display: block;
+    height: 92px;
+    border-bottom: 1px solid var(--lab-mail-line);
+    background:
+      radial-gradient(circle at 36px 34px, var(--lab-mail-line) 20px, transparent 20.5px),
+      linear-gradient(var(--lab-mail-line), var(--lab-mail-line)) 68px 18px / 120px 10px no-repeat,
+      linear-gradient(var(--lab-mail-line), var(--lab-mail-line)) 68px 40px / 220px 10px no-repeat,
+      linear-gradient(var(--lab-mail-line), var(--lab-mail-line)) 68px 62px / 176px 10px no-repeat;
+  }
+  .lab-mail-head,
+  body:has(> .lab-mail-head) > main {
+    grid-column: 2;
+  }
+  .lab-mail-tools {
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--lab-mail-line);
+  }
+  .lab-mail-tools svg:first-child {
+    display: none;
+  }
+  .lab-mail-subject {
+    padding: 26px 40px 0;
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .lab-mail-from {
+    padding: 16px 40px 24px;
+  }
+}

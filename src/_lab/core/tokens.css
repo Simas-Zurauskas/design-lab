@@ -25,11 +25,15 @@
   --lab-chip: #1f2937; /* canvas group titles */
   --lab-on-chip: #ffffff;
   --lab-accent: 59 130 246; /* hotspots, flow lines, focus rings — an rgb triplet: rgb(var(--lab-accent) / a) */
+  --lab-done: #15803d; /* a state that is drawn */
+  --lab-on-done: #ffffff;
   --lab-alert: #f59e0b; /* the dot on a lit reset */
   --lab-dot: rgb(0 0 0 / 0.18); /* canvas background dots */
   --lab-group: rgb(0 0 0 / 0.03); /* canvas group boxes */
   --lab-group-line: rgb(0 0 0 / 0.1);
-  --lab-bezel: #1f2937; /* phone frames */
+  --lab-bezel: #323b4a; /* the band around a screen, a desktop's top bar */
+  --lab-bezel-line: #222936; /* its two edges */
+  --lab-bezel-dot: #7f8a9b;
   --lab-shadow: rgb(0 0 0 / 0.25);
   /* asset boards (assets/assets.css): the grounds a mark is tried on and the guides over it — the same in the dark lab,
      which must not change what a mark is judged on */
@@ -37,9 +41,20 @@
   --lab-ground-dark: #111113;
   --lab-ground-check: #e3e4e8;
   --lab-guide: 236 72 153;
+  /* the window a mail is read in (kit/mail.css): it follows the design's theme mode, never the workbench's */
+  --lab-mail-ground: #ffffff;
+  --lab-mail-text: #1c1f24;
+  --lab-mail-muted: #5d6470;
+  --lab-mail-line: #e8eaee;
+}
+[data-theme="dark"] {
+  --lab-mail-ground: #16181c;
+  --lab-mail-text: #eceef1;
+  --lab-mail-muted: #a0a7b3;
+  --lab-mail-line: #2c3038;
 }
 
-/* The devices: a screen's viewport, and the bezel drawn around it (canvas and sheet frames, the full-screen viewer).
+/* The devices: a screen's viewport, and the bezel drawn around it (frame/frame.css).
    A screen names its own, <html data-lab-device="desktop">, and the build copies that to the figures that show it
    (scripts/lib/screens.mjs); a figure that names one keeps it. No name: the phone. Any other size is "free", with
    style="--lab-device-w: 1200px; --lab-device-h: 630px". scripts/links.mjs reads the names from here. */
@@ -49,6 +64,7 @@
   --lab-device-h: 844px;
   --lab-bezel-w: 6px;
   --lab-bezel-r: 46px;
+  --lab-window: 0px; /* a desktop's: the top bar of its browser window */
 }
 [data-lab-device="phone-small"] {
   --lab-device-w: 375px;
@@ -68,14 +84,14 @@
 [data-lab-device="desktop"] {
   --lab-device-w: 1440px;
   --lab-device-h: 900px;
-  --lab-bezel-w: 2px;
-  --lab-bezel-r: 12px;
+  --lab-bezel-r: 16px;
+  --lab-window: 28px;
 }
 [data-lab-device="desktop-small"] {
   --lab-device-w: 1280px;
   --lab-device-h: 800px;
-  --lab-bezel-w: 2px;
-  --lab-bezel-r: 12px;
+  --lab-bezel-r: 16px;
+  --lab-window: 28px;
 }
 [data-lab-device="free"] {
   --lab-bezel-w: 2px;
@@ -96,10 +112,14 @@
   --lab-chip: #2d333d;
   --lab-on-chip: #e8eaed;
   --lab-accent: 96 165 250;
+  --lab-done: #4ade80;
+  --lab-on-done: #0b1a10;
   --lab-alert: #fbbf24;
   --lab-dot: rgb(255 255 255 / 0.16);
   --lab-group: rgb(255 255 255 / 0.03);
   --lab-group-line: rgb(255 255 255 / 0.1);
-  --lab-bezel: #3b414c;
+  --lab-bezel: #363c47;
+  --lab-bezel-line: #59616e;
+  --lab-bezel-dot: #6b7482;
   --lab-shadow: rgb(0 0 0 / 0.6);
 }

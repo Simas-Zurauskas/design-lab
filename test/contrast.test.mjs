@@ -34,6 +34,7 @@ for (const [name, t] of Object.entries(themes))
       Object.entries(fields).map(([on, field]) => ({ pair: `${ink} on ${on}`, ratio: contrast(rgb(t[ink]), field) })),
     );
     for (const on of ['strong', 'chip']) pairs.push({ pair: `on-${on} on ${on}`, ratio: contrast(rgb(t[`on-${on}`]), rgb(t[on])) });
+    pairs.push({ pair: 'done on surface', ratio: contrast(rgb(t.done), fields.surface) }); // the tick of a state in a note
     assert.deepEqual(
       pairs.filter((p) => !(p.ratio >= 4.5)),
       [],

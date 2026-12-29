@@ -12,6 +12,7 @@
 //   - a link, button, field, role="button" or role="switch" with no accessible name (AGENTS.md rule 4);
 //   - a caption or frame title out of step with the screen's <title>;
 //   - a data-lab-device that src/_lab/core/tokens.css does not have, or a "free" one without its size;
+//   - a data-lab-devices with a name that is no device;
 //   - a data-lab-mode that no --theme-modes under src/ names;
 //   - a button for a popover or a dialog that is not on the page, or that it cannot open;
 //   - a page the build can't expand (a throwing expression), and a screen-*.html in a subfolder, which is never built.
@@ -20,6 +21,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, basename, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readArgs } from './lib/cli.mjs';
 import { includer } from './lib/include.mjs';
 import { unescapeHtml as decode } from './lib/refs.mjs';
 
@@ -32,6 +34,14 @@ const deviceProblem = ({ 'data-lab-device': device, style = '' }) => {
   if (!DEVICES.includes(device)) return `data-lab-device="${device}" is no device — there is ${DEVICES.join(', ')}`;
   const sized = ['w', 'h'].every((side) => new RegExp(`--lab-device-${side}\\s*:\\s*[\\d.]+px`).test(style));
   return device === 'free' && !sized ? 'data-lab-device="free" needs its size: style="--lab-device-w: 1200px; --lab-device-h: 630px"' : null;
+};
+
+/** what is wrong with a list of devices — data-lab-devices, or --devices in theme.css (scripts/lib/screens.mjs) */
+export const devicesProblem = (/** @type {string} */ said) => {
+  const list = said.trim().split(/\s+/).filter(Boolean);
+  const wrong = list.find((d) => d === 'free' || !DEVICES.includes(d));
+  if (wrong) return `"${wrong}" is no device — there is ${DEVICES.filter((d) => d !== 'free').join(', ')}`;
+  return list.length ? null : 'no device named';
 };
 
 /** what is wrong with a button that opens or closes an overlay — `popovertarget`, or `commandfor` + `command` */
@@ -62,14 +72,16 @@ const themeModes = (src) =>
 export const isElement = (n) => n !== null && typeof n === 'object';
 const isMarkup = (n) => typeof n === 'string' && n.startsWith('<!'); // a comment or the doctype — not text
 
+const NOTE = '_lab/kit/note.html'; // a state in a note names the screen that draws it: a link of the design
+
 /**
- * A page of `src` as the build expands it (scripts/lib/include.mjs), but for this: lab chrome (`_lab/…`) is left out —
+ * A page of `src` as the build expands it (scripts/lib/include.mjs), but for this: lab chrome (`_lab/…`, the notes aside) is left out —
  * its links (‹ Gallery …) aren't part of any design — and so is a part that doesn't exist (the build fails on that
  * itself, and on locals that are not JSON: `yarn verify` names the line). Icons are not drawn: an icon-only control is named by its data-lucide.
  * @returns {(file: string) => any[]}
  */
 export const expander = (src) => {
-  const parts = includer(src, { skip: (path) => path.startsWith('_lab/') || !existsSync(join(src, path)), lenient: true });
+  const parts = includer(src, { skip: (path) => (path.startsWith('_lab/') && path !== NOTE) || !existsSync(join(src, path)), lenient: true });
   return (file) => parts.expand(readFileSync(file, 'utf8')).nodes;
 };
 
@@ -160,6 +172,7 @@ export function readPage(file, src, expand = expander(src), visit = /** @type {(
     }
     if (node.tag === 'form' && a.action) forms.push(decode(a.action));
     if ('data-lab-device' in a) wrong.push([`data-lab-device="${a['data-lab-device']}"`, deviceProblem(a)]);
+    if ('data-lab-devices' in a) wrong.push([`data-lab-devices="${a['data-lab-devices']}"`, devicesProblem(a['data-lab-devices'])]);
     if ('data-lab-mode' in a) modes.push(a['data-lab-mode']);
     if (a.role === 'radiogroup') groups.push(a['aria-label'] ? decode(a['aria-label']) : '(unnamed)');
   }
@@ -226,7 +239,6 @@ const unescape = (url) => {
     return url; // a stray % is part of the name
   }
 };
-export const SCAFFOLD = join('hifi', 'screen-01.html'); // the blank screen to copy: on no canvas on purpose
 
 /** every section under `src`: its screens with resolved links, its pages, orphans, screens on no canvas, and problems (each
  * fails): `{ file, near, what }` — the file under src/, a piece of its text the problem sits at, the message.
@@ -257,7 +269,8 @@ export function analyze(src, { only = /** @type {string[] | null} */ (null), vis
 
       /** what an address leads to, or why it leads nowhere */
       const target = (href) => {
-        const path = resolve(dir, unescape(href.split(/[?#]/)[0]));
+        const to = unescape(href.split(/[?#]/)[0]);
+        const path = to.startsWith('/') ? join(src, to) : resolve(dir, to); // from the top of the site, as the build reads it
         const real = path.startsWith(join(src, '/')) ? listed(path) : existsSync(path) && path;
         if (!real) return { path, why: `${relative(dir, path)} — no such page` };
         return real === path
@@ -328,12 +341,11 @@ export function analyze(src, { only = /** @type {string[] | null} */ (null), vis
             `a screen in a subfolder is never built — move it to ${name}/`,
           );
 
-      const orphans = screens.length > 1 && !only ? screens.filter((s) => incoming.get(s) === 0 && join(name, s.file) !== SCAFFOLD) : [];
+      const orphans = screens.length > 1 && !only ? screens.filter((s) => incoming.get(s) === 0) : [];
       return { name, screens, pages, orphans, problems };
     })
     .filter((sec) => sec.screens.length || sec.pages.length || sec.problems.length);
-  const onNone = (/** @type {string} */ name, /** @type {any} */ s) =>
-    !only && !s.redirect && !framed.has(join(src, name, s.file)) && join(name, s.file) !== SCAFFOLD;
+  const onNone = (/** @type {string} */ name, /** @type {any} */ s) => !only && !s.redirect && !framed.has(join(src, name, s.file));
   // a page with a script of its own may place its frames with it: then nobody can tell from the markup
   return sections.map((sec) => ({ ...sec, unframed: sec.pages.some((p) => p.scripted) ? [] : sec.screens.filter((s) => onNone(sec.name, s)) }));
 }
@@ -393,15 +405,16 @@ export function print(sections, log = console.log) {
     if (sec.orphans.length) log(`\n  Nothing links here:\n${sec.orphans.map((s) => `    ${s.title}`).join('\n')}`);
     const scripted = [...sec.screens, ...sec.pages].filter((s) => s.scripted);
     if (scripted.length) log(`\n  With a script of their own:\n${scripted.map((s) => `    ${s.title} (${s.file})`).join('\n')}`);
-    if (sec.unframed.length) log(`\n  On no canvas or round page:\n${sec.unframed.map((s) => `    ${s.title} (${s.file})`).join('\n')}`);
+    if (sec.unframed.length) log(`\n  On no page:\n${sec.unframed.map((s) => `    ${s.title} (${s.file})`).join('\n')}`);
     if (sec.problems.length) log(`\n  ✗ Problems:\n${sec.problems.map((p) => `    ${p.file}: ${p.what}`).join('\n')}`);
   }
   log('');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { values } = readArgs(import.meta.url, { options: { json: { type: 'boolean' } } });
   const sections = analyze(join(dirname(fileURLToPath(import.meta.url)), '..', 'src'));
-  if (process.argv.includes('--json')) console.log(JSON.stringify(toJson(sections), null, 1));
+  if (values.json) console.log(JSON.stringify(toJson(sections), null, 1));
   else print(sections);
   const problems = sections.reduce((n, s) => n + s.problems.length, 0);
   if (problems) {

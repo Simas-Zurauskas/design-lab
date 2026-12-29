@@ -10,7 +10,7 @@ import { join, sep } from 'node:path';
 import { count, esc, reader, reasons } from '../release-state.mjs';
 
 /** @typedef {{ key: string, title: string, why: string[] }} Changed */
-/** @typedef {Changed & { id: string, share: number }} Pictured share: how much of the picture differs, 0 to 1 */
+/** @typedef {Changed & { id: string, share: number, device?: string }} Pictured share: how much of the picture differs, 0 to 1; device: of a screen drawn for several */
 
 /** the files of commit `rev` written into `<root>/.dev/diff`, ready to build; its short name, or null when there is none */
 export function checkOut(/** @type {string} */ root, /** @type {string} */ rev) {
@@ -144,7 +144,7 @@ p,ul{margin:0;color:#4b5563}ul{padding-left:20px}
 figure{margin:0}figcaption{font-size:13px;color:#4b5563;margin-bottom:8px}img{display:block;width:100%;border:1px solid #d1d5db;border-radius:8px;background:#fff}
 a:focus-visible{outline:2px solid #1d4ed8;outline-offset:3px;display:block;border-radius:8px}
 @media (max-width:640px){.row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;overflow-x:auto}}
-</style></head><body><h1>${shown.length ? `${count(shown.length, 'screen')} changed` : 'No screen looks different'}</h1><p>${count(total, 'screen')} compared with ${esc(base)}</p>
+</style></head><body><h1>${shown.length ? `${count(new Set(shown.map((c) => c.key)).size, 'screen')} changed` : 'No screen looks different'}</h1><p>${count(total, 'screen')} compared with ${esc(base)}</p>
 ${shown
   .map(
     (c) =>

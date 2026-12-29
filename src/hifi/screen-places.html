@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Places</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    @view-transition { navigation: auto; }
+    .beach { view-transition-name: beach; }
+    /* a filter that is on keeps only its own; with nothing left, the list says so. What stays slides to its new place (skerry.js) */
+    main:has([data-keep="sheltered"][aria-pressed="true"]) .place:not(.sheltered),
+    main:has([data-keep="sandy"][aria-pressed="true"]) .place:not(.sandy),
+    main:has([data-keep="near"][aria-pressed="true"]) .place:not(.near) { display: none; }
+    main:has([data-keep="sheltered"][aria-pressed="true"]):has([data-keep="sandy"][aria-pressed="true"]):has([data-keep="near"][aria-pressed="true"]) .none { display: block; }
+  </style>
+</head>
+<body data-page="places" class="bg-surface font-body text-ink antialiased">
+  <!-- places — which beach is good today: the best one first, each with its good hours on one scale. The filters work, and the title counts what is left. -->
+  <div class="@container/app relative h-dvh overflow-hidden">
+    <main class="absolute inset-0 overflow-y-auto pb-28 lg:left-60 lg:pb-16">
+      <include src="components/status-bar.html">{"time": "13:40"}</include>
+      <div class="px-5 pt-3 lg:px-12 lg:pt-9">
+        <div class="lg:flex lg:items-end lg:justify-between">
+          <h1 data-say="count" class="font-display text-title font-semibold tracking-tight lg:text-hero">Three good beaches</h1>
+          <div class="mt-4 flex flex-wrap gap-2 lg:mt-0" role="group" aria-label="Show only">
+            <include src="components/hifi/filter.html">{"label": "Sheltered", "id": "sheltered"}</include>
+            <include src="components/hifi/filter.html">{"label": "Sandy", "id": "sandy"}</include>
+            <include src="components/hifi/filter.html">{"label": "Near", "id": "near"}</include>
+          </div>
+        </div>
+        <ul data-kept class="mt-6 grid gap-9 lg:mt-8 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-11">
+          <li class="place good near lg:col-span-2" style="view-transition-name: place-0; --i: 0"><include src="components/hifi/place.html">{"name": "Gull Cove", "photo": "cove", "dusk": "cove-dusk", "at": "74% 62%", "far": "10 min walk", "kind": "Rocks and grass", "says": "Good now, until 15:40", "state": "now", "from": 12.67, "to": 15.67, "href": "screen-today.html", "big": true, "now": 13.667, "i": 0}</include></li>
+          <li class="place good sheltered sandy" style="view-transition-name: place-1; --i: 1"><include src="components/hifi/place.html">{"name": "Otter Pool", "photo": "pool", "at": "62% 60%", "far": "12 km", "kind": "Sheltered, sandy", "says": "Good now, until 17:00", "state": "now", "from": 11, "to": 17, "href": "#", "tall": true, "now": 13.667, "i": 1}</include></li>
+          <li class="place good sheltered near" style="view-transition-name: place-2; --i: 2"><include src="components/hifi/place.html">{"name": "Harbour Steps", "photo": "steps", "at": "50% 40%", "far": "2 km", "kind": "Sheltered, steps with a rail", "says": "Good now, until 18:30", "state": "now", "from": 9.5, "to": 18.5, "href": "#", "now": 13.667, "i": 2}</include></li>
+          <li class="place sandy" style="view-transition-name: place-3; --i: 3"><include src="components/hifi/place.html">{"name": "Long Strand", "photo": "strand", "at": "50% 70%", "far": "8 km", "kind": "Sandy, open to the wind", "says": "From 16:30, when the wind drops", "state": "later", "from": 16.5, "to": 19, "href": "#", "now": 13.667, "i": 3}</include></li>
+          <li class="place near" style="view-transition-name: place-4; --i: 4"><include src="components/hifi/place.html">{"name": "The Narrows", "photo": "narrows", "at": "50% 70%", "far": "4 km", "kind": "Rocks, strong current", "says": "Too rough today", "state": "no", "href": "#", "now": 13.667, "i": 4}</include></li>
+        </ul>
+        <p class="none mt-10 hidden text-body text-ink-muted">No beach is sheltered, sandy and near. Leave one of them out.</p>
+      </div>
+    </main>
+    <include src="components/hifi/nav.html">{"current": "places", "today": "screen-today.html"}</include>
+  </div>
+  <script data-lab-script src="skerry.js"></script>
+  <script data-lab-script>
+    const count = () => {
+      const good = [...document.querySelectorAll('.good')].filter((place) => place.offsetParent).length;
+      say('[data-say="count"]', ['No beach today', 'One good beach', 'Two good beaches', 'Three good beaches'][good]);
+    };
+    document.addEventListener('filter', count);
+    addEventListener('load', count);
+  </script>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

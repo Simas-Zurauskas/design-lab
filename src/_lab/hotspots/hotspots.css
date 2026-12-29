@@ -43,8 +43,3 @@ html:is([data-lab-hotspots="always"], [data-lab-hotspots="hover"])
     box-shadow: 0 0 6px 1px rgb(var(--lab-accent) / 0.45);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html[data-lab-hotspots] :is(a[href], [aria-pressed], [role="radio"], [popovertarget], [commandfor]) {
-    animation: none !important;
-  }
-}

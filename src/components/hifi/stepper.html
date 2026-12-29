@@ -1,0 +1,7 @@
+<!-- stepper — a number a person sets by a few steps: less, the number, more; 56 tall. Locals: id (the name the screen hears), label, value, unit, min,
+     max, step (default 1). hifi/skerry.js counts, and the new number rolls in from the side it comes from. -->
+<div class="grid h-14 grid-cols-[56px_1fr_56px] items-center rounded-app bg-surface-raised ring-1 ring-ink-muted/50 ring-inset" role="group" aria-label="{{ this.label || '' }}" data-stepper="{{ this.id || 'value' }}" data-min="{{ this.min || 1 }}" data-max="{{ this.max || 99 }}" data-step="{{ this.step || 1 }}">
+  <button type="button" data-by="-1" aria-label="Less" class="flex h-14 w-14 items-center justify-center rounded-l-app transition-transform hover:bg-line/50 active:scale-90"><i data-lucide="minus" class="h-6 w-6"></i></button>
+  <p class="text-center text-heading font-semibold tabular-nums"><output aria-live="polite">{{ this.value || 1 }}</output> {{ this.unit || '' }}</p>
+  <button type="button" data-by="1" aria-label="More" class="flex h-14 w-14 items-center justify-center rounded-r-app transition-transform hover:bg-line/50 active:scale-90"><i data-lucide="plus" class="h-6 w-6"></i></button>
+</div>

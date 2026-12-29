@@ -1,0 +1,12 @@
+<!-- scene — Gull Cove at the hour of the screen: the same view at high water, at low water and after sunset, one over the other. The hour is --hour
+     on the nearest .sk-hour around it (css/skerry.css): drag the tide and the sea goes out. Fills its place, whole and edge to edge; words on it
+     take the class sk-sky in the sky and text-on-sea on the water. Locals: rough (opt.: the storm instead, one photograph), wide (opt.: a landscape
+     photograph from 1024 up), at (opt.: the part that stays in view, a CSS position), alt, enter (opt.: it settles when the screen opens),
+     shore (opt.: from where
+     down the water gets darker, under words and figures, 50%), bare (opt.: it does not). -->
+<div class="sk-scene absolute inset-0 overflow-hidden" style="--at: {{ this.at || '74% 50%' }}; --shore: {{ this.shore || '50%' }}" role="img" aria-label="{{ this.alt || 'Gull Cove: a low rocky island and a headland with a white cottage' }}">
+  <div class="absolute inset-0 {{ this.enter ? 'sk-scene--in' : '' }}">
+    <each loop="p in (this.rough ? [['rough', '', 'dark:brightness-[0.5]']] : [['', '', ''], ['low', 'sk-low', ''], ['dusk', 'sk-late', '']])"><picture class="{{ p[1] }} absolute inset-0"><if condition="this.wide"><source media="(min-width: 1024px)" srcset="../hifi/img/{{ ['cove', p[0]].filter(Boolean).join('-') }}.webp"></if><img src="../hifi/img/{{ ['tall', p[0]].filter(Boolean).join('-') }}.webp" alt="" class="{{ p[2] }}"></picture></each>
+  </div>
+  <if condition="!this.bare"><div class="sk-depth"></div></if>
+</div>

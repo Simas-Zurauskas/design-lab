@@ -1,0 +1,5 @@
+<!-- figures — what the sea is like, in numbers large enough for wet eyes: two to four, in the water. A number, its unit small beside it, what it is
+     under it. Locals: items (array of { value, unit, label, id (opt.: the screen writes it) }). -->
+<dl class="grid auto-cols-fr grid-flow-col gap-4 text-on-sea">
+  <each loop="f in (this.items || [])"><div class="flex flex-col-reverse"><dt class="text-caption text-on-sea-muted">{{ f.label || '' }}</dt><dd class="text-title font-semibold whitespace-nowrap tabular-nums"><span data-figure="{{ f.id || '' }}">{{ f.value ?? '' }}</span><span class="text-heading font-medium">{{ f.unit || '' }}</span></dd></div></each>
+</dl>

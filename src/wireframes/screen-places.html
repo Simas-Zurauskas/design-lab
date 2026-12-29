@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Places</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-page="places" class="bg-white font-sans text-gray-900 antialiased">
+  <!-- places — every beach near you with what it is like today, the best one first. -->
+  <div class="wf-frame wf-frame--tabs">
+    <main class="wf-main">
+      <div class="wf-top">
+        <include src="components/wf/status.html">{"time": "13:40"}</include>
+        <include src="components/wf/root-header.html">{"title": "Three good beaches"}</include>
+      </div>
+      <div class="px-5">
+        <include src="components/wf/chips.html">{"label": "Show only", "items": [{"label": "Sheltered"}, {"label": "Sandy"}, {"label": "Near"}]}</include>
+        <ul class="mt-6 grid gap-7 lg:grid-cols-3 lg:gap-x-6">
+          <li class="lg:col-span-2"><include src="components/wf/card.html">{"title": "Gull Cove", "value": "10 min walk", "state": "Good now, until 15:40", "sub": "Rocks and grass", "href": "screen-today.html", "big": true}</include></li>
+          <li><include src="components/wf/card.html">{"title": "Otter Pool", "value": "12 km", "state": "Good now, until 17:00", "sub": "Sheltered, sandy", "href": "#"}</include></li>
+          <li><include src="components/wf/card.html">{"title": "Harbour Steps", "value": "2 km", "state": "Good now, until 18:30", "sub": "Sheltered, steps with a rail", "href": "#"}</include></li>
+          <li><include src="components/wf/card.html">{"title": "Long Strand", "value": "8 km", "state": "From 16:30, when the wind drops", "sub": "Sandy, open to the wind", "href": "#"}</include></li>
+          <li><include src="components/wf/card.html">{"title": "The Narrows", "value": "4 km", "state": "Too rough today", "sub": "Rocks, strong current", "href": "#", "off": true}</include></li>
+        </ul>
+      </div>
+    </main>
+    <include src="components/wf/tabbar.html">{"current": "places", "today": "screen-today.html"}</include>
+  </div>
+  <include src="_lab/screen/chrome.html"></include>
+</body>
+</html>

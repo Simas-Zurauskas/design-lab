@@ -13,7 +13,7 @@
   <a href="index.html" data-lab-gallery class="lab-btn">‹ Gallery</a>
   <button data-lab-reset type="button" class="lab-btn" title="Back to the screen you opened">↺ Reset</button>
   <include src="_lab/hotspots/toggle.html"></include>
-  <template data-lab-alone><script src="../_lab/mode/mode.js"></script></template>
+  <template data-lab-alone><script src="../_lab/mode/mode.js"></script><script src="../_lab/frame/frame.js"></script></template>
 </div>
 <script src="../_lab/core/keep.js"></script>
 <script src="../_lab/screen/steps.js"></script>
@@ -23,6 +23,8 @@
 <link rel="lab-lazy" data-lab-lazy="motion-driver" href="../_lab/motion/driver.js">
 <link rel="lab-lazy" data-lab-lazy="motion-host" href="../_lab/motion/host.js">
 <script src="../_lab/screen/cite.js"></script>
+<!-- before the bridge: it keeps the wheel of a screen that was pressed on a sheet -->
+<script src="../_lab/screen/extent.js"></script>
 <script src="../_lab/screen/bridge.js"></script>
 <!-- after the bridge: a screen says hello before it says that it moves (motion/host.js starts anew at a hello) -->
 <script src="../_lab/motion/screen.js"></script>

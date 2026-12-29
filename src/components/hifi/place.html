@@ -1,0 +1,13 @@
+<!-- place — a beach in the list: its photograph, its name, the one thing that decides, in words, and its good hours as a bar. Large (`big`) for the
+     beach you swim at. Locals: name, photo, dusk (opt.), at (opt.), far, kind ("Sheltered, sandy"), says ("Good now, until 15:40"), state ("now" |
+     "later" | "no"), from, to, now (opt.: the hour it is), href, big (opt.), tall (opt.: as high as the large one beside it, in a wide frame),
+     i (opt.: its place in the list). -->
+<a href="{{ this.href || '#' }}" class="group block">
+  <span class="relative block overflow-hidden rounded-card {{ this.big ? 'beach h-[260px] @5xl/app:h-[380px]' : 'h-48 ' + (this.tall ? '@5xl/app:h-[380px]' : '@5xl/app:h-52') }}">
+    <span class="absolute inset-0 transition-transform duration-1000 ease-water group-hover:scale-[1.035] group-active:scale-[1.02]"><include src="components/hifi/photo.html">{"name": "{{ this.photo || 'cove' }}", "dusk": "{{ this.dusk || '' }}", "at": "{{ this.at || '50% 50%' }}"}</include></span>
+  </span>
+  <span class="mt-3.5 flex items-baseline justify-between gap-3"><span class="text-heading font-semibold">{{ this.name || '' }}</span><span class="text-caption whitespace-nowrap text-ink-muted tabular-nums">{{ this.far || '' }}</span></span>
+  <span class="mt-0.5 flex items-center gap-1.5 text-body font-medium {{ this.state === 'now' ? 'text-positive' : this.state === 'no' ? 'text-danger' : 'text-ink' }}"><if condition="this.state === 'now'"><i data-lucide="check" class="h-5 w-5 flex-none"></i></if><elseif condition="this.state === 'no'"><i data-lucide="triangle-alert" class="h-5 w-5 flex-none"></i></elseif>{{ this.says || '' }}</span>
+  <span class="mt-3 block"><include src="components/hifi/day-bar.html">{"from": {{ this.state === 'no' ? 0 : this.from || 0 }}, "to": {{ this.to || 0 }}, "now": {{ this.now || 0 }}, "i": {{ this.i || 0 }}}</include></span>
+  <span class="mt-2.5 block text-caption text-ink-muted">{{ this.kind || '' }}</span>
+</a>

@@ -20,15 +20,15 @@
       </header>
 
       <!-- LAB CHROME sheet: [data-lab-sheet] and every lab-* class are workbench components (_lab/sheet/,
-           _lab/canvas/canvas.css for screens and boards). The CONTENT is Round 1: one .lab-sheet-section per
-           variant (its board, parts/r1-vNN-board.html, above its screens), then compare strips (.lab-sheet-grid).
-           `yarn new variant` adds one; the mood-board-creator skill runs a round. -->
+           _lab/canvas/canvas.css for screens and boards); rd-* is the round page's layout (_lab/sheet/round.css).
+           `yarn new variant` adds a direction; the mood-board-creator skill runs a round. -->
       <div data-lab-sheet class="lab-sheet">
-        <div class="lab-sheet-body">
-          <section class="lab-sheet-section" id="r1-empty">
-            <h2 class="lab-sheet-title">Round 1</h2>
-            <p>Visual directions go here: for each one, a board and the same few screens in its colours, type and images. Ask an agent to run an exploration round, and say what the product is and who it is for.</p>
-          </section>
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec" id="r1-overview"><div class="rd-over">
+            <div class="rd-top"><h2>Round 1</h2></div>
+            <p class="rd-now" id="r1-empty">No directions yet.</p>
+            <ol class="rd-list" aria-label="Directions"></ol>
+          </div></section>
         </div>
         <include src="_lab/sheet/sheet.html"></include>
       </div>

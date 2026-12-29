@@ -39,7 +39,7 @@
     return named || (target.id = `found-${++given}`);
   };
   const onThisPage = () => {
-    const kinds = { Group: '.lab-group', Section: 'section[id]:not(.lab-group)', Screen: '.lab-screen', Board: '.lab-board' };
+    const kinds = { Group: '.lab-group', Section: 'section[id]:not(.lab-group)', Screen: '.lab-screen:not([data-lab-twin])', Board: '.lab-board' };
     return Object.entries(kinds).flatMap(([kind, selector]) =>
       [...root.querySelectorAll(selector)].map((target) => {
         const around = target.parentElement?.closest('.lab-group, section[id]');

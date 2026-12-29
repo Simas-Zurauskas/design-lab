@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture beside</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-section="fixture" class="lab-page">
+  <div class="lab-shell">
+    <include src="_lab/shell/sidebar.html"></include>
+    <main class="lab-main">
+      <header class="lab-header">
+        <div><h1>Fixture</h1></div>
+        <include src="_lab/shell/controls.html"></include>
+      </header>
+      <!-- a screen of another section beside one of this, as on a feature's page -->
+      <div data-lab-sheet class="lab-sheet">
+        <div class="lab-sheet-body rd-page">
+          <section class="lab-sheet-section rd-sec rd-dir" id="beside">
+            <header class="rd-head"><h2>Beside</h2></header>
+            <div class="lab-sheet-fit rd-fit"><div class="lab-row rd-row">
+            <figure class="lab-screen" id="frame-hello">
+              <figcaption><a href="../emails/screen-hello.html">Hello</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="../emails/screen-hello.html" title="Hello" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            <figure class="lab-screen" id="frame-both-2">
+              <figcaption><a href="screen-both-2.html">Both 2</a><button data-reset class="lab-btn" title="Reset this screen">↺</button></figcaption>
+              <div class="phone-frame"><iframe src="screen-both-2.html" title="Both 2" class="phone-screen" loading="lazy"></iframe></div>
+            </figure>
+            </div></div>
+          </section>
+        </div>
+        <include src="_lab/sheet/sheet.html"></include>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

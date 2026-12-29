@@ -70,15 +70,16 @@
 
   resetAll?.addEventListener('click', () => figures.forEach(reset));
 
-  // the order the full-screen viewer steps through (screen/steps.js): each screen of this section once
+  // the order the full-screen viewer steps through (screen/steps.js): each screen once, those of another section too (a
+  // feature's page has today's beside the new ones)
   const order = figures.map((f) => new URL(f.querySelector('iframe').getAttribute('src'), location.href).href);
-  const own = order.filter((url, i) => Lab.dir(url) === Lab.dir(location.href) && order.findIndex((u) => Lab.path(u) === Lab.path(url)) === i);
+  const own = order.filter((url, i) => Lab.sameLab(url) && order.findIndex((u) => Lab.path(u) === Lab.path(url)) === i);
   Lab.session.set(`lab:order:${Lab.path(location.href)}`, JSON.stringify(own));
 
   /* ---- copy a link ---- */
 
   const COPIED = 1600; // ms the button says what happened
-  for (const figure of document.querySelectorAll('.lab-screen')) {
+  for (const figure of document.querySelectorAll('.lab-screen:not([data-lab-twin])')) {
     const caption = figure.querySelector('figcaption');
     const name = figure.id || Lab.slug(figure); // what Lab.linked finds
     if (!caption || !name) continue;

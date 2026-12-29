@@ -1,0 +1,427 @@
+/* Skerry's parts: what utilities cannot say. Prefix sk-. Tokens from theme.css only.
+   One number moves everything: --hour, the time of day on the part or the screen that carries .sk-hour. The buoy, the photograph and the colour of
+   the words are computed from it here, so a drag, a key and the lab's Motion menu all move the same thing. */
+
+@property --hour {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 13.667;
+}
+.sk-hour {
+  --drop: calc(0.5 - 0.5 * cos((var(--hour) - var(--high)) * 360deg / 12.42)); /* 0 at high water, 1 at low */
+  --x: calc((var(--hour) - 8) / 12 * 100%);
+  --y: calc(8% + 84% * var(--drop));
+  --ebb: clamp(0, (var(--drop) - 0.28) * 2.4, 1); /* how much of the low-water photograph shows */
+  --late: clamp(0, (var(--hour) - 16.9) / 1.9, 1); /* and of the one after sunset */
+  --night: clamp(0, (var(--hour) - 17.9) * 4, 1); /* the words turn over quickly, never through grey */
+  transition: --hour 220ms ease-out;
+}
+/* a long way at once, not by hand */
+.sk-hour--far {
+  transition: --hour 1100ms cubic-bezier(0.45, 0, 0.15, 1);
+}
+.sk-hour--far:has(.sk-drag:active) {
+  transition-duration: 220ms;
+}
+/* the day runs up to now when the screen opens: the tide comes in, the buoy rides on it */
+.sk-hour--in {
+  animation: sk-day 2400ms cubic-bezier(0.45, 0, 0.15, 1) 150ms backwards;
+}
+@keyframes sk-day {
+  from {
+    --hour: 8.3;
+  }
+}
+
+/* ---- scene.html: the beach at that hour ---- */
+.sk-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--at, 74% 50%);
+}
+.sk-low {
+  opacity: var(--ebb);
+}
+.sk-late {
+  opacity: var(--late);
+}
+/* in the dark mode it is evening all day: only the shore changes with the water */
+[data-theme="dark"] .sk-late {
+  opacity: 1;
+}
+[data-theme="dark"] .sk-low {
+  z-index: 1;
+  filter: brightness(0.36) saturate(0.8);
+  mask-image: linear-gradient(transparent 46%, #000 54%);
+}
+/* the water gets deeper towards the edge of the screen, and carries the figures */
+.sk-depth {
+  position: absolute;
+  inset: var(--shore, 50%) 0 0;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-sea-deep) 30%, transparent) 34%,
+    color-mix(in srgb, var(--color-sea-deep) 62%, transparent) 64%,
+    color-mix(in srgb, var(--color-sea-deep) 82%, transparent)
+  );
+}
+.sk-scene--in {
+  animation: sk-settle 2600ms var(--ease-water) backwards;
+}
+@keyframes sk-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+/* words in the sky: dark by day, light after sunset */
+.sk-sky {
+  color: color-mix(in srgb, var(--color-ink), var(--color-on-sea) calc(var(--night) * 100%));
+}
+[data-theme="dark"] .sk-sky {
+  color: var(--color-on-sea);
+}
+
+/* ---- tide.html: the day's water as one line ---- */
+.sk-tide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--color-on-sea);
+}
+.sk-plot {
+  position: absolute;
+  inset: 0 0 30px;
+}
+.sk-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sk-line {
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+.sk-good {
+  stroke-width: 4;
+}
+.sk-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(color-mix(in srgb, var(--color-on-sea) 26%, transparent), transparent 88%);
+}
+.sk-you {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  pointer-events: none;
+}
+.sk-buoy {
+  position: absolute;
+  top: -17px;
+  left: -17px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--color-on-sea);
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--color-sea-deep) 55%, transparent);
+  transition: transform 320ms var(--ease-spring);
+}
+/* rings on the water around it */
+.sk-you::before {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--color-on-sea);
+  border-radius: 50%;
+  animation: sk-ring 3.2s ease-out infinite;
+}
+@keyframes sk-ring {
+  from {
+    opacity: 0.8;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+/* the whole width takes the finger; the control itself is not drawn, only its focus */
+.sk-drag {
+  position: absolute;
+  inset: -20px 0 0;
+  z-index: 1;
+  width: 100%;
+  height: calc(100% + 20px);
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.sk-drag:active {
+  cursor: grabbing;
+}
+.sk-tide:has(.sk-drag:hover) .sk-buoy {
+  transform: scale(1.1);
+}
+.sk-tide:has(.sk-drag:active) .sk-buoy {
+  transform: scale(1.28);
+}
+.sk-tide:has(.sk-drag:focus-visible) .sk-buoy {
+  outline: 3px solid var(--color-on-sea);
+  outline-offset: 4px;
+}
+/* opening: the line is drawn from the morning on, then the good hours light up */
+.sk-hour--in .sk-line {
+  animation: sk-draw 1900ms cubic-bezier(0.45, 0, 0.15, 1) 150ms backwards;
+}
+.sk-hour--in .sk-good {
+  animation: sk-draw 900ms var(--ease-water) 1700ms backwards;
+}
+.sk-hour--in .sk-glow {
+  animation: sk-fade 900ms ease-out 1900ms backwards;
+}
+@keyframes sk-draw {
+  from {
+    clip-path: inset(-40px 100% -40px -20%);
+  }
+  to {
+    clip-path: inset(-40px -20% -40px -20%);
+  }
+}
+@keyframes sk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- day-bar.html: the good hours of one day, 8 to 20 ---- */
+.sk-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-line);
+}
+.sk-bar > span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 4px;
+  background: var(--color-sea-light);
+  transform-origin: left;
+  animation: sk-grow 900ms var(--ease-water) calc(var(--i, 0) * 70ms + 250ms) backwards;
+}
+.sk-bar > i {
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
+@keyframes sk-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- words and figures that change: the new one rises into the place of the old (skerry.js puts it there) ---- */
+.sk-roll {
+  display: inline-block;
+}
+.sk-new {
+  display: inline-block;
+  transition:
+    transform 420ms var(--ease-water),
+    opacity 260ms ease-out;
+}
+@starting-style {
+  .sk-new {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+  .sk-new[data-by="-1"] {
+    transform: translateY(-0.45em);
+  }
+}
+/* what stands on a screen when it opens, one after another */
+.sk-rise {
+  animation: sk-rise 800ms var(--ease-water) calc(var(--i, 0) * 80ms + 100ms) backwards;
+}
+@keyframes sk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---- choice.html: one thumb that slides to what is chosen ---- */
+.sk-choice {
+  position: relative;
+  isolation: isolate;
+}
+.sk-choice::before {
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  left: 4px;
+  z-index: -1;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: calc(var(--radius-app) - 4px);
+  background: var(--color-surface-raised);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-sea-deep) 22%, transparent);
+  transform: translateX(calc(var(--at, 0) * 100%));
+  transition: transform 420ms var(--ease-spring);
+}
+[data-theme="dark"] .sk-choice::before {
+  background: var(--color-line);
+}
+.sk-choice:has(> :nth-child(2)[aria-checked="true"]) {
+  --at: 1;
+}
+.sk-choice:has(> :nth-child(3)[aria-checked="true"]) {
+  --at: 2;
+}
+.sk-choice:has(> :nth-child(4)[aria-checked="true"]) {
+  --at: 3;
+}
+.sk-thumb {
+  transition: transform 420ms var(--ease-spring);
+}
+
+/* the bell swings when it is switched on */
+@keyframes sk-swing {
+  20% {
+    transform: rotate(16deg);
+  }
+  45% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+.sk-bell[aria-pressed="true"] svg {
+  transform-origin: 50% 10%;
+  animation: sk-swing 700ms ease-in-out;
+}
+
+/* ---- a sheet comes up from the bottom, a dialog in a wide window a little; the ground darkens with it ---- */
+.sk-sheet {
+  transform: translateY(100%);
+  transition:
+    transform 480ms var(--ease-water),
+    opacity 300ms ease-out,
+    overlay 480ms allow-discrete,
+    display 480ms allow-discrete;
+}
+.sk-sheet::backdrop {
+  background: color-mix(in srgb, var(--color-sea-deep) 60%, transparent);
+  opacity: 0;
+  transition:
+    opacity 360ms ease-out,
+    overlay 480ms allow-discrete,
+    display 480ms allow-discrete;
+}
+.sk-sheet[open] {
+  transform: none;
+}
+.sk-sheet[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .sk-sheet[open] {
+    transform: translateY(100%);
+  }
+  .sk-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .sk-sheet {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  .sk-sheet[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .sk-sheet[open] {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+}
+
+/* ---- clock.html: the sea is the clock. It rises until its horizon stands at the top. Minutes and seconds are counted by CSS, so the lab can slow
+   and scrub them ---- */
+@property --sk-s {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+.sk-clock {
+  --sk-s: var(--from);
+  --full: calc(1 - var(--sk-s) / var(--to));
+  animation: sk-count calc((var(--to) - var(--from)) * 1s) linear infinite;
+  /* the sky over the photograph is its own top, drawn out: a gradient shows bands there */
+  background: var(--color-sky) url("../../../hifi/img/sea.webp") 50% 0 / 100% 320% no-repeat;
+}
+[data-theme="dark"] .sk-clock {
+  background-image: url("../../../hifi/img/sea-dusk.webp");
+}
+@keyframes sk-count {
+  to {
+    --sk-s: var(--to);
+  }
+}
+.sk-time::before {
+  counter-reset: m round(down, var(--sk-s) / 60, 1) s mod(var(--sk-s), 60);
+  content: counter(m, decimal-leading-zero) ":" counter(s, decimal-leading-zero);
+}
+/* the photograph, whole: its horizon lies on the level, its sky goes over into the ground */
+.sk-level {
+  position: absolute;
+  inset: calc(var(--top) * 1px) 0 0;
+  transform: translateY(calc(var(--full) * 100%));
+}
+.sk-swell {
+  position: absolute;
+  inset: -52% -4% -6%;
+  animation: sk-swell 7s ease-in-out infinite;
+}
+.sk-swell > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  mask-image: linear-gradient(transparent 4%, #000 20%);
+}
+@keyframes sk-swell {
+  50% {
+    transform: translateY(9px) rotate(0.5deg);
+  }
+}
+
+/* a list that a filter narrows (Places): what stays travels, the rest fades */
+::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-water);
+}

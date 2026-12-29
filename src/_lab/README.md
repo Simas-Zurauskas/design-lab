@@ -26,16 +26,20 @@ asked to change the workbench. Every file starts with a `LAB CHROME` header sayi
 | Folder | What | Files | Loaded by |
 | --- | --- | --- | --- |
 | `core/` | Shared foundation | `tokens.css` lab colors (light/dark) + the devices · `lab.js` the `Lab` global: `hosted`, the message protocol (`post` / `on`), the canvas shortcut list (`canvasKey`), `toggle`, shared helpers · `keep.js` the state of the screens a page shows, across a reload | `lab.css` · first script of `shell/sidebar.html` and `screen/chrome.html`; `keep.js` before `gallery.js` and `viewer.js` |
-| `shell/` | Frame of every section page | `sidebar.html` nav + light/dark switch (boots core + theme) · `controls.html` the header's controls — Find, and Groups, Mode, Hotspots, Motion, ↺ Reset all, each shown once the canvas has something for it · `sidebar.js` current section, the current page in a section's page tabs (`[data-lab-pages]`, e.g. Explorations' rounds) + switch · `theme.js` applies light/dark · `shell.css` page, sidebar (one scrolling row on top under 768 px), header (tabs scroll sideways; controls wrap, or scroll under 768 px), `.lab-btn`, `.lab-seg` (buttons, or links as page tabs) | section pages (`sidebar.html` first in `<body>`, `controls.html` in the header); `theme.js` also in screens |
-| `canvas/` | The pan/zoom field | `canvas.html` toolbar, shortcuts, empty state (a section's own `<p class="lab-canvas-empty">` before the include replaces it) + loads every section-page script · `view-math.js` clamp / zoom / fit / steps / view rect (pure) · `canvas.js` engine (input, culling) · `canvas.css` field, rows, groups, screens, boards, phone frame · `gallery.js` ↺ reset and copy-link buttons in the name labels | section pages (`canvas.html`) |
-| `sheet/` | The scrolling page (Explorations' rounds) | `sheet.html` loads `sheet.js` + `canvas/gallery.js` · `sheet.js` answers its screens' `canvas:hello`, turns their wheel / middle-drag into page scroll, opens the page where it should · `sheet.css` `.lab-sheet` (the scroller), `.lab-sheet-body`, `.lab-sheet-section`, `.lab-sheet-fit` (zooms a board + its row down in steps when the window is narrow), `.lab-sheet-title` (a section heading), `.lab-sheet-grid` (one screen compared across variants: five to a row at ~50 %) — screens, rows and boards are `canvas.css`'s | sheet pages (`sheet.html`) · `lab.css` |
+| `shell/` | Frame of every section page | `sidebar.html` nav + light/dark switch (boots core + theme) · `controls.html` the header's controls — Find, and Groups, Mode, Hotspots, Motion, ↺ Reset all, each shown once the canvas has something for it · `sidebar.js` current section + switch · `pages.js` the section's other pages: a plain list of links, `<nav data-lab-pages>`, becomes the menu beside the title · `theme.js` applies light/dark · `shell.css` page, sidebar (one scrolling row on top under 768 px), header (controls wrap, or scroll under 768 px), `.lab-btn`, `.lab-seg` (buttons, or links as page tabs) | section pages (`sidebar.html` first in `<body>`, `controls.html` in the header); `theme.js` also in screens |
+| `canvas/` | The pan/zoom field | `canvas.html` toolbar, shortcuts, empty state (a section's own `<p class="lab-canvas-empty">` before the include replaces it) + loads every section-page script · `view-math.js` clamp / zoom / fit / steps / view rect (pure) · `canvas.js` engine (input, culling) · `canvas.css` field, rows, groups, screens, boards · `gallery.js` ↺ reset and copy-link buttons in the name labels | section pages (`canvas.html`) |
+| `sheet/` | The scrolling page (Explorations' rounds) | `sheet.html` loads `frame/frame.js`, `sheet.js` + `canvas/gallery.js` · `sheet.js` answers its screens' `canvas:hello`, turns their wheel / middle-drag into page scroll, opens the page where it should · `round.css` the one layout of every round page (`rd-*`): overview, a direction's head, board and screens, compare strips; nothing in it sticks to the top. The `mood-board-creator` skill holds the same file and writes only a page's sizes · `sheet.css` `.lab-sheet` (the scroller), `.lab-sheet-body`, `.lab-sheet-section`, `.lab-sheet-fit` (zooms a board + its row down in steps when the window is narrow), `.lab-sheet-title` (a section heading), `.lab-sheet-grid` (one screen compared across variants: five to a row at ~50 %) — screens, rows and boards are `canvas.css`'s | sheet pages (`sheet.html`) · `lab.css` |
+| `frame/` | The device a screen stands in, one for the whole lab: sheet, canvas, full screen, review | `frame.css` the edge, the same on a phone and a desktop, a desktop's top bar, a screen's two devices beside each other · `frame.js` on a screen that scrolls, a mouse sign in a chip beside its name, and on a desktop a scrollbar that stays and can be dragged (a phone has the one of `screen/scroll-indicators.js`, while it scrolls); a clicked screen has the wheel until the pointer leaves | `lab.css` · `sheet.html`, `canvas.html`, and `screen/chrome.html` on a screen opened on its own |
+| `device/` | Phone, Desktop or Both | `device.js` turns every screen drawn for several devices to the one chosen, or shows its twins. The build writes the switch and the twins (`scripts/lib/pieces.mjs`) | `shell/controls.html` |
+| `kit/` | The pieces of the standard pages that `round.css` does not have | `kit.css` facts, part cards, a part with its states, a screen's note, a table, an empty page (`kt-*`) · `note.html` the line and the states under a screen · `tokens.html` + `tokens.js` what the Design System reads off the running design: a token's value, a contrast · `logo.html`, `app-icon.html` a drawing on every ground and at every size · `mail.html` + `mail.css` the mail app around an email, as wide as the screen | every standard page but Explorations, and the pages for launch · `lab.css` |
+| `blank/`, `sample.json` | A lab without a project | `sample.json` every file of the sample project, from `src/`: what `yarn new project` removes. A file added to the sample goes in it, one taken out goes from it (its stylesheet tells whether the sample is still there) · `blank/` the theme and the Design System it puts back, at their paths from `src/` | `scripts/new.mjs`; the theme also `scripts/lib/fixture.mjs` |
 | `toc/` | Groups list | `toggle.html` header switch (Off / On) · `toc.js` builds the list: a canvas's groups (a name zooms to its group), or a sheet's sections with an `id` (a name scrolls to its section; the one in view is marked and in the address) · `toc.css` over the canvas, or a column beside the sheet | `shell/controls.html` (`toggle.html`), `canvas.html` and `sheet.html` (`toc.js`) |
-| `mode/` | The design's theme modes | `mode.js` finds the modes, builds the header's Mode switch, tells each screen its mode and turns the Components boards; in the Design System document it repeats a `data-lab-each-mode` block per mode · `mode.css` registers `--theme-modes` | `shell/controls.html`; `screen/chrome.html`, on a screen opened on its own only · `lab.css` |
+| `mode/` | The design's theme modes | `mode.js` finds the modes, builds the header's Mode switch, tells each screen its mode and turns the Components boards and the pictures of a store listing; in the Design System document it repeats a `data-lab-each-mode` block per mode · `mode.css` registers `--theme-modes` | `shell/controls.html`; `screen/chrome.html`, on a screen opened on its own only · `lab.css` |
 | `find/` | Find by name | `button.html` the header's button · `find.js` the box: this page's groups, screens and boards, then the screens of every other page from `lab-index.js` (`scripts/lib/find-index.mjs`) · `find.css` | `shell/controls.html` (`button.html`), `canvas.html` and `sheet.html` (`find.js`) |
 | `flows/` | Line link → screen | `flows.js` draws the hovered link's line while hotspots show (`Lab.hotspots`) · `flows.css` | `canvas.html` (`flows.js`) |
 | `hotspots/` | Outlines on what's clickable | `toggle.html` switch (+ `host.js`) · `host.js` hands the mode to screens (and to the page: `Lab.hotspots`) · `screen.js` sets it inside a screen · `hotspots.css` | `shell/controls.html` + full-screen bar (`toggle.html`), `screen/chrome.html` (`screen.js`) |
 | `motion/` | What moves in the screens: slowed, held, replayed | `screen.js` in every screen: notices motion, loads the next two only when needed · `driver.js` drives the screen's animations · `host.js` builds the Motion button and its menu, the full-screen transport, and replays openings (`data-lab-replay`) · `motion.css` | `shell/controls.html` (`host.js`), `screen/chrome.html` (`screen.js`; `host.js` and `driver.js` as `lab-lazy` links) · `lab.css` |
-| `screen/` | What every screen gets | `chrome.html` the one include · `viewer.js` full-screen device view + bar · `steps.js` its ← → and Escape, `?present`, the bar on a phone · `bridge.js` screen ↔ host · `interact.js` in-screen state · `script.js` runs a design's own scripts, `Lab.state` · `cite.js` Alt-click copies a reference for an agent (on boards too: section pages load it) · `drag-scroll.js` · `scroll-indicators.js` · `screen.css` | every screen (`chrome.html`); `script.js` only on one with a script (the build puts it there) |
+| `screen/` | What every screen gets | `chrome.html` the one include · `viewer.js` full-screen device view + bar · `steps.js` its ← → and Escape, `?present`, the bar on a phone · `extent.js` tells its page how far the screen scrolls, and keeps the wheel after a click · `bridge.js` screen ↔ host · `interact.js` in-screen state · `script.js` runs a design's own scripts, `Lab.state` · `cite.js` Alt-click copies a reference for an agent (on boards too: section pages load it) · `drag-scroll.js` · `scroll-indicators.js` · `screen.css` | every screen (`chrome.html`); `script.js` only on one with a script (the build puts it there) |
 | `review/` | Releases on the pages | `review.css` the status above a screen's name, the release line in a frozen screen's bar, the Review page · `review.html` loads `sheet/sheet.js` + `review.js` · `review.js` a reviewer's notes → one plain-text message | `lab.css` · `src/review/index.html` (`review.html`) |
 | `assets/` | Asset boards | `assets.css`: grounds to judge a mark on, artboards of an exact size, platform guides over them that never reach a file | `lab.css` |
 | `wireframe/` | The wireframe medium | `wireframe.css` `.wf-img` `.wf-line` | `lab.css` (used inside wireframe screens) |
@@ -47,8 +51,9 @@ and static server), `scripts/links.mjs` (`yarn links` — checks each screen, ca
 build expands it (`scripts/lib/include.mjs`), locals and `{{ }}` / `<if>` resolved; `--json` for scripts), `scripts/check.mjs` (`yarn verify` — the design
 rules of `AGENTS.md` plus the problems of `yarn links`; a new rule = a report there and a case in `test/check.test.mjs`),
 `scripts/check-hook.mjs` (the same on the file an agent just edited; `.claude/settings.json` calls it), `scripts/uses.mjs`
-(`yarn uses` — which screens, boards and parts include a part), `scripts/new.mjs` (`yarn new` — writes a screen, package,
-round or variant and wires it in; works everything out first, writes last), `scripts/shot.mjs` (`yarn shot`
+(`yarn uses` — every part with the first sentence of its header comment; one part: its whole header and where it is included), `scripts/new.mjs` (`yarn new` — writes a screen, package,
+round, variant or page for launch and wires it in, or clears the sample project; works everything out first, writes last; the words it leaves to fill in: `scripts/lib/filler.mjs`, which `yarn verify` points out), `scripts/lib/cli.mjs`
+(`--help` and unknown options, the same for every command), `scripts/shot.mjs` (`yarn shot`
 — pictures of pages; what it reports is measured in the page by `scripts/lib/inspect.mjs`; `--diff`, an earlier commit built beside `dist/` and compared
 with it, is `scripts/lib/diff.mjs`), `scripts/export.mjs` (`yarn export` — files out of the lab, from elements marked `data-export`), `scripts/release.mjs` + `scripts/release-state.mjs` + `scripts/review.mjs` +
 `scripts/lib/zip.mjs` (*Releases* below), `.github/CODEOWNERS` (who merges an answer),
@@ -68,7 +73,7 @@ are the build's entries: `src/*/index.html`, `src/*/round-*.html`, `src/*/screen
 | `lib/refs.mjs` · `lib/icons.mjs` · `lib/screens.mjs` | The addresses in HTML and CSS · Lucide icons · what a page takes from its screens' files (devices) and what a screen with a script needs |
 | `lib/pages.mjs` | Spreads the pages over the processor's cores, for `yarn build` |
 | `build.mjs` | `dist/`: the folders of `src/`, with a content hash in the names of CSS and JS. Every problem is listed; one is enough to fail |
-| `dev.mjs` · `lib/live.js` | The dev server compiles a page when a browser asks for it, so its start does not depend on the size of the lab, and keeps nothing on disk · what each open page does with the news of an edit |
+| `dev.mjs` · `lib/live.js` | The dev server compiles a page when a browser asks for it, so its start does not depend on the size of the lab, and keeps nothing on disk; an edit in `scripts/` restarts it at the same port, one that breaks it waits for the next · what each open page does with the news of an edit |
 | `lib/find-index.mjs` | `lab-index.js`, the list behind Find |
 
 After an edit in dev: a page made of the edited file reloads (on a canvas, only that screen), a stylesheet is swapped in
@@ -95,12 +100,12 @@ still loading when it came asks for it (`lib/live.js`). The server answers to th
 </body>
 ```
 
-A **sheet** page (Explorations' `round-NN.html`) is the same page with a scrolling document in place of the canvas —
+Only the flow of a page of screens is a canvas (below). A **sheet** page, every other one, is the same page with a scrolling document in place of the canvas —
 no pan/zoom, no flow lines; its Groups list has the sections with an `id` and stands beside it; Hotspots, ↺ reset and links to a screen work the same:
 
 ```html
       <header class="lab-header">
-        <div><h1>Explorations</h1><include src="explorations/parts/rounds.html"></include></div>  <!-- page tabs -->
+        <div><h1>Explorations</h1><include src="explorations/parts/rounds.html"></include></div>  <!-- its pages -->
         <include src="_lab/shell/controls.html"></include>
       </header>
       <div data-lab-sheet class="lab-sheet">
@@ -111,10 +116,33 @@ no pan/zoom, no flow lines; its Groups list has the sections with an `id` and st
       </div>
 ```
 
-Page tabs: `<nav data-lab-pages class="lab-seg" aria-label="…">` of plain `<a href>`s — `shell/sidebar.js` marks the
-one for this page `aria-current`.
+A section with several pages: one `<nav data-lab-pages aria-label="Rounds">` of plain `<a href>`s, a part every one of them
+includes after its `<h1>`. `shell/pages.js` makes it the menu, in any section; a page writes no button, class or script for it.
+The round page's own layout is a rule of `yarn verify` (`round`, in `scripts/check.mjs`). The column is one for all pages, in
+`sheet/sheet.css`. Screens wrap in it: phones four to a line, a desktop alone on one, the two of a pair on one.
 
-Arrangement (plain CSS flow, no coordinates): `.lab-row` (screens, or groups side by side) ·
+### Standard pages
+
+Design System, Components, the wireframe Kit, the package pages of Wireframes and High fidelity (`round-<package>.html`) and every
+feature page are sheets in the round page's layout plus `kit/`. The compiler fills their marks from
+the files (`scripts/lib/pieces.mjs`), so nobody types a count: `<nav data-lab-nav>` the sidebar · `<ul class="kt-cards" data-lab-parts>` a
+card per part · `<section data-lab-part="components/…html">` how many states, the file, the screens it is on, `mirrors:` as its name in the
+app · `<ol class="rd-steps" data-lab-steps="Design" data-lab-waits>` a feature's steps · `<dl class="kt-facts" data-lab-facts>` the numbers of a
+feature, a package or the design system · `<div data-lab-colors>` the colours of `theme.css`, by its comments · on a package page, beside
+the menu, the switch **Screens | Flow**. `round-<package>-flow.html` holds only `<div data-canvas-world data-lab-flow>`: the compiler puts
+the rows of the package's page there as groups, so nothing is written twice.
+
+The pages for launch, Brand, Emails, Store listing and Website, are the same sheets, made when a product needs them (`yarn new brand`). What
+they are, the texts and limits of each store, the sizes of its pictures and the files of an export are in `scripts/lib/launch.mjs`. Their marks:
+`<div data-lab-inbox>` a line per mail, from the locals of `kit/mail.html` in its screen · `<dl data-lab-store="App Store">` the texts of a store
+with their lengths · `<figure data-lab-picture="iphone" id="…">` a store picture, exported under its id · `<div data-lab-files>` the files `yarn export`
+writes · `<p data-lab-empty>` what to ask for, gone once something is made. `yarn verify`: `store` (a text over its limit), `mail`.
+
+`yarn dev` reloads an open page when a number on it changes elsewhere. `yarn verify` checks the layout and that every part is shown
+(`layout`, `part`, `step`). A part drawn over a page stands in a box of a set height, and its card shows all of it; `--kt-zoom` on a
+`.kt-ground` sets a card's scale by hand. The Kit is the example to copy from, and `src/feature-sample/` as long as the sample project is there.
+
+Arrangement of a canvas (plain CSS flow, no coordinates): `.lab-row` (screens, or groups side by side) ·
 `section.lab-group > h2.lab-group-title` (a journey; its title zooms to it) · `figure.lab-screen`
 (figcaption name + `data-reset` button, `.phone-frame > iframe.phone-screen`) · `.lab-board` (fixed-width
 non-screen content). Sizes are world units: 1 = one device px at 100%.
@@ -127,13 +155,21 @@ interactions, the canvas bridge, drag-to-scroll, scroll indicators. Shown by the
 or the full-screen viewer) the bar stays hidden and `Lab.hosted` is true. A page merely *framed* by someone else
 (a Notion embed) is not hosted: it keeps its own bar, viewer and switches.
 
-**Its device** is one attribute, `<html data-lab-device="desktop">`; the sizes are in `core/tokens.css`. The build copies the name
-to the figures that show the screen, so a frame has its size before the screen has loaded; a figure that names a device
-keeps its own, and the screen is laid out at that width. The copy finds the screen's file through the page's `data-section`, so
-that must be the folder's name, and through the frame's `src`, as releases do: a loader that keeps the address in
-`data-src` loses both, and no check reports it. The full-screen viewer takes the screen's own device, which each screen says in its
-`canvas:hello`. A new device = a block in `core/tokens.css`. On a sheet, a block with a device wider than a phone wraps
-its rows (`sheet.css`); its zoom steps are chosen so that a phone screen is told exactly 390 px.
+**Its device**: the project's, `:root { --devices: phone desktop; }` in `theme.css`, the main one first. A screen for one of them only says
+`<html data-lab-device="desktop">`, one for a few of its own `data-lab-devices="tablet desktop"`; in Explorations a screen that says
+nothing is a phone's. The sizes are in `core/tokens.css`. The build copies all this to the figures that show the screen, so a frame
+has its size before the screen has loaded; a figure that names a device keeps its own. The copy finds the screen's file through
+the page's `data-section`, so that must be the folder's name, and through the frame's `src`, as releases do: a loader that keeps
+the address in `data-src` loses both, and no check reports it. The full-screen viewer takes what each screen says in its `canvas:hello`.
+
+Of several devices a page shows one, chosen in the header for the whole lab (`lab:device`), and it is the same live screen at
+another size. For **Both** the build has put a second figure of the screen beside it (`data-lab-twin`, no `id`, no note), hidden and
+over http not loaded until then: the two stand in a `.lab-pair`, under one name, on a sheet and on the canvas. A script
+that goes over the figures of a page skips the twins. A new device = a block in `core/tokens.css`. On a sheet the note
+of the first figure runs under both: `device.js` sets `--lab-taller` on the pair, `kit/kit.css` uses it.
+
+A zoomed frame is rounded to whole pixels, so at a wrong zoom a 390 px phone is told it is 389. The zooms in `sheet.css` are chosen
+against that: keep their steps, and measure `innerWidth` after changing one.
 
 **What loads only when used**: `chrome.html` holds the full-screen bar's Mode script in a `<template data-lab-alone>`, which
 `viewer.js` brings to life; a screen in a frame never loads it. A control only the bar needs goes there too.
@@ -179,14 +215,11 @@ changes lights ↺ only through a field, a toggle or `Lab.state.set`, and only o
 unlit too.
 
 **Motion** (`motion/`): `driver.js` works through the browser's own Animation objects, so a design needs no markup. It is
-loaded into a screen the first time something is asked of it, and into every one that opens while the speed is not 1× or Reduced is on.
+loaded into a screen the first time something is asked of it, and into every one that opens while the speed is not 1×.
 The timeline of the transport holds what started together or while something of it still moved; an animation that starts after
 that begins a new one. What pointing at something starts obeys the speed but is not on it. An animation the design holds
 (`animation-play-state: paused`) stays held. Out of reach, and said so in the menu: animations that follow scrolling, and what a
-script draws by itself (`requestAnimationFrame`). SMIL, videos and GIFs are out of reach too. Reduced sets
-`<html data-lab-motion="reduce">` for Tailwind's `motion-reduce:` / `motion-safe:` (`motion.css` redefines both) and rewrites
-`prefers-reduced-motion` rules in the stylesheets; Chromium and WebKit don't let a page opened as a file read those, and the menu
-says so. A script's own `matchMedia` still hears the device. On a phone-sized window there is no transport. `<body data-lab-replay>` on a section page: a screen
+script draws by itself (`requestAnimationFrame`). SMIL, videos and GIFs are out of reach too. On a phone-sized window there is no transport. `<body data-lab-replay>` on a section page: a screen
 that comes to rest at least 60 % in view, at 25 % zoom or more, plays its opening again; one moved by a script is opened again
 instead, and one with a lit ↺ is left alone.
 
@@ -243,10 +276,12 @@ throws, and fails `yarn typecheck`.
 | screen → host | `canvas:hello` / ← `canvas:host` | handshake (the only way to know on `file://`): the screen says its address, its title and the device it is drawn for, the answer whether the host is a canvas, a sheet or the full-screen viewer |
 | screen → canvas | `canvas:wheel` · `canvas:gesture` · `canvas:pan` · `canvas:key` | scroll / pinch / middle-drag / shortcuts over a screen move the canvas (a sheet gets only `canvas:wheel`, `canvas:pan` and the key of the find box: the others and pinch stay the browser's; the viewer only `←`, `→` and Escape) |
 | screen → canvas | `canvas:hover` | the link pointed at: where it is and where it goes (flows) |
+| screen → host | `frame:extent` · `frame:press` | how far the screen scrolls and where it stands, on load and on every change · it was pressed, so it gets the wheel |
+| host → screen | `frame:inside` · `frame:to` | the wheel is the screen's, or no longer · scroll there: the frame's scrollbar is dragged |
 | screen → host | `hotspots:ask` / ← `hotspots:mode` | hotspot mode, asked on load, pushed on change |
 | host → screen | `mode:set` | the theme mode to wear (`<html data-theme>`), `''` for the page as written; answers `canvas:hello`, pushed on change |
 | screen → host | `motion:state` | what moves in the screen (`moves`, `follows` scrolling, `scripted`); once driven also where its timeline stands |
-| host → screen | `motion:set` | speed, loop, reduced motion — on change, and to a screen that says hello while they are not the default |
+| host → screen | `motion:set` | speed, loop — on change, and to a screen that says hello while they are not the default |
 | host → screen | `motion:do` | play, pause, replay, seek, list the timings |
 | screen → host | `screen:changed` | a control changed (a toggle, a field, `<details>`, a popover or dialog) — light the screen's ↺ reset |
 | screen → host | `screen:cited` | a reference was copied: the page around the screen says so, where it reads at any zoom |
@@ -259,13 +294,14 @@ Hosts accept messages only from their own frames (`event.source` checked) — ev
 | --- | --- | --- |
 | `lab:theme` | localStorage | light / dark choice (absent = follow the system) |
 | `lab:canvas:<page>` | session | canvas view to return to: zoom, center, the nearest screen |
+| `lab:device` | local | the device the screens are shown on: a name, or `both` |
 | `lab:sheet:<page>` | session | sheet scroll position to return to |
 | `lab:screens:<page>` | session | the screens' state to put back after a reload |
 | `lab:last` | session | the lab page shown last, without its hash — stands in for the referrer on `file://` |
 | `lab:hotspots:<page>` | session | per-page Hotspots choice (default Hover) |
 | `lab:toc:<page>` | session | per-page Groups list choice (default On; Off on a narrow page) |
 | `lab:hotspots:<section>/(full screen)` | session | the full-screen views' hotspot choice |
-| `lab:motion-rate:<page>` · `lab:motion-reduce:<page>` | session | per-page speed and Full / Reduced; the full-screen views of a section share theirs, and `lab:motion-loop:…` |
+| `lab:motion-rate:<page>` | session | per-page speed; the full-screen views of a section share theirs, and `lab:motion-loop:…` |
 | `lab:mode:<page>` · `lab:mode:<section>/(full screen)` | session | the Mode switch: per page (default As set), and of the full-screen views (default: the mode the screen had where it was opened) |
 | `window.name` of a frame, `lab:memory` | the frame; session where a screen is the page itself | `Lab.memory`: what a frame keeps from screen to screen (its theme mode, the values of `Lab.state`); works on `file://`, gone when the page around it loads again, on ↺, and on a section page |
 | `lab:entry` | session | the screen a full-screen viewing started on (↺ Reset target) |
@@ -274,10 +310,9 @@ Hosts accept messages only from their own frames (`event.source` checked) — ev
 
 ## Recipes (system changes)
 
-- **New section** — `src/<name>/index.html` from the skeleton above (`data-section="<name>"`) and a link in
-  `shell/sidebar.html` (`data-side="<name>"` — the current-section highlight is automatic; `test/sidebar.test.mjs` fails
-  without the link). The build picks it up by glob (`package.json` → `source`). A lab with many sections can group its
-  links: `<div class="lab-nav-group" role="group" aria-labelledby="nav-brand"><p class="lab-nav-label" id="nav-brand">Brand</p> …links… </div>`.
+- **New section** — `src/<name>/index.html` from the skeleton above (`data-section="<name>"`). The sidebar finds it; its name is the
+  page's `<h1>`. A page every lab has: `STANDARD` in `scripts/lib/pieces.mjs`; one made for launch: `LAUNCH` in
+  `scripts/lib/launch.mjs` and `PAGES` in `scripts/new.mjs`.
 - **New sheet page** (a page that scrolls instead of panning, e.g. another round) — the sheet skeleton above; the
   build picks up `src/*/round-*.html` by glob and `yarn links` checks its screens' names like a canvas's. Another
   file-name pattern needs both `package.json` → `source` and `scripts/links.mjs` (`pages`).

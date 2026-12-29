@@ -7,7 +7,11 @@
 @import "./core/tokens.css"; /* lab UI colors, light + dark — first: everything reads them */
 @import "./shell/shell.css"; /* section pages: sidebar, header, buttons, toggles */
 @import "./canvas/canvas.css"; /* the pan / zoom field: groups, screens, boards, toolbar */
+@import "./frame/frame.css"; /* the phone and the browser window a screen stands in, and which screens scroll: the same everywhere */
 @import "./sheet/sheet.css"; /* the scrolling page (Explorations' rounds): after canvas.css, whose pieces it reuses */
+@import "./sheet/round.css"; /* the round page: overview, heads, boards, compare strips — every round uses it */
+@import "./kit/kit.css"; /* what the other standard pages add to it: facts, part cards, a part with its states, notes */
+@import "./kit/mail.css"; /* the window a mail is read in, and a line of an inbox */
 @import "./toc/toc.css"; /* the groups list over the canvas + its header switch */
 @import "./find/find.css"; /* the find box and its header button */
 @import "./flows/flows.css"; /* flow lines between screens */

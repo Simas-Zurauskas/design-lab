@@ -1,0 +1,9 @@
+<!-- clock — the time in the water, told by the sea itself: the photograph is a swimmer's view, and its horizon rises until it stands at the top when the
+     planned time is over. Fills its place; the level and the time are one CSS animation. Locals: from / to (seconds in, seconds planned), top (px
+     left free over a full level), turn (opt.: "Halfway, 6 min", the line it passes in the middle). -->
+<div class="sk-clock absolute inset-0 overflow-hidden" style="--from: {{ this.from || 0 }}; --to: {{ this.to || 720 }}; --top: {{ this.top || 0 }}">
+  <div class="sk-level" aria-hidden="true"><div class="sk-swell"><img src="../hifi/img/sea.webp" alt="" class="dark:opacity-0"><img src="../hifi/img/sea-dusk.webp" alt="" class="opacity-0 dark:opacity-100"></div></div>
+  <div class="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-sea-deep/80 to-transparent" aria-hidden="true"></div>
+  <if condition="this.turn"><div class="absolute inset-x-0 bottom-0 px-5" style="top: calc(50% + {{ (this.top || 0) / 2 }}px)"><p data-turn class="border-t border-dashed border-on-sea/70 pt-1.5 text-caption font-medium text-on-sea">{{ this.turn ?? '' }}</p></div></if>
+  <p class="sk-time absolute inset-x-0 text-center font-display text-clock font-semibold tracking-tight text-on-sea tabular-nums" style="top: calc(50% + {{ (this.top || 0) / 2 + 40 }}px)" role="timer" aria-label="Time in the water"></p>
+</div>
