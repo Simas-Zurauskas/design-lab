@@ -21,7 +21,7 @@ import { __unstable__loadDesignSystem as loadDesignSystem } from 'tailwindcss';
 import { BARE, BETWEEN, mapSrcset } from './lib/refs.mjs';
 import { analyze, devicesProblem, elements } from './links.mjs';
 import { isLaunch, mailOf, storeTexts } from './lib/launch.mjs';
-import { isFeature, isGray, isScreenPage, PART_PAGES, SCREEN_PAGES, STEPS } from './lib/pieces.mjs';
+import { isFeature, isGray, isScreenPage, PART_PAGES, SCREEN_PAGES, SCREENS_ON_A_PAGE, STEPS } from './lib/pieces.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -609,6 +609,14 @@ export async function check(root, { only = null } = {}) {
       if (front && SCREEN_PAGES.includes(section) && all.some(({ node }) => hasClass(node, 'lab-screen')))
         report(path, 0, 'layout', 'screens are on a package page, round-<package>.html — `yarn new package` makes it');
       else if ((parts || front || isScreenPage(rel(path))) && sharedLayout(path, all) && parts) partsPage(path, all, parts);
+      const screens = isScreenPage(rel(path)) ? all.filter(({ node }) => hasClass(node, 'lab-screen')).length : 0;
+      if (screens > SCREENS_ON_A_PAGE)
+        report(
+          path,
+          0,
+          'layout',
+          `${screens} screens on one page, ${SCREENS_ON_A_PAGE} at most — split it by journey: \`yarn new package\` for each part, and move its rows there`,
+        );
       if (rel(path) === 'store/index.html')
         for (const p of storeTexts(all.slice(0, 1).map((e) => e.node)).problems) reportAt(path, p.match(/^[\w-]+="[^"]*"/)?.[0], 'store', p);
       if (/^emails\/screen-/.test(rel(path))) {

@@ -175,7 +175,8 @@ against that: keep their steps, and measure `innerWidth` after changing one.
 **What loads only when used**: `chrome.html` holds the full-screen bar's Mode script in a `<template data-lab-alone>`, which
 `viewer.js` brings to life; a screen in a frame never loads it. A control only the bar needs goes there too.
 
-**How many screens a page holds** (`frame/rest.js`): as many as a package needs. A live screen is a page with scripts of its own, about
+**How many screens a page holds** (`frame/rest.js`): a package at most 24 (`SCREENS_ON_A_PAGE`, `yarn verify`), because more is
+no longer one thing to look at. The lab itself carries a hundred and more, a feature or a round can have them. A live screen is a page with scripts of its own, about
 5 MB and a thousand elements, so only those near the view are live: one starts within a view's height of it, four at a time and
 the nearest first, and one more than two heights away is emptied (`data-lab-resting`) and opens again where it was left. One somebody
 has changed (its ↺ is lit), is in, or scrolls never is: a script's own state could not be put back. On a canvas under 25 % none starts;

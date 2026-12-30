@@ -123,6 +123,9 @@ test('a page of screens keeps the shared layout, and the front of its section on
     assert.match(await only(t, at(path, `<title>P</title>${FRAME}`)), /layout {2}not on the shared layout/);
   }
   assert.match(await only(t, { 'src/design-system/index.html': '<title>P</title>' }), /layout {2}not on the shared layout/);
+  const many = (/** @type {number} */ n) => at('hifi/round-many.html', lay(over + row('rd-dir').replace(FRAME, FRAME.repeat(n))));
+  assert.match(await only(t, many(25)), /^src\/hifi\/round-many\.html {2}layout {2}25 screens on one page, 24 at most/);
+  assert.deepEqual(await said(smallLab(t, many(24))), []);
   assert.match(await only(t, at('hifi/index.html', lay(over + row('rd-dir')))), /layout {2}screens are on a package page/);
   assert.deepEqual(await said(smallLab(t, { 'src/hifi/index.html': lay(over) })), []);
   assert.deepEqual(await said(smallLab(t, { 'src/hifi/index.html': '<meta http-equiv="refresh" content="0; url=#">' })), []);

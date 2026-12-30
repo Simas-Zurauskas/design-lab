@@ -86,8 +86,9 @@ tool, run it after your edits.
   to read it. The slug is semantic: `settings`, `invite-share-sheet`.
 - **By hand in a row** — copy a neighbouring `figure.lab-screen` and change the id (`frame-<slug>`), caption, `src` and `title`;
   it keeps its `_lab/kit/note.html`: one line, and its states, `["Empty", "what differs", "its screen, once drawn"]`.
-- **Many screens** — a package page can hold a hundred or more: the lab keeps only those near the view live. Split a package when its
-  journeys are different work, never for speed; add no lazy loading, pictures or limits of your own.
+- **Many screens** — a package has 24 at most ✓, better 10 to 20: one part of the product, the few journeys looked at together. A
+  bigger one is split by journey, `yarn new package` for each part, before it is full. A dark version goes on the page of its
+  screen. The lab keeps only the screens near the view live: add no lazy loading or pictures of your own.
 - **Phone, desktop or both** — one line in `theme.css`, `--devices: phone desktop;` (the main one first), for the whole project (its name is
   beside it: `--project`). One file per screen serves them all: the kit's parts change by themselves, hi-fi with `lg:` (`@container` inside a part that is shown narrow on
   Components). Look at both: `yarn shot … --device desktop`. The page's switch, the frames, scrollbars and Both are the lab's: draw none.

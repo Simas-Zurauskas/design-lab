@@ -53,6 +53,7 @@ export const PART_PAGES = [
 
 /** the sections whose screens are on pages of their own, round-<name>.html: a part of the product each */
 export const SCREEN_PAGES = ['wireframes', 'hifi'];
+export const SCREENS_ON_A_PAGE = 24; // the most a package has: more is no longer one thing to look at
 export const isScreenPage = (/** @type {string} */ path) => /^(wireframes|hifi)\/round-(?!kit\.html$)[^/]*(?<!-flow)\.html$/.test(path);
 /** the same screens on the canvas */
 export const flowPage = (/** @type {string} */ path) => path.replace(/\.html$/, '-flow.html');
