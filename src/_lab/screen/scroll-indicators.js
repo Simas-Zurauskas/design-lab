@@ -45,7 +45,8 @@
 
   const place = (el, bar, can = axes(el)) => {
     const b = box(el);
-    if (can.y) {
+    // what scrolls by its frame's scrollbar has no thumb of its own
+    if (can.y && bar.y) {
       const track = b.height - 2 * INSET;
       const len = Math.max(MIN_LEN, (track * el.clientHeight) / el.scrollHeight);
       const pos = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * (track - len);
@@ -56,7 +57,7 @@
         height: `${len}px`,
       });
     }
-    if (can.x) {
+    if (can.x && bar.x) {
       const track = b.width - 2 * INSET;
       const len = Math.max(MIN_LEN, (track * el.clientWidth) / el.scrollWidth);
       const pos = (el.scrollLeft / (el.scrollWidth - el.clientWidth)) * (track - len);

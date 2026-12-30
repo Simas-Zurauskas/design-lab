@@ -57,6 +57,37 @@
     viewRect({ x, y, k }, vp, margin = 0) {
       return { x: (-x - margin) / k, y: (-y - margin) / k, w: (vp.w + 2 * margin) / k, h: (vp.h + 2 * margin) / k };
     },
+    /**
+     * boxes one after another, broken into lines → how wide a line may be for the whole to be seen largest in `room`
+     * @param {{ w: number, h: number }[]} boxes @param {number} gap between two on a line @param {number} between two lines
+     * @param {{ w: number, h: number }} room
+     */
+    lineWidth(boxes, gap, between, room) {
+      const sizeAt = (/** @type {number} */ limit) => {
+        let [x, line, w, h] = [0, 0, 0, 0];
+        for (const b of boxes) {
+          if (x && x + gap + b.w > limit) {
+            h += line + between;
+            x = line = 0;
+          }
+          x += (x && gap) + b.w;
+          line = Math.max(line, b.h);
+          w = Math.max(w, x);
+        }
+        return { w, h: h + line };
+      };
+      const widest = Math.max(...boxes.map((b) => b.w));
+      let best = { w: 0, k: 0 };
+      for (let from = 0; from < boxes.length; from++)
+        for (let to = from, run = -gap; to < boxes.length; to++) {
+          run += gap + boxes[to].w;
+          if (run < widest) continue;
+          const { w, h } = sizeAt(run);
+          const k = Math.min(room.w / w, room.h / h);
+          if (k > best.k) best = { w, k };
+        }
+      return best.w;
+    },
     /** two rects share some area (touching edges don't count) */
     overlaps: (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h,
     /** the next zoom stop from k: dir > 0 in, dir < 0 out (off the ends: the limit) */

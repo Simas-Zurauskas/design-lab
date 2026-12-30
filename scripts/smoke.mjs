@@ -88,6 +88,17 @@ const stateOf = (/** @type {import('playwright-core').FrameLocator} */ screen) =
       `scroll ${body.ownerDocument.scrollingElement?.scrollTop} ${all('[data-rail]', (r) => Math.round(r.scrollLeft / 10) * 10)}`, // a zoomed page scrolls by parts of a pixel
     ].join(' · ');
   });
+/** on the canvas of 100, zoomed out until nearly all are in view: waits until each of those is what `wanted` selects */
+const everyScreenInView = (/** @type {Page} */ page, /** @type {string} */ wanted) =>
+  page.waitForFunction(
+    (wanted) => {
+      const edge = document.querySelector('[data-canvas]')?.getBoundingClientRect().right ?? 0;
+      const inView = [...document.querySelectorAll('.lab-screen iframe')].filter((f) => f.getBoundingClientRect().left < edge);
+      return inView.length > 90 && inView.every((f) => f.matches(wanted));
+    },
+    wanted,
+    { timeout: 25000 },
+  );
 const MOTION = 'fixture/round-motion.html';
 /** sets one of the Motion menu's switches */
 async function motionMenu(/** @type {Page} */ page, /** @type {string} */ name, /** @type {string} */ mode) {
@@ -737,7 +748,11 @@ const checks = {
     assert.equal(await twin.isVisible(), false);
     // from disk a browser loads every frame at once, lazy or not
     if (page.url().startsWith('http'))
-      assert.equal(page.frames().filter((f) => f.url().includes('screen-both-1')).length, 1, 'the other device is not loaded yet');
+      await until(
+        'the screen is loaded, the other device is not',
+        async () => page.frames().filter((f) => f.url().includes('screen-both-1')).length,
+        (n) => n === 1,
+      );
     await choose('desktop');
     await until('the same screen, a desktop', () => wide(first), desktop);
     await first.locator('.lab-rail').waitFor();
@@ -1482,6 +1497,32 @@ const checks = {
     assert.ok((await start.evaluate('document.scrollingElement.scrollTop')) > 5);
     assert.equal(await copied(), '');
   },
+  async 'a page of 100 screens: those far away are unloaded, and come back as they were left'({ page, open }) {
+    const live = () => page.locator('.lab-screen iframe:not([data-lab-resting])').count();
+    const resting = (/** @type {string} */ slug) => page.locator(`#frame-${slug} iframe`).evaluate((f) => f.hasAttribute('data-lab-resting'));
+    const body = (/** @type {string} */ slug) => page.frameLocator(`#frame-${slug} iframe`).locator('body');
+    const go = async (/** @type {string} */ slug) => {
+      await page.evaluate((hash) => (document.location.hash = hash), `frame-${slug}`);
+      await until(`${slug} opens`, () => body(slug).locator('h1').textContent());
+    };
+    await open('fixture/round-many.html');
+    await go('n1');
+    const steps = await page.evaluate('history.length');
+    await body('n1').evaluate((b) => b.setAttribute('data-old', ''));
+    await until('the one beside it is there', () => body('n2').locator('h1').textContent());
+    await page.locator('#frame-n2 [data-reset]').evaluate((b) => b.classList.add('lab-btn-alert')); // somebody has changed it
+    await go('n60');
+    await until('the first one is unloaded', () => resting('n1'));
+    assert.equal(await resting('n2'), false, 'one that was changed is not');
+    assert.ok((await live()) <= 26, `${await live()} live`);
+    await go('n1');
+    assert.equal(await body('n1').getAttribute('data-old'), null, 'it is loaded anew');
+    assert.equal(await page.locator('#frame-n1 .lab-btn-alert').count(), 0, 'and its reset is not lit');
+    assert.equal(await page.evaluate('history.length'), Number(steps) + 2, 'only the links are steps of the history');
+    // where no pictures are made, a page zoomed out shows every screen itself
+    await page.locator('[data-canvas-action="fit"]').click();
+    await everyScreenInView(page, 'iframe:not([data-lab-resting])');
+  },
   async 'find: a key, part of a name and Enter go to it, on a canvas of 100 screens, from inside a screen, from a sheet, and again'({
     page,
     base,
@@ -2184,6 +2225,21 @@ async function devFollowsEdits(/** @type {Ctx} */ { page, lab }) {
     );
     assert.deepEqual([await kept(body('start')), await kept(page.locator('body'))], [true, true], 'and nothing is loaded anew for it');
     assert.equal(tabs, 1, 'one connection for the canvas and its screens');
+
+    // zoomed out, pictures stand for the screens (src/_lab/frame/rest.js)
+    await page.goto(`${server.url}/fixture/round-many.html#frame-n1`);
+    await page.locator('[data-canvas-action="fit"]').click();
+    await everyScreenInView(page, '[data-lab-pictured="only"] iframe');
+    assert.ok((await page.locator('.lab-screen iframe:not([data-lab-resting])').count()) <= 24, 'and few are live');
+    const picture = page.locator('#frame-n50 .lab-picture');
+    assert.deepEqual(await picture.evaluate((/** @type {any} */ i) => [i.naturalWidth, i.naturalHeight]), [195, 422], 'half the size of the device');
+    const before = await picture.getAttribute('src');
+    edit('fixture/screen-last.html', (t) => t.replace('<h1', '<p>Edited</p><h1'));
+    await until(
+      'an edit brings another picture',
+      () => picture.getAttribute('src'),
+      (src) => src !== before,
+    );
   } finally {
     server.close();
     rmSync(copy, { recursive: true, force: true });

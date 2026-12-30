@@ -33,6 +33,31 @@
   background-color: #fff; /* under the screen while it loads */
   box-shadow: 0 0 0 calc(1px / var(--k-rest, 1)) var(--lab-bezel-line);
 }
+/* its picture, while the screen itself is not live or too small to read (rest.js) */
+.lab-picture {
+  position: absolute;
+  top: var(--lab-window);
+  left: 0;
+  display: none;
+  width: var(--lab-device-w);
+  height: var(--lab-device-h);
+  border-radius: calc(var(--lab-bezel-r) - var(--lab-bezel-w));
+  object-fit: cover;
+  object-position: top;
+  pointer-events: none;
+}
+[data-lab-pictured] .lab-picture {
+  display: block;
+}
+[data-lab-pictured="only"] .phone-screen {
+  visibility: hidden;
+  content-visibility: hidden;
+}
+/* the screen paints itself over it */
+[data-lab-pictured="behind"] .phone-screen {
+  position: relative;
+  background-color: transparent;
+}
 [data-lab-device^="desktop"] .phone-frame {
   background-image:
     radial-gradient(circle at 16px 13px, var(--lab-bezel-dot) 5px, transparent 5.5px),

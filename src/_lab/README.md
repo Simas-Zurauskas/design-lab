@@ -29,7 +29,7 @@ asked to change the workbench. Every file starts with a `LAB CHROME` header sayi
 | `shell/` | Frame of every section page | `sidebar.html` nav + light/dark switch (boots core + theme) · `controls.html` the header's controls — Find, and Groups, Mode, Hotspots, Motion, ↺ Reset all, each shown once the canvas has something for it · `sidebar.js` current section + switch · `pages.js` the section's other pages: a plain list of links, `<nav data-lab-pages>`, becomes the menu beside the title · `theme.js` applies light/dark · `shell.css` page, sidebar (one scrolling row on top under 768 px), header (controls wrap, or scroll under 768 px), `.lab-btn`, `.lab-seg` (buttons, or links as page tabs) | section pages (`sidebar.html` first in `<body>`, `controls.html` in the header); `theme.js` also in screens |
 | `canvas/` | The pan/zoom field | `canvas.html` toolbar, shortcuts, empty state (a section's own `<p class="lab-canvas-empty">` before the include replaces it) + loads every section-page script · `view-math.js` clamp / zoom / fit / steps / view rect (pure) · `canvas.js` engine (input, culling) · `canvas.css` field, rows, groups, screens, boards · `gallery.js` ↺ reset and copy-link buttons in the name labels | section pages (`canvas.html`) |
 | `sheet/` | The scrolling page (Explorations' rounds) | `sheet.html` loads `frame/frame.js`, `sheet.js` + `canvas/gallery.js` · `sheet.js` answers its screens' `canvas:hello`, turns their wheel / middle-drag into page scroll, opens the page where it should · `round.css` the one layout of every round page (`rd-*`): overview, a direction's head, board and screens, compare strips; nothing in it sticks to the top. The `mood-board-creator` skill holds the same file and writes only a page's sizes · `sheet.css` `.lab-sheet` (the scroller), `.lab-sheet-body`, `.lab-sheet-section`, `.lab-sheet-fit` (zooms a board + its row down in steps when the window is narrow), `.lab-sheet-title` (a section heading), `.lab-sheet-grid` (one screen compared across variants: five to a row at ~50 %) — screens, rows and boards are `canvas.css`'s | sheet pages (`sheet.html`) · `lab.css` |
-| `frame/` | The device a screen stands in, one for the whole lab: sheet, canvas, full screen, review | `frame.css` the edge, the same on a phone and a desktop, a desktop's top bar, a screen's two devices beside each other · `frame.js` on a screen that scrolls, a mouse sign in a chip beside its name, and on a desktop a scrollbar that stays and can be dragged (a phone has the one of `screen/scroll-indicators.js`, while it scrolls); a clicked screen has the wheel until the pointer leaves | `lab.css` · `sheet.html`, `canvas.html`, and `screen/chrome.html` on a screen opened on its own |
+| `frame/` | The device a screen stands in, one for the whole lab: sheet, canvas, full screen, review | `frame.css` the edge, the same on a phone and a desktop, a desktop's top bar, a screen's two devices beside each other · `frame.js` on a screen that scrolls, a mouse sign in a chip beside its name, and on a desktop a scrollbar that stays and can be dragged (a phone has the one of `screen/scroll-indicators.js`, while it scrolls); a clicked screen has the wheel until the pointer leaves · `rest.js` which screens of a page are live: *How many screens a page holds* below | `lab.css` · `sheet.html`, `canvas.html`, and `screen/chrome.html` on a screen opened on its own |
 | `device/` | Phone, Desktop or Both | `device.js` turns every screen drawn for several devices to the one chosen, or shows its twins. The build writes the switch and the twins (`scripts/lib/pieces.mjs`) | `shell/controls.html` |
 | `kit/` | The pieces of the standard pages that `round.css` does not have | `kit.css` facts, part cards, a part with its states, a screen's note, a table, an empty page (`kt-*`) · `note.html` the line and the states under a screen · `tokens.html` + `tokens.js` what the Design System reads off the running design: a token's value, a contrast · `logo.html`, `app-icon.html` a drawing on every ground and at every size · `mail.html` + `mail.css` the mail app around an email, as wide as the screen | every standard page but Explorations, and the pages for launch · `lab.css` |
 | `blank/`, `sample.json` | A lab without a project | `sample.json` every file of the sample project, from `src/`: what `yarn new project` removes. A file added to the sample goes in it, one taken out goes from it (its stylesheet tells whether the sample is still there) · `blank/` the theme and the Design System it puts back, at their paths from `src/` | `scripts/new.mjs`; the theme also `scripts/lib/fixture.mjs` |
@@ -73,7 +73,8 @@ are the build's entries: `src/*/index.html`, `src/*/round-*.html`, `src/*/screen
 | `lib/refs.mjs` · `lib/icons.mjs` · `lib/screens.mjs` | The addresses in HTML and CSS · Lucide icons · what a page takes from its screens' files (devices) and what a screen with a script needs |
 | `lib/pages.mjs` | Spreads the pages over the processor's cores, for `yarn build` |
 | `build.mjs` | `dist/`: the folders of `src/`, with a content hash in the names of CSS and JS. Every problem is listed; one is enough to fail |
-| `dev.mjs` · `lib/live.js` | The dev server compiles a page when a browser asks for it, so its start does not depend on the size of the lab, and keeps nothing on disk; an edit in `scripts/` restarts it at the same port, one that breaks it waits for the next · what each open page does with the news of an edit |
+| `dev.mjs` · `lib/live.js` | The dev server compiles a page when a browser asks for it, so its start does not depend on the size of the lab, and keeps no page on disk; an edit in `scripts/` restarts it at the same port, one that breaks it waits for the next · what each open page does with the news of an edit |
+| `lib/pictures.mjs` | The small pictures of screens a zoomed-out canvas asks `yarn dev` for, kept in `.dev/pictures/` |
 | `lib/find-index.mjs` | `lab-index.js`, the list behind Find |
 
 After an edit in dev: a page made of the edited file reloads (on a canvas, only that screen), a stylesheet is swapped in
@@ -173,6 +174,21 @@ against that: keep their steps, and measure `innerWidth` after changing one.
 
 **What loads only when used**: `chrome.html` holds the full-screen bar's Mode script in a `<template data-lab-alone>`, which
 `viewer.js` brings to life; a screen in a frame never loads it. A control only the bar needs goes there too.
+
+**How many screens a page holds** (`frame/rest.js`): as many as a package needs. A live screen is a page with scripts of its own, about
+5 MB and a thousand elements, so only those near the view are live: one starts within a view's height of it, four at a time and
+the nearest first, and one more than two heights away is emptied (`data-lab-resting`) and opens again where it was left. One somebody
+has changed (its ↺ is lit), is in, or scrolls never is: a script's own state could not be put back. On a canvas under 25 % none starts;
+`yarn dev` makes a small picture of each instead (`scripts/lib/pictures.mjs`, with the browser of `yarn shot`), first the one it had, then
+the one after the last edit. Without pictures, in a built lab or without that browser, every screen in view is live. Measured with 117
+screens: 200 to 300 MB instead of 870, 15 live screens instead of 117. So:
+
+- a script that goes over the frames of a page can meet an empty one, and a frame that has not started has no `src` yet: ask `Lab.srcOf(frame)`;
+- listen to a frame's `load` only while it has no `data-lab-resting`;
+- hold no element of a screen's page once it is unloaded (`lab:rest` on the frame, just before), or it stays in memory.
+
+A flow whose groups would be too small to read on one line breaks into lines, as wide as shows the whole largest in the window
+(`arrange` in `canvas.js`, `lineWidth` in `view-math.js`).
 
 On a canvas, a screen more than 400 px outside the view is culled: `canvas.js` marks its frame `data-lab-culled` and
 `canvas.css` skips it (`content-visibility: hidden` on the iframe itself, so its page keeps the device size). It stays

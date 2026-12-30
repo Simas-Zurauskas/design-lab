@@ -1,7 +1,7 @@
 // `yarn dev` adds this to every page (scripts/dev.mjs): how an open page follows an edit. The page at the top of the tab
 // has the connection and passes the news down into its frames, so on a canvas only the edited screen reloads. A page or
 // frame that was still loading when a news came gets it when it starts.
-/* global window, document, location, URL, WebSocket, setTimeout */
+/* global window, document, CustomEvent, location, URL, WebSocket, setTimeout */
 (() => {
   const PASS = '__labNews';
   const made = Number(document.currentScript.dataset.labNews); // the last news this page was made after
@@ -30,6 +30,7 @@
       heard.push(news);
       if (news.all || news.pages.includes(here())) return location.reload();
       restyle(news.styles);
+      window.dispatchEvent(new CustomEvent('lab:news', { detail: news })); // pictures of screens (src/_lab/frame/rest.js)
     }
     for (let i = 0; i < window.length; i++) {
       try {

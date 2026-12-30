@@ -72,3 +72,13 @@ test('rects overlap when they share area — touching edges do not', () => {
   assert.equal(m.overlaps(a, { x: 100, y: 0, w: 50, h: 50 }), false); // touching on the right
   assert.equal(m.overlaps(a, { x: 0, y: -60, w: 50, h: 50 }), false); // above
 });
+
+test('a long flow breaks into the lines that show it largest', () => {
+  const box = (w, h) => ({ w, h });
+  // four of 100 × 100 without gaps: in a square room two lines of two (k = 1), not one of four (k = 0.5)
+  assert.equal(m.lineWidth(Array(4).fill(box(100, 100)), 0, 0, box(200, 200)), 200);
+  // in a wide one a single line, its gaps counted
+  assert.equal(m.lineWidth(Array(4).fill(box(100, 100)), 10, 10, box(1000, 100)), 430);
+  // never narrower than the widest
+  assert.equal(m.lineWidth([box(300, 10), box(50, 10), box(50, 10)], 0, 0, box(10, 1000)), 300);
+});

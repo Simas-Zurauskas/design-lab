@@ -27,6 +27,7 @@ import { TYPES } from './lib/types.mjs';
 /** @typedef {{ page: Page, stamps: Map<string, number> }} Kept a compiled page, and the age of each file it was made of */
 
 const INDEX = '/lab-index.js';
+const PICTURES = '/.pictures';
 /** when a file last became what it is, 0 when there is none (ctime: a file moved into place keeps its old mtime) */
 const time = (/** @type {string} */ file) => statSync(file, { throwIfNoEntry: false })?.ctimeMs ?? 0;
 const short = (/** @type {string} */ text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
@@ -120,7 +121,8 @@ export async function serveLab(root, { port = 1234, host = false, log = console.
         '.html',
         text.replace(
           /<head\b[^>]*>|$/i,
-          (head) => `${head}<script data-lab-news="${n}">${readFileSync(new URL('./lib/live.js', import.meta.url), 'utf8')}</script>`,
+          (head) =>
+            `${head}<script data-lab-news="${n}" data-lab-pictures="${PICTURES}">${readFileSync(new URL('./lib/live.js', import.meta.url), 'utf8')}</script>`,
         ), // first: before any frame asks for it
       );
 
@@ -128,6 +130,7 @@ export async function serveLab(root, { port = 1234, host = false, log = console.
       res.setHeader('cross-origin-resource-policy', 'same-origin'); // a list of all designs: not for the script of another site
       return send(200, '.js', await (index ??= findIndex(root)));
     }
+    if (pathname === PICTURES) return picture(searchParams, res);
     const path = decode(pathname.slice(1));
     const kind = lab.kindOf(path || '.');
     if (kind === 'folder') {
@@ -142,6 +145,38 @@ export async function serveLab(root, { port = 1234, host = false, log = console.
     } else if (kind === 'file') return file(req, res, join(lab.src, path));
     else if (lab.kindOf(`${path}.html`) === 'file') return page(await html(`${path}.html`)); // the address a hosted lab has
     page({ status: 404, text: notice('No such page', `${path} is not in src/.`), n: last });
+  };
+
+  /** @type {ReturnType<typeof import('./lib/pictures.mjs').pictures> | null} */
+  let taken = null;
+  /** a small picture of a screen, for a canvas zoomed out (lib/pictures.mjs) @param {URLSearchParams} about @param {import('node:http').ServerResponse} res */
+  const picture = async (about, res) => {
+    const of = (/** @type {string} */ name) => about.get(name) ?? '';
+    const none = () => void res.writeHead(204, { 'cache-control': 'no-store' }).end();
+    const url = URL.parse(of('page'), 'http://localhost');
+    const [width, height] = ['w', 'h'].map((side) => Number(of(side)));
+    if (url?.hostname !== 'localhost' || ![width, height].every((n) => Number.isInteger(n) && n > 0 && n <= 4000)) return none();
+    const asked = decode(url.pathname.slice(1));
+    const path = lab.kindOf(asked) === 'file' ? asked : `${asked}.html`;
+    if (lab.kindOf(path) !== 'file' || !/\.html$/i.test(path)) return none();
+    const [device, mode] = [of('device'), of('mode')];
+    const name = (/** @type {unknown[]} */ parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 16);
+    const screen = name([path, url.search, width, height, device, mode]);
+    const { pictures } = await import('./lib/pictures.mjs');
+    taken ??= pictures(join(root, '.dev', 'pictures'), log);
+    /** @type {Buffer | null} */
+    let png;
+    if (about.has('last')) png = taken.last(screen);
+    else {
+      const { status, text } = await html(path);
+      if (status !== 200) return none();
+      const version = name([text, [...pageAt(path).assets].map((file) => [file, time(join(lab.src, file))])]);
+      const bare = `${url.search}${/[?&]bare\b/.test(url.search) ? '' : `${url.search ? '&' : '?'}bare`}`;
+      const at = `http://localhost:${open}${url.pathname}${bare}`;
+      png = await taken.get({ of: screen, version, url: at, width, height, device, mode }, () => !res.destroyed);
+    }
+    if (!png) return none();
+    res.writeHead(200, { 'content-type': TYPES['.png'], 'cache-control': 'no-cache', 'cross-origin-resource-policy': 'same-origin' }).end(png);
   };
 
   /** a file as it is, or the part of it a video player asks for */
@@ -332,6 +367,7 @@ export async function serveLab(root, { port = 1234, host = false, log = console.
     port: open,
     close() {
       watcher.close();
+      taken?.close();
       clearTimeout(soon);
       for (const tab of tabs) tab.destroy();
       for (const s of servers) {

@@ -24,7 +24,7 @@
   const pathOf = Lab.path;
   const screens = figures.map((fig) => {
     const frame = fig.querySelector('iframe');
-    return { fig, frame, bezel: /** @type {HTMLElement} */ (fig.querySelector('.phone-frame') || frame), path: pathOf(frame.getAttribute('src')) };
+    return { fig, frame, bezel: /** @type {HTMLElement} */ (fig.querySelector('.phone-frame') || frame), path: pathOf(Lab.srcOf(frame)) };
   });
   // a screen shown in two devices: the one like the frame the link is in
   const deviceOf = (s) => s.fig.closest('[data-lab-device]')?.getAttribute('data-lab-device'); // asked anew: the switch in the header turns them

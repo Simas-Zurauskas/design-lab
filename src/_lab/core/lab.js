@@ -212,8 +212,13 @@ var Lab = (() => {
       }
       return title?.textContent.replace(/\s+/g, ' ').trim() ?? '';
     },
+    /** the address a page gives a frame, also while the frame waits for its turn (frame/rest.js) @param {HTMLIFrameElement} frame */
+    srcOf: (frame) => frame.dataset.labSrc ?? frame.getAttribute('src') ?? '',
     /** the slug of a .lab-screen's file (screen-<slug>.html), '' when it shows something else */
-    slug: (figure) => /\/screen-([^/]+)$/.exec(Lab.path(figure.querySelector('iframe')?.getAttribute('src') ?? '') ?? '')?.[1] ?? '',
+    slug(figure) {
+      const frame = figure.querySelector('iframe');
+      return /\/screen-([^/]+)$/.exec((frame && Lab.path(Lab.srcOf(frame))) ?? '')?.[1] ?? '';
+    },
 
     /**
      * send a lab message to another window (a frame, the parent)

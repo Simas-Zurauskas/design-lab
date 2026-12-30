@@ -114,7 +114,20 @@
         if (culled !== p.culled) p.frame.toggleAttribute('data-lab-culled', (p.culled = culled));
       }
     };
+    // A flow is one line of groups. When all of it would be too small to read a name, it breaks into lines, as wide as shows
+    // the whole largest in this window
+    const flow = world.matches('[data-lab-flow]') ? world.querySelector(':scope > .lab-row') : null;
+    const arrange = () => {
+      if (!(flow instanceof HTMLElement) || flow.children.length < 2) return;
+      const boxes = [...flow.children].map((g) => ({ w: /** @type {HTMLElement} */ (g).offsetWidth, h: /** @type {HTMLElement} */ (g).offsetHeight }));
+      const [gap, between] = [parseFloat(getComputedStyle(flow).columnGap) || 0, 280];
+      const room = { w: vp.w - tocRoom() - 80, h: vp.h - 160 };
+      const line = boxes.reduce((sum, b) => sum + b.w + gap, -gap);
+      const limit = room.w / line < FAR_K ? math.lineWidth(boxes, gap, between, room) : 0;
+      Object.assign(flow.style, limit ? { flexWrap: 'wrap', rowGap: `${between}px`, width: `${limit}px` } : { flexWrap: '', rowGap: '', width: '' });
+    };
     const measure = () => {
+      arrange();
       content = { w: world.offsetWidth, h: world.offsetHeight };
       placed = null;
     };
@@ -230,7 +243,7 @@
       return { kind, name, n: alike.indexOf(best), dx: x - best.box.x, dy: y - best.box.y };
     };
     const NAMES = {
-      screen: ['iframe', (el) => Lab.path(el.getAttribute('src'))],
+      screen: ['iframe', (el) => Lab.path(Lab.srcOf(el))],
       group: ['.lab-group', (el) => Lab.titleOf(el)],
       id: ['[id]', (el) => el.id],
     };

@@ -19,7 +19,7 @@
       'lab-btn-alert',
       figures.some((f) => f.querySelector('[data-reset]').classList.contains('lab-btn-alert')),
     );
-  const srcOf = (figure) => Lab.path(figure.querySelector('iframe').getAttribute('src'));
+  const srcOf = (figure) => Lab.path(Lab.srcOf(figure.querySelector('iframe')));
   // a screen keeps its key when an edit adds or moves others; shown twice, it's the first, the second…
   const kept = Lab.keepScreens(
     figures.map((f, i) => [`${srcOf(f)} ${figures.slice(0, i).filter((g) => srcOf(g) === srcOf(f)).length}`, f.querySelector('iframe')]),
@@ -28,9 +28,9 @@
   const reset = (figure) => {
     const frame = figure.querySelector('iframe');
     kept.drop(frame);
-    if (!loaded.has(frame)) return; // still on its way to how it opens, or out of sight and not started
+    if (!loaded.has(frame) || frame.hasAttribute('data-lab-resting')) return; // still on its way to how it opens, or out of sight (frame/rest.js)
     frame.dataset.resetting = '1';
-    Lab.renew(frame, frame.getAttribute('src'));
+    Lab.renew(frame, Lab.srcOf(frame));
   };
 
   for (const figure of figures) {
@@ -39,6 +39,7 @@
     const original = srcOf(figure);
     button.setAttribute('aria-label', `Reset ${Lab.titleOf(figure)}`);
     const arrived = () => {
+      if (frame.hasAttribute('data-lab-resting')) return; // emptied
       let away;
       if (frame.dataset.resetting) {
         delete frame.dataset.resetting;
@@ -56,6 +57,10 @@
       refreshAll();
     };
     frame.addEventListener('load', arrived);
+    frame.addEventListener('lab:rest', () => {
+      kept.rest(frame);
+      loaded.delete(frame); // the next load is how it opens, not a step in it
+    });
     if (kept.loaded(frame)) arrived();
     button.addEventListener('click', () => reset(figure));
   }
@@ -72,7 +77,7 @@
 
   // the order the full-screen viewer steps through (screen/steps.js): each screen once, those of another section too (a
   // feature's page has today's beside the new ones)
-  const order = figures.map((f) => new URL(f.querySelector('iframe').getAttribute('src'), location.href).href);
+  const order = figures.map((f) => new URL(Lab.srcOf(f.querySelector('iframe')), location.href).href);
   const own = order.filter((url, i) => Lab.sameLab(url) && order.findIndex((u) => Lab.path(u) === Lab.path(url)) === i);
   Lab.session.set(`lab:order:${Lab.path(location.href)}`, JSON.stringify(own));
 

@@ -10,6 +10,8 @@
      kept.arrive(frame)  on the frame's load → true: it is away
                          from how it opened again
      kept.drop(frame)    on its ↺ reset
+     kept.rest(frame)    before its page is unloaded to save memory
+                         (frame/rest.js): put back when it opens again
    Only differences are kept, so an edit that changes how a screen
    opens still shows. State inside a design's own script is out of
    reach. On file:// frames are opaque: nothing is kept there.
@@ -172,6 +174,20 @@
       drop(frame) {
         const r = all.get(frame);
         if (r) Object.assign(r, { pending: null, left: null, dropped: true });
+      },
+      rest(frame) {
+        const r = all.get(frame);
+        if (!r?.doc || r.doc !== frame.contentDocument) return; // file://, or never loaded: what waits to be put back still does
+        const state = stateOf(r);
+        const same = Lab.path(state.url) === Lab.path(new URL(Lab.srcOf(frame), location.href).href);
+        // nothing of the page is held, or it would stay in memory
+        Object.assign(r, {
+          doc: null,
+          controls: [],
+          scrolled: new Set(),
+          left: null,
+          pending: same && !state.controls.length && !state.scrolled.length ? null : state,
+        });
       },
       /** a frame that loaded before anyone listened: its load event is gone */
       loaded: (frame) => frame.contentDocument?.readyState === 'complete' && frame.contentDocument.URL !== 'about:blank',

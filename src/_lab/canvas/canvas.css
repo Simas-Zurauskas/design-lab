@@ -100,6 +100,9 @@ html:has(.lab-canvas[data-panning]) * {
 .lab-row:has(> .lab-group) {
   gap: 200px;
 }
+.lab-row > .lab-group {
+  flex: none; /* also where canvas.js breaks a flow into lines */
+}
 
 /* Both: a step of the flow is a pair, clearly apart from the next one, and three pairs make a line, or a flow of five would be
    a strip too thin to see whole. Under a line: room for the names, as between two rows */
